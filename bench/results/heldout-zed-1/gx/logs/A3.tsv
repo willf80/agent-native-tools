@@ -1,0 +1,3 @@
+1795988787.993301665	A3	0	1033	1033	gx search show_call_status_icon --all
+1795988790.870285986	A3	0	6631	6631	gx search "call_status|CallStatus|status_icon" -i --brief
+1795988794.406765109	A3	0	800	800	gx search "call_status|Call status|call status" -i --no-tests crates/title_bar crates/settings_ui crates/collab_ui crates/workspace crates/call crates/settings crates/settings_content

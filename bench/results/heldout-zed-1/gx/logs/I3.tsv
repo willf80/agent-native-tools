@@ -1,0 +1,3 @@
+1795988712.474382432	I3	0	2605	2605	gx search "struct CommitOptions" + search "CommitOptions"
+1795988715.329666907	I3	0	7435	7435	gx show crates/git/src/repository.rs:450-460 + show crates/git/src/repository.rs:2802-2846 + show crates/project/src/git_store.rs:3918-3957 + show crates/project/src/git_store.rs:8767-8819 + show crates/git_ui/src/git_panel.rs:4330-4337 + show crates/proto/proto/git.proto:420-436
+1795988717.724069866	I3	0	1932	1932	gx show crates/git/src/repository.rs:5811-5822 + show crates/fs/src/fake_git_repo.rs:1284-1312

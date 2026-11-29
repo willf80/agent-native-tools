@@ -1,0 +1,8 @@
+1795988788.280695926	A1	0	629	629	gx search "fn process_diagnostics"
+1795988788.718867266	A1	0	1231	1231	gx callers process_diagnostics
+1795988793.567760682	A1	0	6281	6281	gx show crates/language/src/language.rs:495-580 + show crates/languages/src/rust.rs:255-290 + show crates/language/src/language.rs:405-425
+1795988793.697193768	A1	0	2444	2444	gx search "fn (process_diagnostics|diagnostic_message_to_markdown|retain_old_diagnostic|underline_diagnostic|disk_based_diagnostic|diagnostics_to_)" crates/extension_host crates/project/src/lsp_store.rs crates/language_extension crates/language/src/language.rs
+1795988794.077684741	A1	0	6022	6022	gx impls LspAdapter
+1795988799.051314195	A1	0	3021	3021	gx search "impl (super::)?LspAdapter for" -k def,impl --brief --budget 4000
+1795988799.580878874	A1	0	1057	1057	gx search "process_diagnostics" --all --budget 5000
+1795988801.439365403	A1	0	2894	2894	gx show crates/project/src/lsp_store.rs:17017-17037 + show crates/project/src/lsp_store.rs:966-1000

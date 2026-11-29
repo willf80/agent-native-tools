@@ -1,0 +1,4 @@
+1795988712.240198865	I1	0	398	398	gx search "fn (request_user_attention|flash_window|attention)" -i --no-tests + search "request_user_attention|demand_attention|flash_window"
+1795988714.140099374	I1	0	1263	1263	gx search "fn \w*(attention|urgent|flash)\w*" -i --brief
+1795988716.008725141	I1	0	9897	9897	gx impls PlatformWindow + callers request_attention + search "request_attention" --all
+1795988720.425134122	I1	0	1264	1264	gx search "impl PlatformWindow for" --brief

@@ -1,0 +1,16 @@
+1795988788.882776761	T2	0	1662	1662	grep -rn "UpdateFollowers\|proto::update_followers\|UpdateFollowers {" --include=*.rs . | head -50
+1795988790.785139470	T2	0	3942	3942	sed -n 770,860p crates/workspace/src/item.rs
+1795988790.837639959	T2	0	2071	2071	sed -n 2695,2760p crates/collab/src/rpc.rs
+1795988794.217830771	T2	0	2008	2008	sed -n 860,900p crates/workspace/src/item.rs
+1795988794.271961625	T2	0	170	170	grep -n "LEADER_UPDATE_THROTTLE" crates/workspace/src/item.rs
+1795988794.314521763	T2	0	1841	1841	sed -n 7330,7375p crates/workspace/src/workspace.rs
+1795988794.403754903	T2	0	1639	1639	grep -n "fn project_connection_ids" -A40 crates/collab/src/db/queries/projects.rs
+1795988794.661073434	T2	0	779	779	grep -n "fn add_event_to_update_proto\|fn apply_update_proto\|fn to_follow_event\|ScrollPositionChanged\|scroll_position\|update_proto::Variant::View\|proto::view::Variant::Editor\|proto::update_view::Editor\|update_view::Editor" crates/editor/src/items.rs
+1795988796.345764990	T2	0	3189	3189	sed -n 254,336p crates/editor/src/items.rs
+1795988796.423414547	T2	0	4590	4590	sed -n 336,470p crates/editor/src/items.rs
+1795988798.976139688	T2	0	1783	1783	sed -n 470,520p crates/editor/src/items.rs
+1795988799.071887875	T2	0	411	411	grep -n "fn set_anchor_scroll_position\|fn set_scroll_anchor_remote\|fn set_scroll_anchor\|ScrollPositionChanged\|local" crates/editor/src/scroll.rs | head -40
+1795988799.159881229	T2	0	4090	4090	sed -n 7270,7300p crates/workspace/src/workspace.rs; sed -n 10620,10700p crates/workspace/src/workspace.rs
+1795988801.410354222	T2	0	3882	3882	sed -n 680,700p crates/editor/src/scroll.rs; sed -n 740,790p crates/editor/src/scroll.rs; sed -n 350,400p crates/editor/src/scroll.rs
+1795988801.461201825	T2	0	427	427	grep -n "leader_updates_tx\|leader_updates_rx\|process_leader_update" crates/workspace/src/workspace.rs
+1795988801.508666467	T2	0	598	598	grep -n "fn project_connection_ids" -B2 -A3 crates/collab/src/db/queries/projects.rs; sed -n 1263,1275p crates/collab/src/db/queries/projects.rs

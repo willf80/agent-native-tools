@@ -454,6 +454,38 @@ Written and pushed before any subject was launched.
 
 **After the run** these questions stop being held out.
 
+## 2026-11-29 — Held-out run 3: result
+
+Full tables: [`bench/results/heldout-zed-1/`](../bench/results/heldout-zed-1/).
+
+**Result.** The hypothesis of the run is not supported. On zed, 1.9 million lines, `gx` used 4 % more search-attributable tokens than grep on the 11 questions graded exact in both conditions (134,993 against 141,211, ratio 0.96x). Exact answers: 11 of 12 for grep, 12 of 12 for `gx`. Tool calls 75 against 62. Duration 414 s against 362 s. The cost that counts calls, registered as secondary: 1.10x at the price of the model used.
+
+**Grep did not fail.** No command of either condition reached the output limit. The grep subjects narrowed their patterns and piped broad searches through `head`. The premise that a larger repository floods the agent did not hold at this size with this model.
+
+**Why gx lost its token advantage.** It returned more search output than grep here (about 127,000 bytes against 104,000), where on nushell it had returned a third less. On a large repository matches are scattered, one per file, and for such a match `gx` prints three lines where grep prints one. And `gx impls <Trait>` was used twice to answer "which implementations override this method", filling its 6,000-byte budget each time for a question grep answered in under 1,000 bytes.
+
+**Variance, measured for the first time.** Two passes of the same question and condition differ by 10 % at the median and 14 % on average (8 pairs). The three runs give 1.15x, 1.18x and 0.96x on three repositories; with this noise, the honest summary is that `gx` is somewhere around 1.0x to 1.2x on tokens, and nowhere near 2x.
+
+**Predictions.** Seven of ten were wrong. The research lead expected size to hurt grep on tokens, calls, truncation and time, and it hurt on none.
+
+**Three runs, taken together.**
+
+| | helix, 109,000 lines | nushell, 524,000 | zed, 1,887,000 |
+|---|---|---|---|
+| gx version | spec 0001 | spec 0002 | spec 0003 |
+| Exact answers, grep / gx | 10 of 11 / 6 of 12 | 11 / 10 of 12 | 11 / 12 of 12 |
+| Search tokens, questions exact in both | 1.15x on 6 | 1.18x on 10 | 0.96x on 11 |
+| Tool calls, grep / gx | 44 / 38 | 81 / 57 | 75 / 62 |
+| Duration, grep / gx | 370 s / 259 s | 430 s / 461 s | 414 s / 362 s |
+
+The versions, the repositories and the question sets all differ from one column to the next, so the columns are three measurements, not a trend. What they have in common: no token gain of the size hoped for, in any of them; fewer calls with `gx`, in all of them; and answers that went from clearly less complete to as complete.
+
+**What this says about the hypothesis.** "Tools made for humans cost an agent twice the tokens they should" is not what these runs show. A capable model uses grep economically. The measured advantages of a tool built for agents are of another kind: fewer round trips, answers that come with their conditions and their scope, and no worse on completeness. Whether those are worth having depends on what a round trip costs, which the cost model in `bench/cost-model.md` begins to address and these runs did not settle (1.29x on nushell, 1.10x here).
+
+**For the tool.** Two things to fix are visible in this run: a dense one-line form for matches that are alone in their file, and a command that answers "who overrides this method" without listing every implementation in full. And nine subjects of twelve passed `--brief`: the default of spec 0002 gives more than they want.
+
+**These questions are no longer held out.**
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

@@ -1,0 +1,8 @@
+1795988712.844025653	L3	0	7045	7045	grep -rn "SaveOptions\|format_on_save\|FormatOnSave" --include=*.rs crates/editor/src crates/workspace/src crates/project/src crates/language/src/language_settings.rs | head -80
+1795988715.025670145	L3	0	7375	7375	sed -n 940,1060p crates/editor/src/items.rs; echo ------; sed -n 2430,2500p crates/editor/src/items.rs; echo -----; sed -n 36,60p crates/workspace/src/item.rs
+1795988718.275336801	L3	0	1550	1550	grep -n "remove_trailing_whitespace_on_save\|ensure_final_newline_on_save\|code_actions_on_format\|FormatOnSave\|FormatTrigger::Save\|FormatTrigger::Manual\|fn format_local_buffer\|fn perform_format\|fn format(" crates/project/src/lsp_store.rs
+1795988718.650768775	L3	0	3241	3241	grep -n "fn perform_format" -A60 crates/editor/src/editor.rs | head -110
+1795988721.493577044	L3	0	6181	6181	sed -n 1740,1880p crates/project/src/lsp_store.rs
+1795988721.644538151	L3	0	3357	3357	sed -n 8616,8680p crates/editor/src/editor.rs; grep -n "format: false\|force_format: true\|SaveWithoutFormat\|save_without_format" -r crates/workspace/src/*.rs | head -30
+1795988724.289379658	L3	0	4219	4219	sed -n 2300,2335p crates/workspace/src/pane.rs; sed -n 2536,2546p crates/workspace/src/pane.rs; sed -n 1700,1740p crates/project/src/lsp_store.rs; sed -n 8500,8515p crates/workspace/src/workspace.rs
+1795988725.927798020	L3	0	514	514	sed -n 2436,2450p crates/workspace/src/pane.rs

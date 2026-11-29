@@ -1,0 +1,8 @@
+1795988714.825026849	L1	0	1204	1204	grep -rn "copy_on_select" --include=*.rs . | head -40
+1795988715.163578619	L1	0	328	328	grep -rn "struct ProjectSettingsContent\|struct TerminalSettings\|struct ProjectTerminalSettingsContent\|struct ProjectTerminalSettings" --include=*.rs . | head -20
+1795988718.119929700	L1	0	5530	5530	cat -n crates/settings_content/src/terminal.rs | sed -n "1,60p;105,125p;235,275p"
+1795988718.550895496	L1	0	6937	6937	cat -n crates/terminal/src/terminal_settings.rs | sed -n "15,160p"
+1795988718.892678278	L1	0	257	257	grep -n "terminal\|Terminal" crates/settings_content/src/project.rs
+1795988722.117384802	L1	0	2946	2946	grep -n "^    pub [a-z_]*:" crates/settings_content/src/terminal.rs | sed -n "1,12p"; sed -n "40,100p" crates/settings_content/src/project.rs | cat -n | sed -n "1,60p"
+1795988722.318237357	L1	0	845	845	grep -rn "ProjectSettingsContent" --include=*.rs crates/settings crates/project | grep -v "^crates/settings_content" | head -20
+1795988724.863826659	L1	0	1411	1411	sed -n "1100,1125p" crates/settings/src/settings_store.rs | cat -n | sed "s/^ *\([0-9]*\)/\1+1099/"; grep -n "deny_unknown_fields" crates/settings_content/src/fallible_options.rs crates/settings_content/src/terminal.rs crates/settings_content/src/project.rs | head

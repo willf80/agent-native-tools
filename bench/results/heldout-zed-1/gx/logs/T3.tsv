@@ -1,0 +1,5 @@
+1795988787.653415220	T3	0	6696	6696	gx search "LanguageServerAdapter|LspAdapterDelegate|ExtensionLanguageProxy|language_server_command" --no-tests --brief
+1795988789.589227799	T3	0	9685	9685	gx show crates/language_extension/src/language_extension.rs + show crates/extension/src/extension_host_proxy.rs:225-300 + show crates/language_extension/src/extension_lsp_adapter.rs:160-255
+1795988791.726863010	T3	0	3917	3917	gx show LanguageServerRegistryProxy::register_language_server + search "register_language_server\b|register_available_lsp_adapter|register_lsp_adapter|register_language_server_proxy" --no-tests --budget 9000
+1795988794.260552596	T3	0	6678	6678	gx show crates/language/src/language_registry.rs:275-355 + show crates/extension_host/src/extension_host.rs:1675-1720 + show crates/extension/src/extension_host_proxy.rs:60-80
+1795988796.696635667	T3	0	3776	3776	gx search "language_extension::init|fn is_extension" --no-tests --brief + show crates/extension_host/src/wasm_host.rs:85-112 + show crates/language/src/language.rs:390-410 + callers get_language_server_command --depth 1 crates/project

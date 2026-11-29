@@ -1,0 +1,5 @@
+1795988712.325344271	L3	0	6169	6169	gx search "remove_trailing_whitespace_on_save|ensure_final_newline_on_save|code_actions_on_format" --no-tests --brief
+1795988716.530209768	L3	0	9024	9024	gx show crates/project/src/lsp_store.rs:1714-1903
+1795988716.714036500	L3	0	5303	5303	gx search "FormatTrigger::Save|FormatTrigger::Manual|fn save_buffer|fn perform_format|fn format\b|save_buffer_as|without_format|NoFormat|SaveIntent::SaveWithoutFormat" --no-tests --budget 9000
+1795988721.025810017	L3	0	7173	7173	gx show crates/editor/src/items.rs:947-1020 + show crates/workspace/src/pane.rs:2300-2330 + show crates/project/src/lsp_store.rs:2055-2075 + show crates/project/src/lsp_store.rs:2128-2145
+1795988723.028944249	L3	0	11182	11182	gx show crates/editor/src/items.rs:2440-2500 + show crates/project/src/lsp_store.rs:12755-12879 + show crates/editor/src/editor.rs:8556-8600

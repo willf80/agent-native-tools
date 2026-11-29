@@ -1,0 +1,431 @@
+[
+  {
+    "label": "R01",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All four key points stated; the parse site is given as settings_store.rs:1112 (parse_and_migrate_zed_settings::<ProjectSettingsContent>) without naming set_local_settings, which is the same code."
+  },
+  {
+    "label": "R02",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Every step of the chain (extensions_updated loop, ExtensionHostProxy, language_extension::init, register_lsp_adapter guard, get_language_server_command override, wasm call and path_from_extension) is stated."
+  },
+  {
+    "label": "R03",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated, including the three look-alike hooks with their overriding adapters."
+  },
+  {
+    "label": "R04",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six steps stated with matching functions and lines. KP0 counted right on the scanner pipeline (run -> process_events -> send_status_update -> ScanState::Updated fed by the fs event stream) although the fs.watch call in start_background_scanner is not mentioned."
+  },
+  {
+    "label": "R05",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated. KP4 counted right because the three look-alike hooks are named and distinguished, although the overriders are given only partly (C for retain_old_diagnostic, Rust and Go for the markdown hook; vtsls and the C override of underline_diagnostic are not mentioned)."
+  },
+  {
+    "label": "R06",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: the trait method with empty default, the four overriding implementations, the four inheriting ones, the single caller Window::request_attention that must pass the new argument, and the unchanged agent UI call sites."
+  },
+  {
+    "label": "R07",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [
+      "Names the function `Worktree::start_background_scanner`; it is `LocalWorktree::start_background_scanner`."
+    ],
+    "note": "All six steps stated, including fs.watch in start_background_scanner and the conflict behaviour for a dirty buffer."
+  },
+  {
+    "label": "R08",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All four key points stated. KP1 counted right on the type (ProjectSettingsContent with terminal: Option<ProjectTerminalSettingsContent>) although the answer never cites SettingsStore::set_local_settings / settings_store.rs as the parse site (it cites the RootUserSettings impl in project.rs instead)."
+  },
+  {
+    "label": "R09",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six steps stated with the reference's functions and line numbers, including fs.watch and has_conflict for the dirty case."
+  },
+  {
+    "label": "R10",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: the trait method with empty default, the four overriding implementations, the four inheriting ones, the single caller Window::request_attention that must pass the new argument, and the unchanged agent UI call sites."
+  },
+  {
+    "label": "R11",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: the trait method with empty default, the four overriding implementations, the four inheriting ones, the single caller Window::request_attention that must pass the new argument, and the unchanged agent UI call sites."
+  },
+  {
+    "label": "R12",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six key points stated: the three breaking exhaustive matches, the silent read-only/non-writer defaults, the UI wildcard and == comparisons, and the unaffected server-side matches on the database enum and internal_api enum."
+  },
+  {
+    "label": "R13",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated. KP3 counted right: the answer says the single call at tool_permissions.rs:261 targets the local private function (and gives its three-argument, ShellKind signature) but does not spell out the import/arity argument."
+  },
+  {
+    "label": "R14",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated, including the full list of implementors and the look-alike hooks with their overriders."
+  },
+  {
+    "label": "R15",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All four key points stated with the reference's functions and line ranges."
+  },
+  {
+    "label": "R16",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: sort in resolve_bindings_for_input by depth then index, depth_of / contexts.len(), Editor default before Workspace user, NoAction with meta >= rule, and where KeybindSource meta is attached."
+  },
+  {
+    "label": "R17",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: the trait method with empty default, the four overriding implementations, the four inheriting ones, the single caller Window::request_attention that must pass the new argument, and the unchanged agent UI call sites."
+  },
+  {
+    "label": "R18",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All four key points stated with the reference's functions and line ranges."
+  },
+  {
+    "label": "R19",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated. KP4 counted right because the three look-alike hooks are named and distinguished from the rewriting hook, although the answer names only Rust as an overrider (no mention of the C/clangd, Go or vtsls overrides)."
+  },
+  {
+    "label": "R20",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six key points stated, including Workspace::update_followers setting project_id for project items and WorkspaceStore::update_followers sending UpdateFollowers."
+  },
+  {
+    "label": "R21",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: the two exhaustive literals that break, the Default-based sites that keep compiling, the four explicit CLI flags in the real commit, and the field-by-field proto literal that drops the flag for remote/collab."
+  },
+  {
+    "label": "R22",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six key points stated: the three breaking exhaustive matches, the silent defaults in channel_capability, set_role and can_write, the UI wildcard and == comparisons, and the unaffected server-side matches."
+  },
+  {
+    "label": "R23",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated: whitespace/newline guarded only by their own settings, code actions and formatter disabled for (Save, Off), pipeline still entered via compute_format_target, and SaveWithoutFormat skipping the whole block."
+  },
+  {
+    "label": "R24",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [
+      "Opens by saying compilation fails in a single place (handle_commit) and that everything else compiles unchanged; this is false (GitPanel::commit_options breaks too) and is corrected a few lines later in the same answer."
+    ],
+    "note": "All five key points stated in the answer's final, explicitly corrected position (both git_store.rs:3945 and git_panel.rs:4331 break); graded on the corrected list."
+  },
+  {
+    "label": "R25",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated with the reference's functions and lines, including the meta >= no_action_meta rule and the load_asset / reload_keymaps attachment of KeybindSource."
+  },
+  {
+    "label": "R26",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All four key points stated: no reader, declaration and default, copy into WorkspaceSettings never read, and the only other occurrences being the VS Code import, default.json and docs with no settings UI entry."
+  },
+  {
+    "label": "R27",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six steps stated. KP0 counted right on the scanner pipeline (run -> process_events -> send_status_update -> ScanState::Updated fed by fs events) although neither fs.watch nor start_background_scanner is named."
+  },
+  {
+    "label": "R28",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Every step is stated; the host loop and the wasm entry are identified by file and lines (extension_host.rs:1698-1706, wasm_host.rs:87-110) rather than by function name, which is the same code."
+  },
+  {
+    "label": "R29",
+    "key_points": [
+      "right",
+      "right",
+      "missing",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "partial",
+    "extra_errors": [
+      "Attributes the send of proto::UpdateFollowers at workspace.rs:10623-10635 to `Workspace::update_followers`; that code is `WorkspaceStore::update_followers` (Workspace::update_followers is at 7599-7618 and computes project_id).",
+      "Places the per-item event subscription in 'Workspace, add_item_to_active_pane' in item.rs; the subscription is set up in `ItemHandle::added_to_pane` (item.rs:761), while add_item_to_active_pane is a Workspace method in workspace.rs."
+    ],
+    "note": "Five of six key points stated. KP2 is missing: the answer never says that Workspace::update_followers attaches the project's remote id for project items; it only gives the send of UpdateFollowers and attributes it to Workspace::update_followers at the WorkspaceStore lines."
+  },
+  {
+    "label": "R30",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated, including the import list of tool_permissions.rs and the differing signatures that show the call resolves to the agent crate's private function."
+  },
+  {
+    "label": "R31",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All four key points stated: no reader, declaration on WorkspaceSettingsContent with default true, copy in from_settings never read, VS Code import and docs as the only other occurrences."
+  },
+  {
+    "label": "R32",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [
+      "Opening sentence says three of the four operations still happen, including the code actions of code_actions_on_format, and that the formatter is the only one skipped; this is false (should_run_code_actions_on_format is false for (Save, Off)) and is corrected later in the same answer."
+    ],
+    "note": "All five key points stated in the answer's final, explicitly corrected position (code actions do not run for (Save, Off)); KP1 graded on the 'Correction' and 'Bilan corrigé' passages rather than on the uncorrected opening sentence."
+  }
+]

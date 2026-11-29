@@ -1,0 +1,4 @@
+1795988712.817242371	L1	0	1781	1781	gx search "copy_on_select" --no-tests
+1795988713.601370289	L1	0	482	482	gx def ProjectTerminalSettingsContent TerminalSettings
+1795988715.786035134	L1	0	7564	7564	gx show crates/settings_content/src/terminal.rs:1-60 + show crates/terminal/src/terminal_settings.rs:81-142 + search "ProjectTerminalSettingsContent|project: ProjectSettingsContent|pub terminal:" crates/settings_content/src
+1795988718.274025704	L1	0	5239	5239	gx show crates/settings_content/src/terminal.rs:60-125 + show crates/settings_content/src/project.rs:40-66 + search "ProjectSettingsContent" crates/settings/src/settings_store.rs --no-tests

@@ -1,0 +1,4 @@
+1795988788.287799831	A3	0	647	647	grep -rn "show_call_status_icon" . --include=* | head -50
+1795988790.664925805	A3	0	2057	2057	grep -rn "call_status_icon\|CallStatusIcon" . | head -30; sed -n 15,30p crates/workspace/src/workspace_settings.rs; sed -n 40,50p crates/settings_content/src/workspace.rs; sed -n 1436,1442p assets/settings/default.json
+1795988793.120009384	A3	0	2566	2566	grep -rniE "call_status|status_icon|screen_?shar.*(icon|setting)" crates --include=*.rs | grep -v "^crates/workspace/src/workspace_settings.rs\|vscode_import" | head -20; grep -rn "WorkspaceSettings {" crates --include=*.rs | head
+1795988795.249719366	A3	0	0	0	grep -rn "WorkspaceSettings" crates/title_bar crates/collab_ui crates/call --include=*.rs | head; grep -n "show_call_status_icon" -r crates/settings_ui | head -3

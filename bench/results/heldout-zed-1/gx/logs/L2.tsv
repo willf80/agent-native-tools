@@ -1,0 +1,6 @@
+1795988712.543730686	L2	0	1964	1964	gx search "null|NoAction|is_disabled|disabled_binding|KeybindSource|KeyBindingMetaIndex" crates/gpui/src/keymap.rs --no-tests
+1795988714.203724613	L2	0	12082	12082	gx show crates/gpui/src/keymap.rs:1-290
+1795988718.938673374	L2	0	7438	7438	gx search "KeyBindingMetaIndex|with_meta|set_meta|KeybindSource::(User|Base|Default|Vim)|fn (load_default_keymap|load_user_keymap|load_base_keymap)" crates --no-tests + outline crates/gpui/src/keymap/binding.rs
+1795988722.979059322	L2	0	2293	2293	gx search "KeyBindingMetaIndex|BASE_KEYMAP_MAGIC|DEFAULT_KEYMAP_MAGIC|USER_KEYMAP_MAGIC|VIM_KEYMAP_MAGIC|KeybindSource::from_meta" crates/settings crates/zed/src crates/gpui/src/keymap/binding.rs --no-tests
+1795988724.804043393	L2	0	3908	3908	gx show crates/settings/src/keymap_file.rs:1395-1465 + search "\.with_meta\(|set_meta\(|KeybindSource::(User|Base|Default|Vim)\.meta|\.meta\(\)" crates/settings/src/keymap_file.rs crates/zed/src crates/gpui/src/keymap/binding.rs --no-tests
+1795988727.103331830	L2	0	3295	3295	gx show crates/zed/src/zed.rs:2335-2365 + search "KeybindSource::(Base|Default|Vim)" crates/zed/src crates/settings/src/keymap_file.rs crates/vim/src --no-tests

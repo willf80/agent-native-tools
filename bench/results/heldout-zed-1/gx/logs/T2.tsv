@@ -1,0 +1,6 @@
+1795988787.817182179	T2	0	106	106	gx search "ScrollPosition|scroll_position" crates/collab_ui crates/workspace crates/proto crates/collab/src/rpc.rs --no-tests --brief
+1795988789.329032986	T2	0	2888	2888	gx search "UpdateFollowers|update_followers" --no-tests
+1795988791.211819246	T2	0	9518	9518	gx show crates/workspace/src/item.rs:780-860 + show crates/collab/src/rpc.rs:2703-2732 + show crates/workspace/src/workspace.rs:7278-7361
+1795988793.343748534	T2	0	8025	8025	gx show crates/workspace/src/item.rs:860-900 + search "LEADER_UPDATE_THROTTLE" --no-tests + search "fn add_event_to_update_proto|fn apply_update_proto|fn to_follow_event|fn set_scroll_position_internal|apply_scroll_update|ScrollAnchor|update_view::Variant::Editor|Event::ScrollPositionChanged|ScrollPositionChanged" crates/editor/src --no-tests
+1795988795.772966032	T2	0	10343	10343	gx show crates/editor/src/items.rs:256-348 + show crates/editor/src/items.rs:440-485 + show crates/editor/src/scroll.rs:365-402 + show crates/editor/src/scroll.rs:769-794 + show crates/editor/src/editor.rs:2640-2665
+1795988798.132818231	T2	0	6636	6636	gx show crates/editor/src/scroll.rs:684-703 + show crates/workspace/src/workspace.rs:7599-7618 + show crates/workspace/src/workspace.rs:10620-10705 + search "leader_updates_rx|leader_updates_tx" crates/workspace/src/workspace.rs --no-tests + def project_connection_ids

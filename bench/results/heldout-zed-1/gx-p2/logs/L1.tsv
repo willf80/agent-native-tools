@@ -1,0 +1,3 @@
+1795988857.205823800	L1	0	4026	4026	gx search "terminal" --no-tests -k def crates/settings crates/terminal crates/project
+1795988857.939844768	L1	0	739	739	gx def ProjectTerminalSettingsContent ProjectSettingsContent TerminalSettings::from_settings
+1795988862.317970502	L1	0	12313	12313	gx show crates/settings_content/src/terminal.rs:1-115 + show crates/settings_content/src/project.rs:30-90 + show crates/project/src/terminals.rs:536-551 + show crates/terminal/src/terminal_settings.rs:75-145

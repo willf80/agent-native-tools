@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early, and so far the hypothesis is not supported. On two repositories and two sets of questions the tool was not built from, `gx` saves between 12 % and 16 % of search-related tokens, depending on the run and the measure, far from the 2x target. Its second version answers nearly as completely as grep (10 exact answers of 12 against 11), which the first did not. The remaining cost is in reading source code, and prototypes of ways to read less did not hold up; a third version makes the tool much faster and its output slightly cheaper, and is not yet measured. Results are reported here as they came out.
+**Status (2026-11-29):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in all three runs, is fewer tool calls, and since its second version, answers as complete as grep's. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -118,9 +118,24 @@ What measurement did support went into the [third spec](docs/specs/0003-compact-
 - Line numbers cost 2.4 tokens a line, and the padded gutter of `gx show` one token a line more than needed. Printing `<number> <code>` saves 6.6 % of the tokens of source reading and loses nothing. Indentation, by contrast, is almost free in tokens, so byte counts mislead where whitespace is concerned.
 - Commands that look a name up no longer parse files that do not contain it. On nushell, replaying the commands of the last run takes 4.8 s instead of 68.6 s.
 
-Neither change has been measured with agents yet.
+Both were in the tool for the run of section 10.
 
 A second way of counting cost is written down in [`bench/cost-model.md`](bench/cost-model.md). Each tool call re-sends the agent's context, so cost grows with the number of calls, and `gx` makes fewer. Applied after the fact, that model rates `gx` at 1.29x on nushell where the measure used so far gives 1.18x. It is exploratory.
+
+### 10. Third measurement: a repository of 1.9 million lines
+
+The question was whether the gap widens where grep should struggle. zed (1,887,361 lines), 12 new questions, the third version frozen, everything pre-registered, and a second pass on four questions to see how much a run varies.
+
+| | grep | gx |
+|---|---|---|
+| Exact answers, of 12 | 11 | 12 |
+| Search-attributable tokens, on the 11 questions exact in both | 134,993 | 141,211 (4 % more) |
+| Tool calls, total | 75 | 62 |
+| Duration, total | 414 s | 362 s |
+
+The gap did not widen; it closed. Grep did not struggle: the agents narrowed their patterns and cut their own output, and no command hit the output limit. On a large repository matches are scattered one per file, and there `gx` prints three lines for a match where grep prints one. Seven of the ten predictions registered before the run were wrong.
+
+Two passes of the same question differ by 10 % at the median. With that noise, the three runs (1.15x, 1.18x, 0.96x) say that `gx` is around 1.0x to 1.2x on tokens. Details in [`bench/results/heldout-zed-1/`](bench/results/heldout-zed-1/).
 
 ## What this does and does not show
 
@@ -132,9 +147,10 @@ A second way of counting cost is written down in [`bench/cost-model.md`](bench/c
 
 ## Next steps
 
-1. Measure the third version where grep is expected to struggle: a repository of several million lines, and a smaller model. Pre-register the cost that counts calls as a secondary measure.
-2. Measure the variance between passes. With one pass per question, a difference of 10 % cannot be seen.
-3. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
+1. Decide what the tool is for, now that the token hypothesis has failed three times: fewer round trips and resolved, type-aware answers are the directions the measurements leave open.
+2. Make the output dense where matches are scattered, and answer "who overrides this method" directly; both cost `gx` its token advantage on the large repository.
+3. Try a smaller model, for which reading economically may be harder.
+4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
 
 ## Repository layout
 

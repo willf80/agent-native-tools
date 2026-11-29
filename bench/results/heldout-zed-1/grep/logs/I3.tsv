@@ -1,0 +1,5 @@
+1795988716.254698234	I3	0	1805	1805	grep -rn "CommitOptions" --include=*.rs . | head -80
+1795988720.375392111	I3	0	3749	3749	sed -n "445,470p;2800,2870p" crates/git/src/repository.rs; sed -n "5805,5825p" crates/git/src/repository.rs
+1795988720.493899220	I3	0	4204	4204	sed -n "3935,3960p;8765,8830p" crates/project/src/git_store.rs; sed -n "4325,4345p" crates/git_ui/src/git_panel.rs
+1795988720.751954554	I3	0	229	229	grep -n -B2 -A8 "message CommitOptions" crates/proto/proto/git.proto
+1795988720.809633223	I3	0	3519	3519	grep -rn "proto::commit::CommitOptions\|commit::CommitOptions\|options.amend\|options.signoff\|\.signoff\|\.amend" --include=*.rs crates | head -40

@@ -1,0 +1,3 @@
+1795988788.101005322	A2	0	6495	6495	gx search "rm -rf|hardcoded|HardcodedSecurityRules|HARDCODED_SECURITY" --no-tests --brief
+1795988793.013131283	A2	0	2469	2469	gx search "check_hardcoded_security_rules" --all + show crates/agent/src/tool_permissions.rs:66-110
+1795988796.357585351	A2	0	5549	5549	gx search "HARDCODED_SECURITY_RULES|HARDCODED_SECURITY_DENIAL_MESSAGE" --all + show crates/agent/src/tool_permissions.rs:253-275 + callers from_input --depth 1

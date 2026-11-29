@@ -1,0 +1,6 @@
+1795988856.728333562	L1	0	3019	3019	grep -rn "ProjectSettingsContent\|struct ProjectTerminalSettingsContent\|ProjectTerminalSettings" --include=*.rs crates | head -40
+1795988859.382043346	L1	0	6720	6720	sed -n 1,125p crates/settings_content/src/terminal.rs; sed -n 30,70p crates/settings_content/src/project.rs
+1795988859.636447050	L1	1	0	0	grep -n "impl Settings for TerminalSettings" -A 75 crates/terminal/src/terminal_settings.rs
+1795988861.533604351	L1	0	219	219	grep -rn "\.project\b\|project\.terminal\|terminal\.project\|impl Settings for TerminalSettings\|fn from_settings" crates/terminal/src/terminal_settings.rs
+1795988861.699100153	L1	0	2143	2143	sed -n 125,175p crates/settings_content/src/terminal.rs
+1795988864.385024502	L1	0	3552	3552	sed -n 78,150p crates/terminal/src/terminal_settings.rs

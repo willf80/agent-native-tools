@@ -1,0 +1,7 @@
+1795988711.542657382	L2	0	244	244	grep -rln "KeyBinding" crates/gpui/src --include=*.rs
+1795988714.431023812	L2	0	7789	7789	grep -n "KeybindSource\|fn bindings_for_input\|fn bindings_for_action\|fn binding_enabled\|sort\|precedence\|is_none\|NoAction\|fn add_bindings\|fn bindings\|fn version\|meta\|fn " crates/gpui/src/keymap.rs | head -120
+1795988718.437624810	L2	0	6846	6846	sed -n 20,50p crates/gpui/src/keymap.rs; sed -n 150,282p crates/gpui/src/keymap.rs
+1795988718.733899854	L2	0	3164	3164	grep -rn "KeyBindingMetaIndex\|fn set_meta\|fn with_meta\|meta:" crates/gpui/src/keymap/binding.rs crates/gpui/src/keymap.rs | head -20; grep -rn "enum KeybindSource" -A 40 crates/settings/src/keymap_file.rs | head -90
+1795988722.431944909	L2	0	1518	1518	grep -rn "with_meta\|set_meta\|\.meta()" crates/settings/src crates/zed/src crates/gpui/src/app.rs crates/gpui/src/keymap/binding.rs 2>/dev/null | grep -v "_test\|tests" | head -30; sed -n 1395,1408p crates/settings/src/keymap_file.rs; sed -n 160,170p crates/gpui/src/keymap/binding.rs
+1795988723.945847381	L2	0	1673	1673	sed -n 180,192p crates/settings/src/keymap_file.rs; sed -n 5885,5905p crates/zed/src/zed.rs; sed -n 2340,2346p crates/zed/src/zed.rs
+1795988725.967702216	L2	0	946	946	grep -n "fn load_default_keymap" -A 40 crates/zed/src/zed.rs | grep -n "KeybindSource\|load_asset\|add_key_bindings\|fn " ; grep -n "reload_keymaps" crates/zed/src/zed.rs | head -3; sed -n 2346,2352p crates/zed/src/zed.rs

@@ -1,0 +1,8 @@
+1795988713.007786364	I1	1	0	0	grep -rn "fn request_user_attention" --include=*.rs .
+1795988713.352647353	I1	1	0	0	grep -rn "request_user_attention" --include=*.rs .
+1795988715.219823181	I1	0	778	778	grep -rniE "attention" --include=*.rs crates/gpui crates/agent_ui | head -50
+1795988718.205518293	I1	0	898	898	grep -rnE "fn request_attention|\.request_attention\(" --include=*.rs .
+1795988718.642291769	I1	0	657	657	grep -rnE "impl PlatformWindow for" --include=*.rs .
+1795988722.123761270	I1	1	0	0	grep -rnE "PlatformWindow for|impl.*PlatformWindow" --include=*.rs . | grep -v "impl PlatformWindow for"
+1795988722.408733271	I1	0	1657	1657	sed -n "1580,1584p" crates/gpui_linux/src/linux/x11/window.rs; sed -n "1913,1916p" crates/gpui_linux/src/linux/wayland/window.rs; sed -n "2815,2828p" crates/agent_ui/src/agent_panel.rs; sed -n "3648,3670p" crates/agent_ui/src/conversation_view.rs
+1795988725.316279056	I1	0	176	176	grep -nE "^impl|^}" crates/gpui_linux/src/linux/wayland/window.rs | awk -F: "\$1>1700 && \$1<2000"

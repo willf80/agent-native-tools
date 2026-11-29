@@ -1,0 +1,6 @@
+1795988857.732672808	I1	1	0	0	grep -rn "fn request_user_attention" --include=*.rs .
+1795988858.055773224	I1	1	0	0	grep -rn "request_user_attention" --include=*.rs .
+1795988859.867910690	I1	0	778	778	grep -rniE "attention" --include=*.rs crates/gpui crates/agent_ui | head -50
+1795988861.513298906	I1	0	898	898	grep -rnE "fn request_attention|\.request_attention\(" --include=*.rs .
+1795988864.955974817	I1	0	755	755	grep -rnE "impl(<[^>]*>)? PlatformWindow for|trait PlatformWindow" --include=*.rs .
+1795988865.177755157	I1	0	1721	1721	sed -n 2812,2830p crates/agent_ui/src/agent_panel.rs; sed -n 3645,3670p crates/agent_ui/src/conversation_view.rs
