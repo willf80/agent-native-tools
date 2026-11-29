@@ -143,13 +143,9 @@ golden!(
 
 // Spec 0001, section E: batching with `+`.
 //
-// Ignored: spec 0003, section C makes the segment `bogus` run as
-// `show bogus`, which changes this output, while spec 0003 ("Code
-// organisation and tests", item 3) says no golden file may change for any
-// reason but section A. The golden file keeps the text of spec 0001 with
-// only the rows of section A changed, until the research lead decides.
+// Since spec 0003, section C, the segment `bogus` runs as `show bogus`
+// and the command exits 0 (research lead's ruling on spec 0003).
 #[test]
-#[ignore = "contradiction between spec 0003, section C and item 3; reported"]
 fn spec_e_batch() {
     check(
         "spec_e_batch",
@@ -168,7 +164,7 @@ fn spec_e_batch() {
             "break",
             "--why",
         ],
-        2,
+        0,
     );
 }
 golden!(
