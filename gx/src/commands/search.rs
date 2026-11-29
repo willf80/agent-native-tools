@@ -1,7 +1,8 @@
 //! `gx search`: classified, grouped, budgeted regex search.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
+use std::io::Read as _;
 use std::path::PathBuf;
 
 use regex::Regex;
@@ -10,7 +11,7 @@ use crate::classify::{Kind, classify};
 use crate::files::{TestFiles, display, is_rust, line_of, line_starts, read, walk};
 use crate::idents::{identifiers_line, similar_words, word_at};
 use crate::opts::{Opts, build_regex};
-use crate::render::clip;
+use crate::render::{WIDTH, clip, cut};
 use crate::symbols::{Sym, innermost, parse};
 
 use super::why::{Context, context};
@@ -20,6 +21,7 @@ pub struct Hit {
     pub kind: Kind,
     pub sym: Option<usize>,
     pub test: bool,
+    /// The line's text, trimmed and cut at the row width.
     pub text: String,
     /// `cond` and `guard` lines, filled with `--why`.
     pub why: Vec<Context>,
@@ -30,10 +32,37 @@ pub struct Hit {
     pub word: Option<String>,
 }
 
+/// What `search` reads: a file, or standard input (spec 0004, section G).
+#[derive(Clone)]
+pub enum Input {
+    File(PathBuf),
+    Stdin(String),
+}
+
+impl Input {
+    /// The text, if it can be read as text.
+    pub fn text(&self) -> Option<String> {
+        match self {
+            Input::File(f) => read(f),
+            Input::Stdin(s) => Some(s.clone()),
+        }
+    }
+
+    /// The name shown for it.
+    pub fn path(&self) -> String {
+        match self {
+            Input::File(f) => display(f),
+            Input::Stdin(_) => "(stdin)".into(),
+        }
+    }
+}
+
 pub struct FileHits {
-    /// The file as walked.
-    pub file: PathBuf,
+    /// What was read.
+    pub input: Input,
     pub path: String,
+    /// The whole text, for context lines.
+    pub src: String,
     pub hits: Vec<Hit>,
     pub syms: Vec<Sym>,
     pub file_test: bool,
@@ -53,80 +82,146 @@ pub fn trimmed(src: &str, start: usize, end: usize) -> (usize, usize) {
     }
 }
 
-/// The hits of one pattern, and the number of files read as text.
-pub fn search_one(
-    re: &Regex,
-    files: &[PathBuf],
-    test_files: &TestFiles,
-    why: bool,
-) -> (Vec<FileHits>, usize) {
+/// How [`search_one`] reads its inputs.
+pub struct Scan<'a> {
+    /// Fill the `cond` and `guard` lines of each hit.
+    pub why: bool,
+    /// `-v`: the hits are the lines that no pattern matches.
+    pub invert: bool,
+    /// Parse Rust files to classify hits and find their symbols.
+    pub classify: bool,
+    /// `--not`: hit lines matching one of these are dropped.
+    pub not: &'a [Regex],
+    /// The row width (spec 0004, section I).
+    pub width: usize,
+}
+
+/// What [`search_one`] found.
+pub struct Found {
+    pub files: Vec<FileHits>,
+    /// The number of inputs read as text.
+    pub searched: usize,
+    /// The number of hit lines dropped by `--not`.
+    pub dropped: usize,
+}
+
+/// The hits of the patterns `res` in `inputs`: a line is a hit when one of
+/// them matches on it (with `-v`, when none does).
+pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &Scan) -> Found {
     let mut out = Vec::new();
     let mut searched = 0;
-    for f in files {
-        let Some(src) = read(f) else { continue };
+    let mut dropped = 0;
+    for input in inputs {
+        let Some(src) = input.text() else { continue };
         searched += 1;
-        if !re.is_match(&src) {
+        if !sc.invert && !res.iter().any(|re| re.is_match(&src)) {
             continue;
         }
         let starts = line_starts(&src);
         let lines: Vec<&str> = src.lines().collect();
-        let file_test = test_files.is_test(f);
-        let parsed = if is_rust(f) {
+        let (file_test, rust) = match input {
+            Input::File(f) => (test_files.is_test(f), is_rust(f)),
+            Input::Stdin(_) => (false, false),
+        };
+        let parsed = if rust && sc.classify && !sc.invert {
             parse(&src, file_test)
         } else {
             None
         };
-        // Per line: the match of the lowest kind, as (kind, start, end).
-        let mut per_line: BTreeMap<usize, (Kind, usize, usize)> = BTreeMap::new();
-        // Per line: the first match, as (start, end).
-        let mut first: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
-        for m in re.find_iter(&src) {
-            let line = line_of(&starts, m.start());
-            first.entry(line).or_insert((m.start(), m.end()));
-            let kind = match &parsed {
-                Some(p) => classify(p.tree.root_node(), m.start(), m.end().max(m.start() + 1)),
-                None => Kind::Text,
-            };
-            let e = per_line.entry(line).or_insert((kind, m.start(), m.end()));
-            if kind < e.0 {
-                *e = (kind, m.start(), m.end());
+        let dropped_by_not = |line: usize| {
+            let t = lines.get(line - 1).unwrap_or(&"");
+            sc.not.iter().any(|n| n.is_match(t))
+        };
+        let mut hits = Vec::new();
+        if sc.invert {
+            for (i, l) in lines.iter().enumerate() {
+                if res.iter().any(|re| re.is_match(l)) {
+                    continue;
+                }
+                if dropped_by_not(i + 1) {
+                    dropped += 1;
+                    continue;
+                }
+                hits.push(Hit {
+                    line: i + 1,
+                    kind: Kind::Text,
+                    sym: None,
+                    test: file_test,
+                    text: cut(l.trim(), sc.width),
+                    why: Vec::new(),
+                    byte: starts[i],
+                    word: None,
+                });
             }
-        }
-        let hits = per_line
-            .into_iter()
-            .map(|(line, (kind, byte, end))| {
+        } else {
+            // Per line: the match of the lowest kind, as (kind, start, end).
+            let mut per_line: BTreeMap<usize, (Kind, usize, usize)> = BTreeMap::new();
+            // Per line: the first match, as (start, end).
+            let mut first: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
+            for re in res {
+                for m in re.find_iter(&src) {
+                    let line = line_of(&starts, m.start());
+                    let f = first.entry(line).or_insert((m.start(), m.end()));
+                    if m.start() < f.0 {
+                        *f = (m.start(), m.end());
+                    }
+                    let kind = match &parsed {
+                        Some(p) => {
+                            classify(p.tree.root_node(), m.start(), m.end().max(m.start() + 1))
+                        }
+                        None => Kind::Text,
+                    };
+                    let e = per_line.entry(line).or_insert((kind, m.start(), m.end()));
+                    if kind < e.0 {
+                        *e = (kind, m.start(), m.end());
+                    }
+                }
+            }
+            for (line, (kind, byte, end)) in per_line {
+                if dropped_by_not(line) {
+                    dropped += 1;
+                    continue;
+                }
                 let syms: &[Sym] = parsed.as_ref().map(|p| p.syms.as_slice()).unwrap_or(&[]);
                 let sym = innermost(syms, byte);
                 let why = match &parsed {
-                    Some(p) if why => {
+                    Some(p) if sc.why => {
                         let (s, e) = trimmed(&src, byte, end);
-                        context(p.tree.root_node(), s, e, &lines)
+                        context(p.tree.root_node(), s, e, &lines, sc.width)
                     }
                     _ => Vec::new(),
                 };
                 let word = first.get(&line).and_then(|&(s, e)| word_at(&src, s, e));
-                Hit {
+                hits.push(Hit {
                     line,
                     kind,
                     sym,
                     test: sym.map(|i| syms[i].test).unwrap_or(file_test),
-                    text: clip(lines.get(line - 1).unwrap_or(&"").trim(), 150),
+                    text: cut(lines.get(line - 1).unwrap_or(&"").trim(), sc.width),
                     why,
                     byte,
                     word,
-                }
-            })
-            .collect();
+                });
+            }
+        }
+        if hits.is_empty() {
+            continue;
+        }
         let syms = parsed.map(|p| p.syms).unwrap_or_default();
         out.push(FileHits {
-            file: f.clone(),
-            path: display(f),
+            input: input.clone(),
+            path: input.path(),
+            src,
             hits,
             syms,
             file_test,
         });
     }
-    (out, searched)
+    Found {
+        files: out,
+        searched,
+        dropped,
+    }
 }
 
 /// The hits of one (file, enclosing symbol), test code apart.
@@ -175,11 +270,28 @@ pub fn build_groups<'a>(found: &'a [FileHits], shown: &dyn Fn(&Hit) -> bool) -> 
     groups
 }
 
+/// One row: the line number(s), the tag, and the text; a row whose text is
+/// empty ends after its tag (spec 0004, section D).
+fn row(nums: &str, tag: &str, text: &str) -> String {
+    if text.is_empty() {
+        format!("    {nums:>5}  {tag}\n")
+    } else {
+        format!("    {nums:>5}  {tag:<7} {text}\n")
+    }
+}
+
 /// The text of a group: its file line when the (file, test) pair differs
-/// from `last_file`, its symbol line, then its rows. With `why`, the hits
-/// with their `cond` and `guard` lines in line order, each line once;
-/// without, identical lines of the same kind collapsed.
-pub fn group_block(g: &Group, last_file: Option<(&str, bool)>, why: bool) -> String {
+/// from `last_file`, its symbol line, then its rows. With `in_order`, the
+/// hits with their `cond`, `guard` and `ctx` lines in line order, each line
+/// once; without, identical lines of the same kind collapsed. `ctx` are the
+/// group's context lines (spec 0004, section D), cut at `width`.
+pub fn group_block(
+    g: &Group,
+    last_file: Option<(&str, bool)>,
+    in_order: bool,
+    ctx: &[usize],
+    width: usize,
+) -> String {
     let mut block = String::new();
     if last_file != Some((g.fh.path.as_str(), g.test)) {
         let tag = if g.fh.file_test {
@@ -206,22 +318,30 @@ pub fn group_block(g: &Group, last_file: Option<(&str, bool)>, why: bool) -> Str
             let _ = writeln!(block, "  (top level)");
         }
     }
-    if why {
-        // A hit keeps its own kind, a guard wins over a cond.
-        let mut rows: BTreeMap<usize, (&str, &str)> = BTreeMap::new();
+    if in_order {
+        // A hit keeps its own kind, a guard wins over a cond, and both win
+        // over a context line.
+        let mut rows: BTreeMap<usize, (&str, String)> = BTreeMap::new();
+        if !ctx.is_empty() {
+            let lines: Vec<&str> = g.fh.src.lines().collect();
+            for &l in ctx {
+                let t = cut(lines.get(l - 1).unwrap_or(&"").trim(), width);
+                rows.insert(l, ("ctx", t));
+            }
+        }
         for h in &g.hits {
             for c in &h.why {
-                let e = rows.entry(c.line).or_insert((c.tag, &c.text));
-                if c.tag == "guard" {
-                    *e = (c.tag, &c.text);
+                let e = rows.entry(c.line).or_insert((c.tag, c.text.clone()));
+                if e.0 == "ctx" || c.tag == "guard" {
+                    *e = (c.tag, c.text.clone());
                 }
             }
         }
         for h in &g.hits {
-            rows.insert(h.line, (h.kind.name(), &h.text));
+            rows.insert(h.line, (h.kind.name(), h.text.clone()));
         }
         for (line, (k, t)) in rows {
-            let _ = writeln!(block, "    {line:>5}  {k:<7} {t}");
+            block.push_str(&row(&line.to_string(), k, &t));
         }
     } else {
         let mut seen: Vec<(Kind, &str, Vec<usize>)> = Vec::new();
@@ -236,10 +356,42 @@ pub fn group_block(g: &Group, last_file: Option<(&str, bool)>, why: bool) -> Str
         }
         for (k, t, ls) in seen {
             let nums: Vec<String> = ls.iter().map(|l| l.to_string()).collect();
-            let _ = writeln!(block, "    {:>5}  {:<7} {}", nums.join(","), k.name(), t);
+            block.push_str(&row(&nums.join(","), k.name(), t));
         }
     }
     block
+}
+
+/// The context lines of each group, in the order of `groups`: the lines
+/// within `before` and `after` of its hits, inside the file, that are not
+/// a hit listed in a group of the same file and that no earlier group took.
+fn context_lines(groups: &[Group], before: usize, after: usize) -> Vec<Vec<usize>> {
+    let mut listed: HashMap<&str, BTreeSet<usize>> = HashMap::new();
+    for g in groups {
+        listed
+            .entry(g.fh.path.as_str())
+            .or_default()
+            .extend(g.hits.iter().map(|h| h.line));
+    }
+    let mut taken: HashMap<&str, BTreeSet<usize>> = HashMap::new();
+    let mut out = Vec::new();
+    for g in groups {
+        let n = g.fh.src.lines().count();
+        let hits = &listed[g.fh.path.as_str()];
+        let taken = taken.entry(g.fh.path.as_str()).or_default();
+        let mut mine = BTreeSet::new();
+        for h in &g.hits {
+            let a = h.line.saturating_sub(before).max(1);
+            let b = (h.line + after).min(n);
+            for l in a..=b {
+                if !hits.contains(&l) && taken.insert(l) {
+                    mine.insert(l);
+                }
+            }
+        }
+        out.push(mine.into_iter().collect());
+    }
+    out
 }
 
 /// `<p> (<n>), …` for at most 12 files, then `, +<K> files`.
@@ -261,12 +413,13 @@ pub fn omitted_list(omitted: &BTreeMap<String, usize>) -> String {
 /// section B (possibly empty), printed right after the header.
 pub fn render_search(
     pattern: &str,
-    found: &[FileHits],
-    searched: usize,
+    found: &Found,
     o: &Opts,
     budget: usize,
     idents: &str,
 ) -> String {
+    let width = o.width.unwrap_or(WIDTH);
+    let found_files = &found.files;
     let shown_kind = |k: Kind| match &o.kinds {
         Some(set) => set.contains(&k),
         None => o.all || !matches!(k, Kind::Comment | Kind::Str),
@@ -276,7 +429,7 @@ pub fn render_search(
 
     let mut by_kind: BTreeMap<Kind, usize> = BTreeMap::new();
     let (mut total, mut tests) = (0, 0);
-    for fh in found {
+    for fh in found_files {
         for h in &fh.hits {
             total += 1;
             *by_kind.entry(h.kind).or_default() += 1;
@@ -290,16 +443,39 @@ pub fn render_search(
         .map(|(k, n)| format!("{} {n}", k.name()))
         .collect();
     let mut out = String::new();
-    let _ = writeln!(
+    let _ = write!(
         out,
-        "/{pattern}/ — {total} lines in {} files [{}] (in test/example code: {tests}) · searched {searched} files",
-        found.len(),
-        kinds.join(", ")
+        "/{pattern}/{} — {total} lines in {} files [{}] (in test/example code: {tests}) · searched {} files",
+        if o.invert { " -v" } else { "" },
+        found_files.len(),
+        kinds.join(", "),
+        found.searched
     );
+    if found.dropped > 0 {
+        let _ = write!(out, " · {} lines dropped by --not", found.dropped);
+    }
+    out.push('\n');
     out.push_str(idents);
 
+    if o.files_only {
+        // Spec 0004, section F: one line per file, in path order.
+        let mut left = 0;
+        for (i, fh) in found_files.iter().enumerate() {
+            let line = format!("{}  ({})\n", fh.path, fh.hits.len());
+            if left > 0 || (i > 0 && out.len() + line.len() > budget) {
+                left += 1;
+            } else {
+                out.push_str(&line);
+            }
+        }
+        if left > 0 {
+            let _ = writeln!(out, "budget reached, {left} files not shown");
+        }
+        return out;
+    }
+
     let mut hidden: BTreeMap<&'static str, usize> = BTreeMap::new();
-    for fh in found {
+    for fh in found_files {
         for h in fh.hits.iter().filter(|h| !shown(h)) {
             let key = if !shown_kind(h.kind) {
                 h.kind.name()
@@ -309,17 +485,24 @@ pub fn render_search(
             *hidden.entry(key).or_default() += 1;
         }
     }
-    let groups = build_groups(found, &shown);
+    let groups = build_groups(found_files, &shown);
+    let (before, after) = (o.before.unwrap_or(0), o.after.unwrap_or(0));
+    let with_ctx = before > 0 || after > 0;
+    let ctx = if with_ctx {
+        context_lines(&groups, before, after)
+    } else {
+        vec![Vec::new(); groups.len()]
+    };
 
     let mut omitted: BTreeMap<String, usize> = BTreeMap::new();
     let mut full = false;
     let mut last_file: Option<(&str, bool)> = None;
-    for g in &groups {
+    for (g, ctx) in groups.iter().zip(&ctx) {
         if full {
             *omitted.entry(g.fh.path.clone()).or_default() += g.hits.len();
             continue;
         }
-        let block = group_block(g, last_file, o.why);
+        let block = group_block(g, last_file, o.why || with_ctx, ctx, width);
         if out.len() + block.len() > budget && last_file.is_some() {
             full = true;
             *omitted.entry(g.fh.path.clone()).or_default() += g.hits.len();
@@ -347,11 +530,68 @@ pub fn render_search(
     out
 }
 
+/// `--plain` (spec 0004, section H): `path:line:text` for a hit and
+/// `path-line-text` for a context line, `--` between blocks that are not
+/// adjacent when context was asked for. Returns standard output and
+/// standard error.
+fn render_plain(found: &Found, o: &Opts) -> (String, String) {
+    let with_ctx = o.before.is_some() || o.after.is_some();
+    let (before, after) = (o.before.unwrap_or(0), o.after.unwrap_or(0));
+    // Each output line, with whether it is a line of a file.
+    let mut rows: Vec<(bool, String)> = Vec::new();
+    for fh in &found.files {
+        let hits: BTreeSet<usize> = fh
+            .hits
+            .iter()
+            .filter(|h| !(o.no_tests && h.test) && !(o.tests_only && !h.test))
+            .map(|h| h.line)
+            .collect();
+        if hits.is_empty() {
+            continue;
+        }
+        let lines: Vec<&str> = fh.src.lines().collect();
+        let mut all = hits.clone();
+        for &l in &hits {
+            let a = l.saturating_sub(before).max(1);
+            let b = (l + after).min(lines.len());
+            all.extend(a..=b);
+        }
+        let mut prev: Option<usize> = None;
+        for l in all {
+            let gap = match prev {
+                Some(p) => l > p + 1,
+                None => !rows.is_empty(),
+            };
+            if with_ctx && gap {
+                rows.push((false, "--\n".into()));
+            }
+            let sep = if hits.contains(&l) { ':' } else { '-' };
+            let t = lines.get(l - 1).unwrap_or(&"");
+            rows.push((true, format!("{}{sep}{l}{sep}{t}\n", fh.path)));
+            prev = Some(l);
+        }
+    }
+    let mut out = String::new();
+    let mut err = String::new();
+    for (i, (_, r)) in rows.iter().enumerate() {
+        if let Some(b) = o.budget {
+            if out.len() + r.len() > b {
+                let n = rows[i..].iter().filter(|(line, _)| *line).count();
+                err = format!("gx: budget reached, {n} lines not shown\n");
+                break;
+            }
+        }
+        out.push_str(r);
+    }
+    (out, err)
+}
+
 /// A result set of at most this many hit lines is printed as if `--all` and
 /// `--why` had been given (spec 0002, section A).
 const SMALL: usize = 10;
 
-pub fn cmd_search(o: &Opts) -> Result<String, String> {
+/// Runs `search`. Returns standard output and what goes to standard error.
+pub fn cmd_search(o: &Opts) -> Result<(String, String), String> {
     let mut patterns = o.patterns.clone();
     let mut paths = o.args.clone();
     if patterns.is_empty() {
@@ -360,37 +600,86 @@ pub fn cmd_search(o: &Opts) -> Result<String, String> {
         }
         patterns.push(paths.remove(0));
     }
-    if paths.is_empty() {
-        paths.push(".".into());
+    let stdin = paths.iter().any(|p| p == "-");
+    if stdin && paths.len() > 1 {
+        return Err("- cannot be combined with other paths".into());
     }
-    let files = walk(&paths);
-    let test_files = TestFiles::for_paths(&paths);
+    let (inputs, test_files) = if stdin {
+        let mut buf = Vec::new();
+        std::io::stdin()
+            .read_to_end(&mut buf)
+            .map_err(|e| format!("cannot read standard input: {e}"))?;
+        let text = String::from_utf8_lossy(&buf).into_owned();
+        (vec![Input::Stdin(text)], TestFiles::for_paths(&[]))
+    } else {
+        if paths.is_empty() {
+            paths.push(".".into());
+        }
+        let files = walk(&paths, &o.filter);
+        (
+            files.into_iter().map(Input::File).collect::<Vec<_>>(),
+            TestFiles::for_paths(&paths),
+        )
+    };
+    let width = o.width.unwrap_or(WIDTH);
+    let res: Vec<Regex> = patterns
+        .iter()
+        .map(|p| build_regex(p, o))
+        .collect::<Result<_, _>>()?;
+    if o.plain {
+        let scan = Scan {
+            why: false,
+            invert: o.invert,
+            classify: o.no_tests || o.tests_only,
+            not: &o.not,
+            width: 0,
+        };
+        let found = search_one(&res, &inputs, &test_files, &scan);
+        return Ok(render_plain(&found, o));
+    }
     let budget = o.budget.unwrap_or(6000) / patterns.len();
     let mut out = String::new();
-    for p in &patterns {
-        let re = build_regex(p, o)?;
-        let (mut found, searched) = search_one(&re, &files, &test_files, o.why);
-        let n: usize = found.iter().map(|f| f.hits.len()).sum();
+    for (p, re) in patterns.iter().zip(&res) {
+        let re = std::slice::from_ref(re);
+        let mut scan = Scan {
+            why: o.why && !o.invert,
+            invert: o.invert,
+            classify: true,
+            not: &o.not,
+            width,
+        };
+        let mut found = search_one(re, &inputs, &test_files, &scan);
+        let n: usize = found.files.iter().map(|f| f.hits.len()).sum();
         let mut eo = o.clone();
         if n <= SMALL && !o.brief {
             eo.all = true;
             eo.why = true;
         }
-        if eo.why && !o.why {
+        if o.invert {
+            // Spec 0004, section E: no `cond` or `guard` lines with -v.
+            eo.why = false;
+        }
+        if eo.why && !o.why && !o.files_only {
             // Read again, with `cond` and `guard` lines, only the files hit.
-            let hit: Vec<PathBuf> = found.iter().map(|f| f.file.clone()).collect();
-            found = search_one(&re, &hit, &test_files, true).0;
+            let hit: Vec<Input> = found.files.iter().map(|f| f.input.clone()).collect();
+            scan.why = true;
+            let again = search_one(re, &hit, &test_files, &scan);
+            found.files = again.files;
         }
-        let mut matched: BTreeMap<String, usize> = BTreeMap::new();
-        for h in found.iter().flat_map(|f| &f.hits) {
-            if let Some(w) = &h.word {
-                *matched.entry(w.clone()).or_default() += 1;
+        let idents = if o.invert {
+            String::new()
+        } else {
+            let mut matched: BTreeMap<String, usize> = BTreeMap::new();
+            for h in found.files.iter().flat_map(|f| &f.hits) {
+                if let Some(w) = &h.word {
+                    *matched.entry(w.clone()).or_default() += 1;
+                }
             }
-        }
-        let idents = identifiers_line(&matched, |w| {
-            similar_words(w, files.iter().filter_map(|f| read(f)))
-        });
-        out.push_str(&render_search(p, &found, searched, &eo, budget, &idents));
+            identifiers_line(&matched, |w| {
+                similar_words(w, inputs.iter().filter_map(|i| i.text()))
+            })
+        };
+        out.push_str(&render_search(p, &found, &eo, budget, &idents));
     }
-    Ok(out)
+    Ok((out, String::new()))
 }

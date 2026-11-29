@@ -3,6 +3,7 @@
 pub mod callers;
 pub mod def;
 pub mod impls;
+pub mod list;
 pub mod matches;
 pub mod outline;
 pub mod search;

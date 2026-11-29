@@ -13,7 +13,7 @@ pub fn cmd_impls(o: &Opts) -> Result<String, String> {
         paths.push(".".into());
     }
     let budget = o.budget.unwrap_or(6000);
-    let files = load_rust(&paths);
+    let files = load_rust(&paths, &o.filter);
     let mut out = String::new();
     let mut provided: Vec<String> = Vec::new();
     let mut required: Vec<String> = Vec::new();

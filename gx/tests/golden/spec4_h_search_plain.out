@@ -1,0 +1,2 @@
+conf/settings.json:2:  "token": "abc",
+notes.md:6:The token is read from settings.json.

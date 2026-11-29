@@ -307,3 +307,24 @@ OUTPUT
 None. If an example in this spec contradicts a rule in this spec, or a rule of this spec contradicts another, stop and report it; do not pick one.
 
 ## Implementation notes
+
+Written by the Rust implementer (claude-opus-5-5) on branch `impl/0004-grep-perimeter`.
+
+No example of this spec contradicts a rule of it, and I found no two rules that contradict each other. Every example is a golden test whose file was extracted from this spec's text, not produced by the build. Among the existing golden files only `help.out` and its copy `spec2_g_help.out` changed. Two existing tests that are not golden files had to change because of section L: `help_is_under_1600_bytes` is now `help_is_under_2200_bytes`, and `spec3_c_first_segment_needs_a_command` checked the first words of the old help text (`gx — code search`); it now checks `gx — search and read code`.
+
+Points the spec does not settle, where I chose something. Each needs a ruling:
+
+1. **Which options each command takes (section A).** The spec says each command has a fixed set but does not list the sets. I gave each command the options it uses: `search`: everything in section B to I plus `-e -k --kind -i -w -F --all --why --brief --no-tests --tests-only --budget`; `callers`: `--depth --no-tests --width --budget --include --exclude`; `def`: `--include --exclude`; `impls`, `matches`, `show`, `files`: `--budget --include --exclude`; `outline`: `--budget`; `help`: none. Before, every option was accepted by every command and ignored where unused. So `def x --budget 100`, `callers x -i` and `impls T --no-tests` are now errors.
+2. **Context and the other row tags (section D).** A `cond` or `guard` line wins over `ctx`. A hit line that is not listed (a comment or string hidden by default, test code under `--no-tests`, a kind left out by `-k`) is printed as `ctx` when it falls in a context window. A context line near hits of two groups of the same file is printed once, in the first group printed. When context is asked for (`-A` or `-B` above 0), identical rows are not collapsed, so that rows stay in line order.
+3. **`-l` and filters (section F).** The count is that of all the file's hit lines, as in the header; `-k`, `--no-tests` and `--tests-only` do not change it. Context options are accepted with `-l` and do nothing.
+4. **`-v` on Rust files (section E).** Since no symbol grouping applies, a line counts as test code only when its whole file is test code.
+5. **`--not` and `-i`, `-w`, `-F`.** The `--not` regex is used as given, without them, as a second `| grep -v` would be.
+6. **`--plain` (section H).** With several `-e` patterns, a line is printed when one of them matches; with `-v`, when none does (what grep does). `--` is also printed between blocks of different files, as grep does; context counts as asked for when `-A`, `-B` or `-C` is given, even with 0. The count in `budget reached, <n> lines not shown` leaves out `--` lines, and a `--` that fits is printed even if the line after it does not. `--width` is accepted with `--plain` and does nothing. The error for a forbidden combination is `gx: --plain cannot be combined with <opt>` (with `-l` named for `-c` too).
+7. **`-A`/`-B` with `-C`.** `-A` and `-B` win over `-C`, whatever their order.
+8. **Glob syntax (section C).** `*` and `?` do not match `/`, `**` matches across directories, `[...]`, `[!...]` and `{a,b}` are supported, a leading `./` is ignored. Globs are translated to regexes with the `regex` crate, without the `ignore` overrides, so that a glob with `/` is matched against the path relative to the working directory whatever paths are given. `--include` and `--exclude` also apply to files named on the command line.
+9. **Rows with empty text (section D).** The rule "a row whose text is empty ends after its tag" is applied to every row of `search` and `callers`, not only `ctx` rows. No existing golden file has such a row.
+10. **Width (section I).** `cond` and `guard` rows are cut like the others (at 240, where they were cut at 150 before). Before, row texts were cut at 150 characters with a final `…`; no existing golden file had a line that long.
+11. **Write errors other than a broken pipe** print `gx: cannot write the output: <error>` and exit with 2 (before, they panicked).
+12. **Standard input** that is not UTF-8 is read with invalid bytes replaced.
+
+One limit I noticed and did not change: the first group of a search is always printed whole (the rule of the earlier specs), and with `-v` a file is one group, so `-v` on one long file prints all of its non-matching lines whatever the budget.

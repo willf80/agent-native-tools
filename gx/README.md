@@ -1,6 +1,6 @@
 # gx
 
-Code search shaped for an AI agent instead of a human. Rust sources only.
+Code search shaped for an AI agent instead of a human. `search`, `show` and `files` work on any text file; the structural commands (`callers`, `def`, `impls`, `matches`, `outline`) read Rust only.
 
 ## What gx does that grep does not
 
@@ -32,26 +32,100 @@ gx search <regex> [path...]     classified, grouped, budgeted search
     -e <regex>                  extra pattern (one section per pattern)
     -k def,call,...             keep only these kinds
     -i  -w  -F                  ignore case / whole word / fixed string
+    -n  -r  -R  -E  -H          accepted and do nothing: gx already does what they ask
+    -A <n>  -B <n>  -C <n>      lines of context after / before / around each hit (tag ctx)
+    --include <glob>            only files matching one of these globs (repeatable)
+    --exclude <glob>            no file matching one of these globs (repeatable)
+    --not <regex>               drop hit lines that match (repeatable); replaces `| grep -v`
+    -v                          the lines that do not match
+    -l  (or -c)                 only the files, with their number of hit lines
+    --plain                     grep's own output: path:line:text, for pipelines
+    -                           as the only path: search standard input, shown as (stdin)
+    --width <n>                 cut row texts at n characters (default 240; 0: no limit)
     --all                       also list comment and string matches
     --no-tests | --tests-only   leave out or isolate test code
     --why                       add cond and guard lines above each hit in a function
     --brief                     never expand a small result (at most 10 hit lines)
+gx files [path...]              the files search would consider, with their line counts
 gx callers <name> [path...]     call sites of a function with their cond and guard
                                 lines, then who calls the callers
     --depth <1-4>               levels of callers (default 2)
     --no-tests                  count call sites in test code but do not list them,
                                 saying at each level how many were left out
+    --width <n>                 as for search
 gx def <name>... [path...]      each definition: file:range, symbol path, signature
 gx impls <Trait> [path...]      the trait's methods, then every impl with what it
                                 overrides and what it inherits by default
 gx matches <Enum> [path...]     match / if-let / matches! sites on an enum:
                                 BREAKS, SILENT or CHECK if a variant is added
-gx outline <file>...            symbols of a file with their line ranges
+gx outline <file>...            symbols of a Rust file with their line ranges
 gx show <target>... [path...]   numbered source, targets in the order given
 gx show <file>...               whole files (an outline if a file does not fit the budget);
                                 with no name, a file can stand next to other targets
---budget <bytes>                output budget (default 6000; 12000 for show; def has none)
+--budget <bytes>                output budget (default 6000; 12000 for show; def and
+                                --plain have none)
+--include / --exclude           also for files, callers, def, impls, matches, and show
+                                with a name
 ```
+
+### Options
+
+Each command takes a fixed set of options. Any other argument that begins with `-` (other than `-` alone, and other than arguments after a bare `--`) is an error: `gx: unknown option <arg> for <command> (see gx help)` on standard error, exit status 2. So is an option that needs a value and has none (`gx: option <opt> needs a value`). A bare `--` ends the options: what follows is a pattern, a name or a path even if it begins with `-`.
+
+Short options without a value can be grouped (`-rniE`); an option with a value can end the group, its value attached or as the next argument (`-rnA2`, `-A2`, `-A 2`). Long options take their value after `=` or as the next argument (`--include=*.ts`, `--include '*.ts'`). `-A` and `-B` win over `-C`.
+
+| Command | Options |
+|---|---|
+| `search` | all of those listed above for it, and `--budget` |
+| `callers` | `--depth --no-tests --width --budget --include --exclude` |
+| `def` | `--include --exclude` |
+| `impls`, `matches`, `show`, `files` | `--budget --include --exclude` |
+| `outline` | `--budget` |
+| `help` | none |
+
+Exit status: 0 whenever the command ran, whether or not it found anything; 2 for a usage error. When standard output is closed early (`gx search x | head -1`), gx stops quietly with status 0.
+
+### Which files
+
+A glob without `/` is matched against the file's name, a glob with `/` against its path relative to the working directory. `*` and `?` do not match `/`; `**` matches across directories; `[...]`, `[!...]` and `{a,b}` are supported. A file is considered if it matches at least one `--include` (when any is given) and no `--exclude`, on top of the ignore rules (`.gitignore`, hidden files). The `searched <F> files` of a header counts the files left after these filters.
+
+### Context, `--not`, `-v`, `-l`, `--plain`
+
+```
+$ gx search getUser -C 1 --include '*.ts'          # in tests/fixtures/text
+/getUser/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 1 files
+matched identifiers: getUser 1 · getUserLegacy 1
+app.ts
+  (top level)
+        1  ctx     export class UserService {
+        2  text    getUser(id: number) {
+        3  ctx     return this.http.get(id);
+        5  ctx
+        6  text    getUserLegacy(id: number) { return null; }
+        7  ctx     }
+```
+
+- Context lines are rows tagged `ctx`, in the group of the hit they belong to, in line order, each line once; a line listed as a hit keeps its own tag, and `cond` and `guard` lines win over `ctx`. With context, rows are not collapsed. Context does not leave the file but may leave the symbol. Header counts count hits only.
+- `--not <regex>` drops hit lines that match it before anything is counted; the header then ends with `· <d> lines dropped by --not`.
+- `-v` lists the lines that match no pattern, all tagged `text` in the group `(top level)`, with no `cond`, `guard` or identifiers line; the header shows ` -v` after the pattern.
+- `-l` prints, after the header and identifiers line, one line per file with hits: `path  (<hit lines>)`.
+- `--plain` prints `path:line:text` for a hit and `path-line-text` for a context line, with `--` between blocks that are not adjacent when context was asked for; no header, no tags, no width limit, no default budget (with `--budget`, the count of lines not shown goes to standard error). It cannot be combined with `-k`, `--all`, `--why`, `--brief` or `-l`. With several `-e` patterns, a line is printed if any of them matches.
+
+### Long lines
+
+In the rows of `search` and `callers`, a line longer than 240 characters is cut at 240 and followed by ` …(+<n> chars)`. `--width <n>` sets another limit, `--width 0` removes it.
+
+### `gx files`
+
+```
+$ gx files                                          # in tests/fixtures/text
+3 files, 17 lines
+      7  app.ts
+      4  conf/settings.json
+      6  notes.md
+```
+
+A file that is not text is listed with `-` for its line count.
 
 Patterns are matched in multi-line mode: `^` and `$` anchor to lines.
 
@@ -202,7 +276,8 @@ src/lib.rs
 - The arguments of a macro are not parsed: inside them, an identifier followed by `( … )` is tagged `call`, which also tags tuple-struct patterns and constructors such as `Some(x)`.
 - `callers` matches names: it cannot tell which of several functions with the same name a call reaches, and does not see a function passed as a value being called elsewhere.
 - `impls` compares the last segment of the trait name: two traits with the same name are merged.
-- Non-Rust files are searched as plain text (kind `text`).
+- Non-Rust files are searched as plain text (kind `text`); `outline` on them says `no outline: structure is read from Rust files only`.
+- `-v` puts all of a file's lines in one group, and the first group of a search is always printed whole: `-v` on one long file prints all of its non-matching lines whatever the budget.
 - `def` and `show` match names; they do not know which `open` a call site reaches.
 - `--why` reads syntax: a `return` hidden in a macro (`bail!`, `ensure!`) is not seen as a guard.
 

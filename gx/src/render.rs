@@ -19,3 +19,18 @@ pub fn clip(s: &str, max: usize) -> String {
         t
     }
 }
+
+/// The text of a row of `search` or `callers` (spec 0004, section I): cut
+/// at `width` characters, followed by ` …(+<n> chars)`; 0 is no limit.
+pub fn cut(s: &str, width: usize) -> String {
+    let n = s.chars().count();
+    if width == 0 || n <= width {
+        s.to_string()
+    } else {
+        let t: String = s.chars().take(width).collect();
+        format!("{t} …(+{} chars)", n - width)
+    }
+}
+
+/// The width of rows when `--width` is not given.
+pub const WIDTH: usize = 240;

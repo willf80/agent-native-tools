@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use crate::files::{display, in_test_dir, read};
+use crate::files::{display, in_test_dir, is_rust, read};
 use crate::opts::Opts;
 use crate::render::clip;
 use crate::symbols::parse;
@@ -26,8 +26,13 @@ pub fn cmd_outline(o: &Opts) -> Result<String, String> {
 pub fn outline_one(a: &str, out: &mut String, budget: usize) -> Result<(), String> {
     let p = Path::new(a);
     let src = read(p).ok_or(format!("cannot read {a}"))?;
-    let parsed = parse(&src, in_test_dir(p)).ok_or(format!("cannot parse {a}"))?;
     let _ = writeln!(out, "{}  ({} lines)", display(p), src.lines().count());
+    if !is_rust(p) {
+        // Spec 0004, section K.
+        out.push_str("  no outline: structure is read from Rust files only\n");
+        return Ok(());
+    }
+    let parsed = parse(&src, in_test_dir(p)).ok_or(format!("cannot parse {a}"))?;
     let mut left = 0;
     for s in &parsed.syms {
         let row = format!(
