@@ -66,3 +66,18 @@ golden!(
 );
 golden!(show_v0_symbol, "mini", 0, ["show", "src/reader.rs", "map"]);
 golden!(show_v0_range, "mini", 0, ["show", "src/reader.rs", "6-9"]);
+
+// Spec 0001, section F: scope on every header.
+golden!(spec_f_search_nothing, "mini", 0, ["search", "nothing_here"]);
+golden!(spec_f_impls_source, "mini", 0, ["impls", "Source"]);
+
+// Spec 0001, section G: test files declared elsewhere.
+golden!(
+    spec_g_search_sample_helpers,
+    "mini",
+    0,
+    ["search", "sample", "src/helpers.rs"]
+);
+
+// Spec 0001, section H: line anchors.
+golden!(spec_h_search_pub_fn, "mini", 0, ["search", "^pub fn"]);

@@ -110,9 +110,10 @@ pub fn cmd_impls(o: &Opts) -> Result<String, String> {
     let tests = rows.iter().filter(|(t, _)| *t).count();
     let _ = writeln!(
         out,
-        "{} impls of {name} ({} production, {tests} test)",
+        "{} impls of {name} ({} production, {tests} test) · searched {} Rust files",
         rows.len(),
-        rows.len() - tests
+        rows.len() - tests,
+        files.len()
     );
     rows.sort_by_key(|(t, _)| *t);
     let mut left = 0;

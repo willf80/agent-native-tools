@@ -63,30 +63,88 @@ pub fn in_test_dir(p: &Path) -> bool {
     })
 }
 
-/// Files that are only compiled for tests because their module declaration
-/// is `#[cfg(test)] mod name;` in another file.
-pub fn cfg_test_files(files: &[PathBuf]) -> HashSet<PathBuf> {
-    let re = Regex::new(r"#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;").unwrap();
-    let mut out = HashSet::new();
-    for f in files.iter().filter(|f| is_rust(f)) {
-        let Some(src) = read(f) else { continue };
-        for c in re.captures_iter(&src) {
-            let name = &c[1];
+/// The directory of the package that contains `p`: the nearest directory,
+/// from `p` upwards, holding a `Cargo.toml`; `.` if there is none.
+fn package_root(p: &Path) -> PathBuf {
+    let start = if p.is_dir() {
+        p
+    } else {
+        match p.parent() {
+            Some(d) if !d.as_os_str().is_empty() => d,
+            _ => Path::new("."),
+        }
+    };
+    if let Ok(abs) = std::fs::canonicalize(start) {
+        for d in abs.ancestors() {
+            if d.join("Cargo.toml").is_file() {
+                return d.to_path_buf();
+            }
+        }
+    }
+    PathBuf::from(".")
+}
+
+/// Test files: files under `tests/`, `benches/` or `examples/`, and files
+/// that are only compiled for tests because their module declaration is
+/// `#[cfg(test)] mod name;` in another file. Declarations are looked for in
+/// the whole package of each given path, so the answer does not depend on
+/// which paths were given.
+pub struct TestFiles {
+    declared: HashSet<PathBuf>,
+}
+
+impl TestFiles {
+    pub fn for_paths(paths: &[String]) -> TestFiles {
+        let re =
+            Regex::new(r"#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;").unwrap();
+        let mut roots: Vec<PathBuf> = Vec::new();
+        for p in paths {
+            let root = package_root(Path::new(p));
+            let key = std::fs::canonicalize(&root).unwrap_or(root);
+            if !roots.contains(&key) {
+                roots.push(key);
+            }
+        }
+        let roots: Vec<String> = roots
+            .iter()
+            .map(|r| r.to_string_lossy().to_string())
+            .collect();
+        let mut declared = HashSet::new();
+        if roots.is_empty() {
+            return TestFiles { declared };
+        }
+        for f in walk(&roots).iter().filter(|f| is_rust(f)) {
+            let Some(src) = read(f) else { continue };
+            let mut caps = re.captures_iter(&src).peekable();
+            if caps.peek().is_none() {
+                continue;
+            }
             let dir = f.parent().unwrap_or(Path::new("."));
+            let dir = std::fs::canonicalize(dir).unwrap_or(dir.to_path_buf());
             let stem = f
                 .file_stem()
                 .map(|s| s.to_string_lossy().to_string())
                 .unwrap_or_default();
             let base = if matches!(stem.as_str(), "mod" | "lib" | "main") {
-                dir.to_path_buf()
+                dir
             } else {
                 dir.join(&stem)
             };
-            out.insert(base.join(format!("{name}.rs")));
-            out.insert(base.join(name).join("mod.rs"));
+            for c in caps {
+                let name = &c[1];
+                declared.insert(base.join(format!("{name}.rs")));
+                declared.insert(base.join(name).join("mod.rs"));
+            }
         }
+        TestFiles { declared }
     }
-    out
+
+    pub fn is_test(&self, f: &Path) -> bool {
+        in_test_dir(f)
+            || std::fs::canonicalize(f)
+                .map(|c| self.declared.contains(&c))
+                .unwrap_or(false)
+    }
 }
 
 pub struct RustFile {
@@ -95,13 +153,14 @@ pub struct RustFile {
     pub parsed: Parsed,
 }
 
+/// Every Rust file under `paths`, parsed.
 pub fn load_rust(paths: &[String]) -> Vec<RustFile> {
     let files = walk(paths);
-    let test_files = cfg_test_files(&files);
+    let test_files = TestFiles::for_paths(paths);
     let mut out = Vec::new();
     for f in files.iter().filter(|f| is_rust(f)) {
         let Some(src) = read(f) else { continue };
-        let file_test = in_test_dir(f) || test_files.contains(f);
+        let file_test = test_files.is_test(f);
         if let Some(parsed) = parse(&src, file_test) {
             out.push(RustFile {
                 path: display(f),

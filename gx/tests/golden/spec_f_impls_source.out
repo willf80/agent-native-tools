@@ -1,0 +1,7 @@
+trait Source  src/lib.rs:14-20
+  required: open
+  provided: name
+1 impls of Source (1 production, 0 test) · searched 3 Rust files
+  src/lib.rs:26-39  impl Source for Disk
+      defines: open
+      inherits default: name

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use regex::Regex;
+use regex::{Regex, RegexBuilder};
 
 use crate::classify::Kind;
 
@@ -75,5 +75,9 @@ pub fn build_regex(p: &str, o: &Opts) -> Result<Regex, String> {
     if o.ignore_case {
         pat = format!("(?i){pat}");
     }
-    Regex::new(&pat).map_err(|e| format!("bad regex: {e}"))
+    // Multi-line mode: `^` and `$` match at every line start and end.
+    RegexBuilder::new(&pat)
+        .multi_line(true)
+        .build()
+        .map_err(|e| format!("bad regex: {e}"))
 }

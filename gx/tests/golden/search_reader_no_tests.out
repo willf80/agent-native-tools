@@ -1,4 +1,4 @@
-/Reader/ — 11 lines in 3 files [def 1, impl 1, ref 7, use 2] (in test/example code: 3)
+/Reader/ — 11 lines in 3 files [def 1, impl 1, ref 7, use 2] (in test/example code: 3) · searched 4 files
 src/reader.rs
   struct Reader  [1-3]
         1  def     pub struct Reader {

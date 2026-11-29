@@ -138,10 +138,11 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
     let mut out = String::new();
     let _ = writeln!(
         out,
-        "sites that pattern-match on {name}:: — if a variant is added: {} break, {} stay silent, {} to check",
+        "sites that pattern-match on {name}:: — if a variant is added: {} break, {} stay silent, {} to check · searched {} Rust files",
         count(0),
         count(1),
-        count(2)
+        count(2),
+        files.len()
     );
     let mut left = 0;
     for (_, _, _, row) in &rows {

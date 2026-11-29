@@ -1,15 +1,13 @@
 //! `gx search`: classified, grouped, budgeted regex search.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use regex::Regex;
 
 use crate::classify::{Kind, classify};
-use crate::files::{
-    cfg_test_files, display, in_test_dir, is_rust, line_of, line_starts, read, walk,
-};
+use crate::files::{TestFiles, display, is_rust, line_of, line_starts, read, walk};
 use crate::opts::{Opts, build_regex};
 use crate::render::clip;
 use crate::symbols::{Sym, innermost, parse};
@@ -29,16 +27,19 @@ pub struct FileHits {
     file_test: bool,
 }
 
-pub fn search_one(re: &Regex, files: &[PathBuf], test_files: &HashSet<PathBuf>) -> Vec<FileHits> {
+/// The hits of one pattern, and the number of files read as text.
+pub fn search_one(re: &Regex, files: &[PathBuf], test_files: &TestFiles) -> (Vec<FileHits>, usize) {
     let mut out = Vec::new();
+    let mut searched = 0;
     for f in files {
         let Some(src) = read(f) else { continue };
+        searched += 1;
         if !re.is_match(&src) {
             continue;
         }
         let starts = line_starts(&src);
         let lines: Vec<&str> = src.lines().collect();
-        let file_test = in_test_dir(f) || test_files.contains(f);
+        let file_test = test_files.is_test(f);
         let parsed = if is_rust(f) {
             parse(&src, file_test)
         } else {
@@ -77,10 +78,16 @@ pub fn search_one(re: &Regex, files: &[PathBuf], test_files: &HashSet<PathBuf>) 
             file_test,
         });
     }
-    out
+    (out, searched)
 }
 
-pub fn render_search(pattern: &str, found: &[FileHits], o: &Opts, budget: usize) -> String {
+pub fn render_search(
+    pattern: &str,
+    found: &[FileHits],
+    searched: usize,
+    o: &Opts,
+    budget: usize,
+) -> String {
     let shown_kind = |k: Kind| match &o.kinds {
         Some(set) => set.contains(&k),
         None => o.all || !matches!(k, Kind::Comment | Kind::Str),
@@ -106,7 +113,7 @@ pub fn render_search(pattern: &str, found: &[FileHits], o: &Opts, budget: usize)
     let mut out = String::new();
     let _ = writeln!(
         out,
-        "/{pattern}/ — {total} lines in {} files [{}] (in test/example code: {tests})",
+        "/{pattern}/ — {total} lines in {} files [{}] (in test/example code: {tests}) · searched {searched} files",
         found.len(),
         kinds.join(", ")
     );
@@ -259,13 +266,13 @@ pub fn cmd_search(o: &Opts) -> Result<String, String> {
         paths.push(".".into());
     }
     let files = walk(&paths);
-    let test_files = cfg_test_files(&files);
+    let test_files = TestFiles::for_paths(&paths);
     let budget = o.budget.unwrap_or(6000) / patterns.len();
     let mut out = String::new();
     for p in &patterns {
         let re = build_regex(p, o)?;
-        let found = search_one(&re, &files, &test_files);
-        out.push_str(&render_search(p, &found, o, budget));
+        let (found, searched) = search_one(&re, &files, &test_files);
+        out.push_str(&render_search(p, &found, searched, o, budget));
     }
     Ok(out)
 }
