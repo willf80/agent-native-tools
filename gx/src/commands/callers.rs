@@ -12,10 +12,10 @@ use crate::files::{RustFile, line_of, line_starts, load_rust};
 use crate::idents::{similar_words, words_line};
 use crate::opts::Opts;
 use crate::query::find;
-use crate::render::clip;
+use crate::render::{WIDTH, clip, cut};
 use crate::symbols::{Sym, innermost};
 
-use super::search::{FileHits, Hit, build_groups, group_block, omitted_list};
+use super::search::{FileHits, Hit, Input, build_groups, group_block, omitted_list};
 use super::why::context;
 
 /// At most this many definition lines, and names on a budget line.
@@ -48,7 +48,7 @@ fn named(files: &[RustFile], name: &str) -> usize {
 /// whole-word occurrence of `name` classified `call` that is not the name of
 /// a macro; with `why`, its `cond` and `guard` lines. Also the number of
 /// lines holding an occurrence classified `ref` and none classified `call`.
-fn call_sites(files: &[RustFile], name: &str, why: bool) -> (Vec<FileHits>, usize) {
+fn call_sites(files: &[RustFile], name: &str, why: bool, width: usize) -> (Vec<FileHits>, usize) {
     let re = Regex::new(&format!(r"\b{}\b", regex::escape(name))).expect("escaped name");
     let mut out = Vec::new();
     let mut refs_only = 0;
@@ -89,9 +89,9 @@ fn call_sites(files: &[RustFile], name: &str, why: bool) -> (Vec<FileHits>, usiz
                 kind: Kind::Call,
                 sym,
                 test: sym.map(|i| syms[i].test).unwrap_or(f.file_test),
-                text: clip(lines.get(line - 1).unwrap_or(&"").trim(), 150),
+                text: cut(lines.get(line - 1).unwrap_or(&"").trim(), width),
                 why: if why {
-                    context(root, s, e, &lines)
+                    context(root, s, e, &lines, width)
                 } else {
                     Vec::new()
                 },
@@ -101,8 +101,9 @@ fn call_sites(files: &[RustFile], name: &str, why: bool) -> (Vec<FileHits>, usiz
         }
         if !hits.is_empty() {
             out.push(FileHits {
-                file: PathBuf::from(&f.arg),
+                input: Input::File(PathBuf::from(&f.arg)),
                 path: f.path.clone(),
+                src: f.src.clone(),
                 hits,
                 syms: syms.clone(),
                 file_test: f.file_test,
@@ -135,9 +136,10 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
     }
     let depth = o.depth.unwrap_or(2);
     let budget = o.budget.unwrap_or(6000);
-    let files = load_rust(&paths);
+    let width = o.width.unwrap_or(WIDTH);
+    let files = load_rust(&paths, &o.filter);
 
-    let (found, refs_only) = call_sites(&files, &name, true);
+    let (found, refs_only) = call_sites(&files, &name, true, width);
     let all: Vec<&Hit> = found.iter().flat_map(|f| &f.hits).collect();
     let tests = all.iter().filter(|h| h.test).count();
     let mut out = String::new();
@@ -198,7 +200,7 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
             *omitted.entry(g.fh.path.clone()).or_default() += g.hits.len();
             continue;
         }
-        let block = group_block(g, last_file, true);
+        let block = group_block(g, last_file, true, &[], width);
         if last_file.is_some() && out.len() + block.len() > budget {
             *omitted.entry(g.fh.path.clone()).or_default() += g.hits.len();
             continue;
@@ -256,7 +258,7 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
             let mut callers: Vec<String> = Vec::new();
             let d = named(&files, g);
             if d == 1 {
-                let (found, _) = call_sites(&files, g, false);
+                let (found, _) = call_sites(&files, g, false, width);
                 let n: usize = found.iter().map(|f| f.hits.len()).sum();
                 if n == 0 {
                     let _ = writeln!(
@@ -273,7 +275,7 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
                 let groups = build_groups(&found, &shown);
                 let mut last_file: Option<(&str, bool)> = None;
                 for gr in &groups {
-                    section.push_str(&group_block(gr, last_file, true));
+                    section.push_str(&group_block(gr, last_file, true, &[], width));
                     last_file = Some((gr.fh.path.as_str(), gr.test));
                     callers.extend(
                         gr.hits

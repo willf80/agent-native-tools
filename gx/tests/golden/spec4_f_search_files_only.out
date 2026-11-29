@@ -1,0 +1,5 @@
+/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files
+matched identifiers: getUser 3 · getUserLegacy 2
+app.ts  (2)
+conf/settings.json  (1)
+notes.md  (2)

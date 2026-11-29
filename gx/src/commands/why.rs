@@ -4,7 +4,7 @@
 
 use tree_sitter::Node;
 
-use crate::render::clip;
+use crate::render::cut;
 
 /// One added line: its number, its tag (`cond` or `guard`) and its text.
 pub struct Context {
@@ -57,8 +57,9 @@ fn first_exit(n: Node, in_loop: bool) -> Option<&'static str> {
 }
 
 /// The `cond` and `guard` lines of the hit at bytes `start..end`, or none
-/// when the hit is not inside a function.
-pub fn context(root: Node, start: usize, end: usize, lines: &[&str]) -> Vec<Context> {
+/// when the hit is not inside a function. Line texts are cut at `width`
+/// (spec 0004, section I).
+pub fn context(root: Node, start: usize, end: usize, lines: &[&str], width: usize) -> Vec<Context> {
     let Some(hit) = root.descendant_for_byte_range(start, end) else {
         return Vec::new();
     };
@@ -90,7 +91,7 @@ pub fn context(root: Node, start: usize, end: usize, lines: &[&str]) -> Vec<Cont
             return Vec::new();
         }
     }
-    let text = |line: usize| clip(lines.get(line - 1).unwrap_or(&"").trim(), 150);
+    let text = |line: usize| cut(lines.get(line - 1).unwrap_or(&"").trim(), width);
     let mut out = Vec::new();
     let cond = |line: usize, out: &mut Vec<Context>| {
         out.push(Context {

@@ -35,7 +35,7 @@ pub fn cmd_def(o: &Opts) -> Result<String, String> {
     if queries.is_empty() {
         return Err("def needs a symbol name (name or Owner::name)".into());
     }
-    let files = load_rust(&args.paths);
+    let files = load_rust(&args.paths, &o.filter);
     let mut out = String::new();
     for q in queries {
         let found = find(&files, q);

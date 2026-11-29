@@ -105,7 +105,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 chunks.push(Chunk::Note(format!("── {q}: no such file\n")));
             }
             Target::Query(q) => {
-                let files = rust.get_or_insert_with(|| load_rust(&args.paths));
+                let files = rust.get_or_insert_with(|| load_rust(&args.paths, &o.filter));
                 let mut found = find(files, q);
                 // A match inside another match of the same query is dropped.
                 let all = found.clone();

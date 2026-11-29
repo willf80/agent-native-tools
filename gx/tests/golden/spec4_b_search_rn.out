@@ -1,0 +1,13 @@
+/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files
+matched identifiers: getUser 3 · getUserLegacy 2
+app.ts
+  (top level)
+        2  text    getUser(id: number) {
+        6  text    getUserLegacy(id: number) { return null; }
+conf/settings.json
+  (top level)
+        3  text    "getUser": true
+notes.md
+  (top level)
+        3  text    Call getUser before render.
+        4  text    TODO: remove getUserLegacy.

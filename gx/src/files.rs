@@ -30,7 +30,125 @@ pub fn line_of(starts: &[usize], byte: usize) -> usize {
     }
 }
 
-pub fn walk(paths: &[String]) -> Vec<PathBuf> {
+/// A glob of `--include` or `--exclude`: matched against the file's name
+/// when it holds no `/`, else against its path relative to the working
+/// directory (spec 0004, section C).
+#[derive(Clone)]
+struct Glob {
+    re: Regex,
+    path: bool,
+}
+
+/// The regex of a glob: `*` and `?` do not match `/`, `**` matches across
+/// directories, `[...]` (or `[!...]`) is a set of characters, `{a,b}` is
+/// one of several alternatives and `\` escapes the next character.
+fn glob_regex(g: &str) -> Result<Regex, String> {
+    let c: Vec<char> = g.chars().collect();
+    let mut re = String::from("^");
+    let mut braces = 0usize;
+    let mut i = 0;
+    while i < c.len() {
+        match c[i] {
+            '*' if c.get(i + 1) == Some(&'*') => {
+                if c.get(i + 2) == Some(&'/') {
+                    re.push_str("(?:.*/)?");
+                    i += 1;
+                } else {
+                    re.push_str(".*");
+                }
+                i += 1;
+            }
+            '*' => re.push_str("[^/]*"),
+            '?' => re.push_str("[^/]"),
+            '[' => match c[i + 1..].iter().skip(1).position(|&x| x == ']') {
+                Some(k) => {
+                    let end = i + 2 + k;
+                    let mut set: String = c[i + 1..end].iter().collect();
+                    if let Some(rest) = set.strip_prefix('!') {
+                        set = format!("^{rest}");
+                    }
+                    re.push('[');
+                    re.push_str(&set.replace('\\', "\\\\").replace('[', "\\["));
+                    re.push(']');
+                    i = end;
+                }
+                None => re.push_str("\\["),
+            },
+            '{' => {
+                braces += 1;
+                re.push_str("(?:");
+            }
+            '}' if braces > 0 => {
+                braces -= 1;
+                re.push(')');
+            }
+            ',' if braces > 0 => re.push('|'),
+            '\\' if i + 1 < c.len() => {
+                i += 1;
+                re.push_str(&regex::escape(&c[i].to_string()));
+            }
+            ch => re.push_str(&regex::escape(&ch.to_string())),
+        }
+        i += 1;
+    }
+    if braces > 0 {
+        return Err(format!("bad glob: {g} (unclosed {{)"));
+    }
+    re.push('$');
+    Regex::new(&re).map_err(|e| format!("bad glob: {g} ({e})"))
+}
+
+/// Which files are considered: those matching at least one `--include`
+/// (when any is given) and no `--exclude`.
+#[derive(Clone, Default)]
+pub struct Filter {
+    include: Vec<Glob>,
+    exclude: Vec<Glob>,
+}
+
+impl Filter {
+    pub fn new(include: &[String], exclude: &[String]) -> Result<Filter, String> {
+        let compile = |gs: &[String]| -> Result<Vec<Glob>, String> {
+            gs.iter()
+                .map(|g| {
+                    let g = g.strip_prefix("./").unwrap_or(g);
+                    Ok(Glob {
+                        re: glob_regex(g)?,
+                        path: g.contains('/'),
+                    })
+                })
+                .collect()
+        };
+        Ok(Filter {
+            include: compile(include)?,
+            exclude: compile(exclude)?,
+        })
+    }
+
+    pub fn keep(&self, p: &Path) -> bool {
+        if self.include.is_empty() && self.exclude.is_empty() {
+            return true;
+        }
+        let name = p
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let mut rel = display(p);
+        if p.is_absolute() {
+            if let Ok(cwd) = std::env::current_dir() {
+                if let Ok(r) = p.strip_prefix(&cwd) {
+                    rel = display(r);
+                }
+            }
+        }
+        let hit = |g: &Glob| g.re.is_match(if g.path { &rel } else { &name });
+        (self.include.is_empty() || self.include.iter().any(hit)) && !self.exclude.iter().any(hit)
+    }
+}
+
+/// The files under `paths` that the ignore rules and `filter` let through,
+/// in path order.
+pub fn walk(paths: &[String], filter: &Filter) -> Vec<PathBuf> {
     let mut b = ignore::WalkBuilder::new(&paths[0]);
     for p in &paths[1..] {
         b.add(p);
@@ -40,6 +158,7 @@ pub fn walk(paths: &[String]) -> Vec<PathBuf> {
         .filter_map(|e| e.ok())
         .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
         .map(|e| e.into_path())
+        .filter(|p| filter.keep(p))
         .collect();
     v.sort();
     v
@@ -114,7 +233,10 @@ impl TestFiles {
         if roots.is_empty() {
             return TestFiles { declared };
         }
-        for f in walk(&roots).iter().filter(|f| is_rust(f)) {
+        for f in walk(&roots, &Filter::default())
+            .iter()
+            .filter(|f| is_rust(f))
+        {
             let Some(src) = read(f) else { continue };
             let mut caps = re.captures_iter(&src).peekable();
             if caps.peek().is_none() {
@@ -186,15 +308,15 @@ pub fn may_hold(src: &str, name: &str) -> bool {
     name.split_whitespace().all(|piece| src.contains(piece))
 }
 
-/// Every Rust file under `paths` that can be read as text. Files are
-/// parsed lazily, by [`RustFile::parsed`].
-pub fn load_rust(paths: &[String]) -> Vec<RustFile> {
+/// Every Rust file under `paths` that `filter` lets through and that can be
+/// read as text. Files are parsed lazily, by [`RustFile::parsed`].
+pub fn load_rust(paths: &[String], filter: &Filter) -> Vec<RustFile> {
     if !language_loads() {
         // Every parse would fail, and a file that cannot be parsed is not
         // listed.
         return Vec::new();
     }
-    let files = walk(paths);
+    let files = walk(paths, filter);
     let test_files = TestFiles::for_paths(paths);
     let mut out = Vec::new();
     for f in files.iter().filter(|f| is_rust(f)) {

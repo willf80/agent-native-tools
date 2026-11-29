@@ -41,7 +41,7 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
     // section F).
     let self_path = Regex::new(r"\bSelf::").unwrap();
     let as_enum = format!("{name}::");
-    let files = load_rust(&paths);
+    let files = load_rust(&paths, &o.filter);
     // verdict, path, line, row
     let mut rows: Vec<(u8, String, usize, String)> = Vec::new();
     // A site names `<name>::`, or `Self::` inside an impl of a type whose

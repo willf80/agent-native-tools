@@ -177,14 +177,16 @@ golden!(
 // Spec 0001, section I: help.
 golden!(help, "mini", 0, ["help"]);
 
+// The limit, 1600 bytes in spec 0001, is 2200 bytes since spec 0004,
+// section L.
 #[test]
-fn help_is_under_1600_bytes() {
+fn help_is_under_2200_bytes() {
     let out = Command::new(env!("CARGO_BIN_EXE_gx"))
         .arg("help")
         .output()
         .expect("run gx");
     assert!(
-        out.stdout.len() < 1600,
+        out.stdout.len() < 2200,
         "help is {} bytes",
         out.stdout.len()
     );
@@ -525,7 +527,10 @@ fn spec3_c_first_segment_needs_a_command() {
     let (stdout, code, stderr) = run_flow(&["src/store.rs:36-37"]);
     assert_eq!(code, Some(2));
     assert!(stdout.is_empty());
-    assert!(stderr.starts_with("gx: unknown command: src/store.rs:36-37\n\ngx — code search"));
+    // The help text after the error is that of spec 0004, section L.
+    assert!(
+        stderr.starts_with("gx: unknown command: src/store.rs:36-37\n\ngx — search and read code")
+    );
     let (stdout, code, _) = run_flow(&["src/store.rs:36-37", "+", "show", "src/lib.rs:7-8"]);
     assert_eq!(code, Some(2));
     assert!(
@@ -585,4 +590,556 @@ fn spec3_e_show_files_keep_their_role() {
     let (a, _, _) = run_flow(&["show", "load_all", "src/store.rs"]);
     let (b, _, _) = run_flow(&["show", "load_all"]);
     assert_eq!(String::from_utf8(a).unwrap(), String::from_utf8(b).unwrap());
+}
+
+// Spec 0004: every example is a golden test on the `text` fixture, and its
+// golden file equals the text of the spec.
+
+// The fixture files have the SHA-256 values given in spec 0004.
+#[test]
+fn spec4_fixture_files() {
+    for (file, want) in [
+        (
+            "app.ts",
+            "bf50bee46b6f051e39781b9a05ad92da7a046f347a1c5f923f070c54df8b5fd0",
+        ),
+        (
+            "conf/settings.json",
+            "24e4b733d802292c553d4c077106b08a94325d23744fa915c301e6a3d34c251a",
+        ),
+        (
+            "notes.md",
+            "e959f5c5d071e9fcc7882500421b174d1ceb0c1755cd2574768a5b3411c3c5f8",
+        ),
+    ] {
+        let bytes =
+            std::fs::read(root().join("tests/fixtures/text").join(file)).expect("read fixture");
+        assert_eq!(sha256_hex(&bytes), want, "SHA-256 of fixture {file}");
+    }
+}
+
+/// Runs gx in the `text` fixture, with `stdin` as standard input if given:
+/// (standard output, exit code, standard error).
+fn run_text(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
+    use std::io::Write as _;
+    use std::process::Stdio;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(args)
+        .current_dir(root().join("tests/fixtures/text"))
+        .stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("run gx");
+    if let Some(input) = stdin {
+        let mut w = child.stdin.take().expect("stdin");
+        w.write_all(input.as_bytes()).expect("write stdin");
+    }
+    let out = child.wait_with_output().expect("wait for gx");
+    (
+        String::from_utf8(out.stdout).expect("utf-8 output"),
+        out.status.code(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+fn golden_text(name: &str) -> String {
+    let p = root().join("tests/golden").join(format!("{name}.out"));
+    std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("cannot read {}: {e}", p.display()))
+}
+
+// Section A: an unknown option is an error.
+#[test]
+fn spec4_a_unknown_option() {
+    let (stdout, code, stderr) = run_text(&["search", "getUser", "--frobnicate"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(stdout, "");
+    assert_eq!(
+        stderr,
+        "gx: unknown option --frobnicate for search (see gx help)\n"
+    );
+}
+
+// Section A: an option that needs a value and has none.
+#[test]
+fn spec4_a_option_needs_a_value() {
+    let (stdout, code, stderr) = run_text(&["search", "getUser", "-A"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(stdout, "");
+    assert_eq!(stderr, "gx: option -A needs a value\n");
+    let (_, code, stderr) = run_text(&["files", "--include"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(stderr, "gx: option --include needs a value\n");
+}
+
+// Section A: options are those of the command.
+#[test]
+fn spec4_a_options_of_the_command() {
+    let (stdout, code, stderr) = run_text(&["files", "-n"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(stdout, "");
+    assert_eq!(stderr, "gx: unknown option -n for files (see gx help)\n");
+    let (_, code, stderr) = run_text(&["callers", "getUser", "-i"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(stderr, "gx: unknown option -i for callers (see gx help)\n");
+}
+
+// Section A: an unknown option inside a `+` batch.
+#[test]
+fn spec4_a_unknown_option_in_batch() {
+    let (stdout, code, _) = run_text(
+        &[
+            "files", "+", "search", "token", "-o", "+", "outline", "app.ts",
+        ],
+        None,
+    );
+    assert_eq!(code, Some(2));
+    let (files, _, _) = run_text(&["files"], None);
+    let (outline, _, _) = run_text(&["outline", "app.ts"], None);
+    assert_eq!(
+        stdout,
+        format!(
+            "=== files\n{files}=== search token -o\n\
+             gx: unknown option -o for search (see gx help)\n\
+             === outline app.ts\n{outline}"
+        )
+    );
+}
+
+// Section A: `--` ends the options.
+#[test]
+fn spec4_a_double_dash() {
+    let (stdout, code, stderr) = run_text(&["search", "--", "-x", "-"], Some("a -x\nb\n"));
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_eq!(
+        stdout,
+        "/-x/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 1 files\n\
+         (stdin)\n  (top level)\n        1  text    a -x\n"
+    );
+    let (_, code, stderr) = run_text(&["search", "-x", "-"], Some("a -x\n"));
+    assert_eq!(code, Some(2));
+    assert_eq!(stderr, "gx: unknown option -x for search (see gx help)\n");
+}
+
+// Section B: what an agent types out of habit.
+golden!(spec4_b_search_rn, "text", 0, ["search", "-rn", "getUser"]);
+
+#[test]
+fn spec4_b_same_as_without_options() {
+    let (a, _, _) = run_text(&["search", "-rn", "getUser"], None);
+    let (b, _, _) = run_text(&["search", "getUser"], None);
+    assert_eq!(a, b);
+    for noop in ["-n", "-r", "-R", "-E", "-H"] {
+        let (c, code, _) = run_text(&["search", noop, "getUser"], None);
+        assert_eq!(code, Some(0));
+        assert_eq!(c, b, "{noop}");
+    }
+}
+
+// Section B: a group of short options.
+#[test]
+fn spec4_b_short_group() {
+    let (a, code, _) = run_text(&["search", "-rniE", "getuser"], None);
+    let (b, _, _) = run_text(&["search", "-i", "getuser"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(a, b);
+    assert!(a.starts_with("/getuser/ — 5 lines in 3 files"));
+}
+
+// Section B: `-A2`, `-A 2`, `-rnA2`, and long options with `=`.
+#[test]
+fn spec4_b_values() {
+    let input = "x\na\nb\nc\nd\n";
+    let (a, code, _) = run_text(&["search", "a", "-A2", "-"], Some(input));
+    let (b, _, _) = run_text(&["search", "a", "-A", "2", "-"], Some(input));
+    let (c, _, _) = run_text(&["search", "-rnA2", "a", "-"], Some(input));
+    let (d, _, _) = run_text(
+        &["search", "a", "--budget=6000", "-A", "2", "-"],
+        Some(input),
+    );
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        a,
+        "/a/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 1 files\n\
+         (stdin)\n  (top level)\n\
+         \x20       2  text    a\n\
+         \x20       3  ctx     b\n\
+         \x20       4  ctx     c\n"
+    );
+    assert_eq!(a, b);
+    assert_eq!(a, c);
+    assert_eq!(a, d);
+    let (e, _, _) = run_text(&["search", "getUser", "--include=*.ts"], None);
+    let (f, _, _) = run_text(&["search", "getUser", "--include", "*.ts"], None);
+    assert_eq!(e, f);
+    assert!(e.contains("searched 1 files"));
+}
+
+// Section C: `--include` with a path glob, and `--exclude`.
+#[test]
+fn spec4_c_include_exclude() {
+    let (out, code, _) = run_text(&["files", "--include", "conf/*.json"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, "1 file, 4 lines\n      4  conf/settings.json\n");
+    // A glob with `/` is matched against the path, not the name.
+    let (out, _, _) = run_text(&["files", "--include", "*/settings.json"], None);
+    assert_eq!(out, "1 file, 4 lines\n      4  conf/settings.json\n");
+    let (out, _, _) = run_text(&["files", "--include", "conf/*.ts"], None);
+    assert_eq!(out, "0 files, 0 lines\n");
+    let (out, _, _) = run_text(&["files", "--exclude", "*.md", "--exclude", "*.ts"], None);
+    assert_eq!(out, "1 file, 4 lines\n      4  conf/settings.json\n");
+    let (out, _, _) = run_text(
+        &[
+            "files",
+            "--include",
+            "*.md",
+            "--include",
+            "*.ts",
+            "--exclude",
+            "app.*",
+        ],
+        None,
+    );
+    assert_eq!(out, "1 file, 6 lines\n      6  notes.md\n");
+    let (out, _, _) = run_text(
+        &["search", "token", "--include", "conf/*.json", "--plain"],
+        None,
+    );
+    assert_eq!(out, "conf/settings.json:2:  \"token\": \"abc\",\n");
+    let (out, _, _) = run_text(&["search", "getUser", "--exclude", "*.md"], None);
+    assert!(out.starts_with(
+        "/getUser/ — 3 lines in 2 files [text 3] (in test/example code: 0) · searched 2 files\n"
+    ));
+}
+
+// Section C: the filters apply to the commands that walk the tree.
+#[test]
+fn spec4_c_filters_on_rust_commands() {
+    let (out, code, _) = run_flow(&["def", "load", "--exclude", "store.rs"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        String::from_utf8(out).unwrap(),
+        "def load — 0 definitions · searched 1 Rust files\n"
+    );
+    let (out, _, _) = run_flow(&["callers", "load", "--include", "src/lib.rs"]);
+    assert!(
+        String::from_utf8(out)
+            .unwrap()
+            .contains("· searched 1 Rust files\n")
+    );
+}
+
+// Section D: context.
+golden!(
+    spec4_d_search_context,
+    "text",
+    0,
+    ["search", "getUser", "-C", "1", "--include", "*.ts"]
+);
+
+// Section D: `-B` at the first line of a file.
+#[test]
+fn spec4_d_before_first_line() {
+    let (out, code, _) = run_text(&["search", "x", "-B", "3", "-"], Some("x\ny\n"));
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "/x/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 1 files\n\
+         (stdin)\n  (top level)\n        1  text    x\n"
+    );
+}
+
+// Section D: overlapping contexts are printed once, and a hit keeps its
+// own tag.
+#[test]
+fn spec4_d_overlapping_context() {
+    let (out, code, _) = run_text(&["search", "a", "-C", "2", "-"], Some("a\nb\na\nc\nd\ne\n"));
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "/a/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 1 files\n\
+         (stdin)\n  (top level)\n\
+         \x20       1  text    a\n\
+         \x20       2  ctx     b\n\
+         \x20       3  text    a\n\
+         \x20       4  ctx     c\n\
+         \x20       5  ctx     d\n"
+    );
+}
+
+// Section D: context does not change the header counts.
+#[test]
+fn spec4_d_header_counts_hits() {
+    let (a, _, _) = run_text(&["search", "getUser", "-C", "3"], None);
+    let (b, _, _) = run_text(&["search", "getUser"], None);
+    assert_eq!(a.lines().next(), b.lines().next());
+}
+
+// Section E: `--not` and `-v`.
+golden!(
+    spec4_e_search_not,
+    "text",
+    0,
+    ["search", "getUser", "--not", "Legacy"]
+);
+golden!(
+    spec4_e_search_invert,
+    "text",
+    0,
+    ["search", "-v", "get|token|^$", "notes.md"]
+);
+
+// Section E: `--not` given twice.
+#[test]
+fn spec4_e_not_twice() {
+    let (out, code, _) = run_text(
+        &["search", "getUser", "--not", "Legacy", "--not", "render"],
+        None,
+    );
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "/getUser/ — 2 lines in 2 files [text 2] (in test/example code: 0) · searched 3 files · 3 lines dropped by --not\n\
+         similar identifiers not matched: getUserLegacy 2\n\
+         app.ts\n  (top level)\n        2  text    getUser(id: number) {\n\
+         conf/settings.json\n  (top level)\n        3  text    \"getUser\": true\n"
+    );
+}
+
+// Section F: only the files.
+golden!(
+    spec4_f_search_files_only,
+    "text",
+    0,
+    ["search", "getUser", "-l"]
+);
+
+#[test]
+fn spec4_f_c_is_l() {
+    let (a, code, _) = run_text(&["search", "getUser", "-c"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(a, golden_text("spec4_f_search_files_only"));
+}
+
+#[test]
+fn spec4_f_budget() {
+    let (out, code, _) = run_text(&["search", "getUser", "-l", "--budget", "180"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files\n\
+         matched identifiers: getUser 3 · getUserLegacy 2\n\
+         app.ts  (2)\n\
+         conf/settings.json  (1)\n\
+         budget reached, 1 files not shown\n"
+    );
+}
+
+// Section G: standard input.
+#[test]
+fn spec4_g_stdin() {
+    let (out, code, stderr) = run_text(&["search", "a", "-"], Some("a\nbb\na\n"));
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_eq!(out, golden_text("spec4_g_stdin"));
+}
+
+#[test]
+fn spec4_g_stdin_with_a_path() {
+    let (out, code, stderr) = run_text(&["search", "a", "-", "notes.md"], Some("a\n"));
+    assert_eq!(code, Some(2));
+    assert_eq!(out, "");
+    assert_eq!(stderr, "gx: - cannot be combined with other paths\n");
+}
+
+// Section H: `--plain`.
+golden!(
+    spec4_h_search_plain,
+    "text",
+    0,
+    ["search", "token", "--plain"]
+);
+
+// Section H: `--plain -C 1` and its `--` separators.
+#[test]
+fn spec4_h_plain_context() {
+    let input = "a\nx\nx\nx\na\nx\na\n";
+    let (out, code, _) = run_text(&["search", "a", "--plain", "-C", "1", "-"], Some(input));
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "(stdin):1:a\n(stdin)-2-x\n--\n(stdin)-4-x\n(stdin):5:a\n(stdin)-6-x\n(stdin):7:a\n"
+    );
+    let (out, _, _) = run_text(&["search", "token", "--plain", "-C", "1"], None);
+    assert_eq!(
+        out,
+        "conf/settings.json-1-{\nconf/settings.json:2:  \"token\": \"abc\",\n\
+         conf/settings.json-3-  \"getUser\": true\n--\n\
+         notes.md-5-\nnotes.md:6:The token is read from settings.json.\n"
+    );
+    // Without context, no separator.
+    let (out, _, _) = run_text(&["search", "a", "--plain", "-"], Some(input));
+    assert_eq!(out, "(stdin):1:a\n(stdin):5:a\n(stdin):7:a\n");
+}
+
+// Section H: `--plain --budget`.
+#[test]
+fn spec4_h_plain_budget() {
+    let (out, code, stderr) = run_text(&["search", "token", "--plain", "--budget", "50"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, "conf/settings.json:2:  \"token\": \"abc\",\n");
+    assert_eq!(stderr, "gx: budget reached, 1 lines not shown\n");
+}
+
+// Section H: `--plain` with `-v`, and the options it cannot be combined with.
+#[test]
+fn spec4_h_plain_options() {
+    let (out, _, _) = run_text(
+        &["search", "-v", "get|token|^$", "notes.md", "--plain"],
+        None,
+    );
+    assert_eq!(out, "notes.md:1:# Notes\n");
+    for opt in ["-k", "--all", "--why", "--brief", "-l"] {
+        let mut args = vec!["search", "token", "--plain", opt];
+        if opt == "-k" {
+            args.push("text");
+        }
+        let (out, code, stderr) = run_text(&args, None);
+        assert_eq!(code, Some(2), "{opt}");
+        assert_eq!(out, "");
+        assert_eq!(
+            stderr,
+            format!("gx: --plain cannot be combined with {opt}\n")
+        );
+    }
+}
+
+// Section I: long lines.
+#[test]
+fn spec4_i_long_line() {
+    let long = format!("{}{}\n", "a".repeat(10), "b".repeat(290));
+    let (out, code, _) = run_text(&["search", "a", "-"], Some(&long));
+    assert_eq!(code, Some(0));
+    let row = out.lines().last().unwrap();
+    assert_eq!(
+        row,
+        format!(
+            "        1  text    {}{} …(+60 chars)",
+            "a".repeat(10),
+            "b".repeat(230)
+        )
+    );
+    let (out, _, _) = run_text(&["search", "a", "--width", "0", "-"], Some(&long));
+    assert_eq!(
+        out.lines().last().unwrap(),
+        format!("        1  text    {}", long.trim_end())
+    );
+    let (out, _, _) = run_text(&["search", "a", "--width", "5", "-"], Some(&long));
+    assert_eq!(
+        out.lines().last().unwrap(),
+        "        1  text    aaaaa …(+295 chars)"
+    );
+    // `--plain` has no width limit.
+    let (out, _, _) = run_text(&["search", "a", "--plain", "-"], Some(&long));
+    assert_eq!(out, format!("(stdin):1:{long}"));
+}
+
+// Section J: `gx files`.
+golden!(spec4_j_files, "text", 0, ["files"]);
+golden!(
+    spec4_j_files_include,
+    "text",
+    0,
+    ["files", "--include", "*.ts"]
+);
+
+#[test]
+fn spec4_j_files_budget() {
+    let (out, code, _) = run_text(&["files", "--budget", "40"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "3 files, 17 lines\n      7  app.ts\nbudget reached, 2 files not shown: \
+         narrow with a path or --include, or raise --budget\n"
+    );
+}
+
+// Section K: the outline of a file that is not Rust.
+golden!(spec4_k_outline_ts, "text", 0, ["outline", "app.ts"]);
+
+// Section K: a closed pipe stops gx quietly.
+#[test]
+fn spec4_k_broken_pipe() {
+    use std::process::Stdio;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(["search", "getUser"])
+        .current_dir(root().join("tests/fixtures/text"))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("run gx");
+    drop(child.stdout.take());
+    let out = child.wait_with_output().expect("wait for gx");
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(String::from_utf8_lossy(&out.stderr), "");
+}
+
+// Acceptance test: `gx search getUser | head -1`.
+#[test]
+fn spec4_k_head_one() {
+    let out = Command::new("sh")
+        .arg("-c")
+        .arg(format!(
+            "'{}' search getUser | head -1",
+            env!("CARGO_BIN_EXE_gx")
+        ))
+        .current_dir(root().join("tests/fixtures/text"))
+        .output()
+        .expect("run sh");
+    assert_eq!(
+        String::from_utf8(out.stdout).unwrap(),
+        "/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files\n"
+    );
+    assert_eq!(String::from_utf8_lossy(&out.stderr), "");
+}
+
+// Section K: finding nothing is not an error.
+#[test]
+fn spec4_k_nothing_found_exits_0() {
+    let (out, code, _) = run_text(&["search", "nothing_here"], None);
+    assert_eq!(code, Some(0));
+    assert!(out.starts_with("/nothing_here/ — 0 lines in 0 files"));
+}
+
+// Section L: help.
+golden!(spec4_l_help, "text", 0, ["help"]);
+
+// Acceptance test: none of these options is silently misread.
+#[test]
+fn spec4_options_are_not_misread() {
+    for opt in [
+        &["-v"][..],
+        &["-c"],
+        &["-l"],
+        &["-o"],
+        &["-A", "2"],
+        &["-C", "1"],
+        &["--include=*.ts"],
+    ] {
+        let mut args = vec!["search", "get"];
+        args.extend_from_slice(opt);
+        let (out, code, stderr) = run_text(&args, None);
+        assert!(!out.contains("0 lines in 0 files"), "{opt:?}: {out}");
+        match code {
+            Some(0) => assert!(!out.is_empty(), "{opt:?}"),
+            Some(2) => assert_eq!(
+                stderr,
+                format!("gx: unknown option {} for search (see gx help)\n", opt[0])
+            ),
+            c => panic!("{opt:?}: exit {c:?}"),
+        }
+    }
 }

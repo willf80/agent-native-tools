@@ -1,0 +1,10 @@
+/getUser/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 1 files
+matched identifiers: getUser 1 · getUserLegacy 1
+app.ts
+  (top level)
+        1  ctx     export class UserService {
+        2  text    getUser(id: number) {
+        3  ctx     return this.http.get(id);
+        5  ctx
+        6  text    getUserLegacy(id: number) { return null; }
+        7  ctx     }
