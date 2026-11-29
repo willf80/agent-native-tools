@@ -554,6 +554,30 @@ It does not. `gx` is a tool for reading Rust code. On a TypeScript or C# file it
 
 **What the earlier runs still say.** That halving tokens is not the goal to chase; that fewer round trips and answers at least as complete are what a structured tool has shown; and that every idea is to be tested cheaply before it is built.
 
+## 2026-11-30 — The perimeter of grep is built; measuring it finds what the spec missed
+
+[Spec 0004](specs/0004-grep-perimeter.md) is implemented and merged: options are checked instead of being taken for patterns, grep's habits are accepted (`-rn`, `-A2`, `--include=*.ts`), context lines, `--not` and `-v`, `-l`, standard input, `--plain` for pipelines, long lines cut, `gx files`. 103 tests; the examples of the spec reproduced byte for byte outside the implementer's tests.
+
+**Then the measure the owner asked for, before any optimisation.** The spec had been written from a count of the options agents gave to grep. The check is more direct: take every grep invocation of the grep condition (350 distinct ones on files), give the same arguments to `gx search --plain`, and compare the lines. Scripts and tables in [`bench/analysis/perimeter/`](../bench/analysis/perimeter/).
+
+- Same lines: **46 %**. Fewer: 42 %. Refused: 12 %.
+- One cause for nearly all of it. To grep, agents write basic regular expressions: `\|` for "or" in 187 patterns of 329, a bare `(` for a parenthesis in 45. `gx` reads extended syntax, where `\|` is a plain bar and `(` opens a group. The table of spec 0004 counted options and not what was inside the quotes.
+
+**What that figure does not say.** The same count on the gx condition: of 217 patterns written to `gx search`, 109 use a bare `|` for "or" and two use `\|`. Nobody told the subjects which syntax `gx` reads; they write to it as to ripgrep. So an agent that calls `gx` by name is served by extended syntax 99 times in 100. The 46 % is the answer to another question: what if `gx` were installed in grep's place without the agent knowing.
+
+**What agents who called `gx` did run into**, found by running their 311 commands again:
+
+- A path that does not exist is ignored in silence, by every command: `gx search call_status nosuchdir` answers `0 lines in 0 files`, exit status 0. Nobody mistyped a path in the runs, but six searches hit the same hole from another side: `gx search "a|b" -e "c"`. With `-e`, the first argument is a path; it did not exist; `gx` searched for `c` alone and said nothing. The agent received a partial answer that looked whole.
+- The two `\|` patterns got an empty answer with no warning. An empty answer is the one an agent trusts most easily and checks least.
+- In 8 batch parts of 561 the word `gx` was repeated after `+` and taken for a name.
+- A pattern that matches the empty string reports one line too many in a file that ends with a newline.
+
+Three of these are the same defect: `gx` read something otherwise than it was meant, and answered as if nothing had happened. The tool's first claim is that its answers can be relied on, counts included, so this comes before any new feature.
+
+**Tried before built.** The rules of spec 0005 for patterns (extended first; if that is not valid, or finds nothing, grep's basic syntax, then a fixed string; always say which reading was used) were applied from outside the tool with `dropin.py --proto`: 347 invocations of 350 then give grep's lines (99.1 %). The three left are an option and the empty-pattern defect, both in the spec.
+
+**Next.** [Spec 0005](specs/0005-no-silent-misreading.md), then structure for TypeScript and C#, then a comparison on a repository that is not Rust.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

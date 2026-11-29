@@ -1,6 +1,6 @@
 # 0004 — The perimeter of grep
 
-- Status: ready
+- Status: implemented
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-30
 
@@ -328,3 +328,14 @@ Points the spec does not settle, where I chose something. Each needs a ruling:
 12. **Standard input** that is not UTF-8 is read with invalid bytes replaced.
 
 One limit I noticed and did not change: the first group of a search is always printed whole (the rule of the earlier specs), and with `-v` a file is one group, so `-v` on one long file prints all of its non-matching lines whatever the budget.
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-30. `cargo fmt --check`, the release build and the 103 tests pass with no warning and nothing ignored. The examples were reproduced byte for byte outside the implementer's tests. The spec did not contradict itself this time.
+
+Rulings on the twelve points the implementer raised: all accepted as implemented, and they become the specified behaviour. Two are worth restating.
+
+- Point 1: each command now refuses the options it has no use for (`gx def x --budget 100` is an error). That is section A applied; the earlier leniency was the defect.
+- The limit noted at the end of the report (with `-v`, a whole file is one group and the first group is always printed whole, whatever the budget) is recorded as a gap.
+
+**What this spec missed, found by measuring it.** Every grep invocation the subjects of the runs had typed on files, 350 distinct ones, was run again with grep and with `gx search` given the same arguments ([`bench/analysis/perimeter/`](../../bench/analysis/perimeter/)). The same lines came back in 46 % of cases. In 42 % `gx` found fewer and in 12 % it refused the pattern: to grep, agents write basic regular expressions, where `\|` is "or" and a bare `(` is a parenthesis, and `gx` reads patterns as extended ones. The usage table of this spec counted options and never looked at the patterns. The same analysis showed that agents calling `gx` by name write extended patterns, and what they do run into: a path that does not exist is ignored without a word. [Spec 0005](0005-no-silent-misreading.md) addresses both.

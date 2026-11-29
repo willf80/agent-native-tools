@@ -160,10 +160,12 @@ On tokens the smaller model gains nothing more than the larger one. It reads nea
 
 ## Next steps
 
-1. Answers that resolve types: who really calls a function, who overrides a method. The token hypothesis has failed; exactness and fewer round trips are what the measurements leave open.
-2. Make the output dense where matches are scattered, and answer "who overrides this method" directly; both cost `gx` its token advantage on the large repository.
-3. Repeat the completeness result with a smaller model over several passes, since it rests on two answers.
-4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
+The owner's order of work since 2026-11-30: cover what agents use these tools for, then measure, then optimise.
+
+1. Cover grep's ground on any text file. Done in [spec 0004](docs/specs/0004-grep-perimeter.md); what measuring it showed is in [spec 0005](docs/specs/0005-no-silent-misreading.md): nothing an agent types may be misread in silence.
+2. Structure (definitions, outline, callers) for languages other than Rust, starting with TypeScript and C#.
+3. A comparison with grep on a repository that is not Rust.
+4. Then optimise: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
 
 ## Repository layout
 
