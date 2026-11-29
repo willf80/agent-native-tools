@@ -542,6 +542,18 @@ Full tables: [`bench/results/heldout-zed-1-haiku/`](../bench/results/heldout-zed
 
 **Proposal.** Before any Rust: obtain a rust-analyzer index of two repositories; measure the precision and recall of today's `gx callers` against it; then run agents with exact answers served by a few lines of Python, as an oracle. Build only if the oracle shows a gain.
 
+## 2026-11-30 — The owner calls the project back to its purpose
+
+Shown the design note on type resolution, the owner said he no longer understood where the project was going, and asked the question that should have been asked earlier: the tool was meant to be a modern replacement for grep, better suited to agents; does it cover that ground yet, before anything is optimised?
+
+It does not. `gx` is a tool for reading Rust code. On a TypeScript or C# file it searches text and prints line ranges and nothing more. And of what the agents of our own runs used grep for, it lacks most: context lines, file globs, inversion, file lists, use as a filter. Options it does not know are taken for patterns or paths, so `gx search pattern -l` answers "0 lines in 0 files". The research lead had spent a day measuring and tuning a prototype on the one language it knew, and had proposed the most expensive addition yet, without the base being there.
+
+**The owner's decision.** Cover everything agents use these tools for; then measure; then optimise. The work on type resolution stops; the note stays as a record.
+
+**What "everything" is, measured.** The 439 commands of the grep condition in all runs, tabulated in [spec 0004](specs/0004-grep-perimeter.md). The order of work: the perimeter of grep on any text file (spec 0004); then structure for languages other than Rust, starting with TypeScript and C#, the owner's daily languages; then a comparison on a repository that is not Rust.
+
+**What the earlier runs still say.** That halving tokens is not the goal to chase; that fewer round trips and answers at least as complete are what a structured tool has shown; and that every idea is to be tested cheaply before it is built.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
