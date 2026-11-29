@@ -486,6 +486,36 @@ The versions, the repositories and the question sets all differ from one column 
 
 **These questions are no longer held out.**
 
+## 2026-11-29 — Pre-registration: the same comparison with a smaller model
+
+Written and pushed before any subject was launched. The owner chose this before the semantic work: it is quick, and it says whether the tool has an audience.
+
+**Question.** Does a smaller model, which may use grep less economically than Claude Sonnet does, gain more from `gx`?
+
+**Design.** Held-out run 3 again, with one thing changed: the subjects are Claude Haiku (the `haiku` alias). Same repository (zed at `a36d4850`), same twelve questions, same two prompt files, same frozen binary (SHA-256 `9e9a3ef7…85be`), same wrapper, one pass. Nothing in `gx` has changed since those questions were written, so they have not informed the tool under test. Results go to `bench/results/heldout-zed-1-haiku/`.
+
+**Launch.** Two blocks of 14 agents in the foreground, each with one calibration agent per condition: block 1 is L1 to L3 and I1 to I3, block 2 is T1 to T3 and A1 to A3. A subject that records no answer is launched once more.
+
+**Grading.** Blind, by a fresh Claude Fable agent, with the instructions of run 3, on the 24 Haiku answers only.
+
+**Measures.** Primary and threshold as before. Secondary: the cost that counts calls, at a cache-read price of 0.1 (the price that applies to this model).
+
+**Comparison with Sonnet.** The Sonnet figures of run 3 are the reference: 0.96x on tokens, 11 and 12 exact answers, 75 and 62 calls. The two runs differ by the model only, but each is one pass, and two passes of one question differ by 10 % at the median.
+
+**Predictions.** The research lead's predictions for run 3 were wrong in seven cases of ten, all from overestimating how much grep would suffer. These are made with that in mind.
+
+| Metric | Prediction |
+|---|---|
+| Exact answers, grep | 5 to 9 of 12: fewer than Sonnet's 11 |
+| Exact answers, gx | 5 to 9 of 12, within 2 of grep |
+| Primary ratio | 0.9x to 1.2x |
+| Tool calls | 10 % to 30 % fewer with gx |
+| Truncated output | at most 2 grep commands; no gx command |
+| Usage errors with gx (non-zero exit) | at least 3 across the 12 subjects: a smaller model will misuse an unfamiliar tool more often |
+| `--brief` | used by at least 4 subjects |
+
+**What would support the idea that a smaller model gains more:** a primary ratio above 1.2x on at least 6 questions, or at least 2 more exact answers with `gx` than with grep. **What would count against it:** a ratio at or below 1.0x and no gain in exact answers.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
