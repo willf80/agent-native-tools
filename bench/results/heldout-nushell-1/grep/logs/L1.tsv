@@ -1,0 +1,16 @@
+1795982569.176034612	L1	0	862	862	grep -rniE "deprecat" --include=*.rs -l crates/nu-parser crates/nu-protocol crates/nu-engine crates/nu-cmd-lang | head -50
+1795982571.136372606	L1	0	6994	6994	cat -n crates/nu-protocol/src/deprecation.rs
+1795982571.212444437	L1	0	2362	2362	grep -nEi "deprecat|warning" crates/nu-parser/src/parse_calls.rs crates/nu-protocol/src/engine/state_working_set.rs
+1795982573.350609832	L1	0	1880	1880	cat -n crates/nu-protocol/src/errors/parse_warning.rs
+1795982573.406272579	L1	0	4846	4846	grep -rnE "ReportMode|FirstUse|EveryUse|reported_warnings|warning_registry|already_reported" --include=*.rs crates src | head -60
+1795982576.051185472	L1	0	2503	2503	sed -n 50,140p crates/nu-protocol/src/errors/report_error.rs
+1795982576.186230968	L1	0	5481	5481	grep -n "" crates/nu-cmd-lang/src/core_commands/attr/deprecated.rs | sed -n 1,200p
+1795982576.354778400	L1	0	1932	1932	sed -n 1215,1240p crates/nu-parser/src/parse_calls.rs; sed -n 1835,1860p crates/nu-parser/src/parse_calls.rs
+1795982576.494255959	L1	0	1364	1364	grep -rnE "reported_warnings|report_parse_warning|should_show_warning|fn should_show" --include=*.rs crates src | head -30
+1795982580.710739442	L1	0	836	836	sed -n 140,175p crates/nu-protocol/src/errors/report_error.rs
+1795982580.846598928	L1	0	895	895	grep -rnE "report_log|deprecation_info|DeprecationEntry::from_value|deprecated" --include=*.rs crates/nu-protocol/src/engine crates/nu-parser/src crates/nu-cli/src/util.rs | grep -v "^crates/nu-parser/src/parse_calls.rs:18"
+1795982580.986938525	L1	0	685	685	sed -n 336,350p crates/nu-cli/src/util.rs
+1795982583.540811764	L1	0	569	569	grep -rn "fn deprecation_info\|from_value(.*deprecat\|DeprecationEntry" --include=*.rs crates/nu-protocol/src crates/nu-parser/src crates/nu-engine/src | grep -v "^crates/nu-protocol/src/deprecation.rs"
+1795982583.603897069	L1	0	1145	1145	sed -n 160,180p crates/nu-protocol/src/engine/command.rs; sed -n 1545,1558p crates/nu-protocol/src/engine/engine_state.rs
+1795982585.620352556	L1	0	551	551	sed -n 1105,1135p crates/nu-protocol/src/signature.rs
+1795982585.675926481	L1	0	0	0	grep -n "deprecated" crates/nu-parser/src/parse_keywords.rs | head

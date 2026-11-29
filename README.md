@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early, and so far the hypothesis is not supported. A second version of the tool, built from what the last run showed, is implemented and not yet measured. On questions the tool was not built from, `gx` saved 12 % of search-related tokens (1.13x fewer), far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
+**Status (2026-11-29):** early, and so far the hypothesis is not supported. On two repositories and two sets of questions the tool was not built from, `gx` saves between 12 % and 16 % of search-related tokens, depending on the run and the measure, far from the 2x target. Its second version answers nearly as completely as grep (10 exact answers of 12 against 11), which the first did not. The measurements point at where the remaining cost is: in reading source code, which `gx` does not yet make cheaper. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -81,7 +81,7 @@ A second repository (helix, about 109,000 lines), 12 questions written by an age
 
 The 2x threshold is missed, and `gx` gave less complete answers: it reads less, and what it skipped was sometimes needed. Its gain is real only on absence questions (1.96x). The feature expected to matter most for tracing, `--why`, was used by none of the twelve agents. The one clear advantage is time: the `gx` agents finished in 30 % less time. One grep run produced no answer because the session's permission classifier blocked it three times, so the comparison is on 11 questions, not 12. Details in [`bench/results/heldout-helix-1/`](bench/results/heldout-helix-1/).
 
-### 7. A second version, built from what the agents did, not yet measured
+### 7. A second version, built from what the agents did
 
 In that run the agents used `gx` the way they use grep: search, then read line ranges. Options and commands they had never seen stayed unused, and four of the six answers that lost a grade lacked something the tool could have put in front of them. The [second spec](docs/specs/0002-small-answers-callers.md) therefore changes defaults instead of adding options:
 
@@ -91,7 +91,23 @@ In that run the agents used `gx` the way they use grep: search, then read line r
 - a call written inside a macro's arguments is tagged as a call, and `gx matches` sees `Self::` patterns; both were wrong before;
 - the help text starts from the question an agent has, not from the list of commands.
 
-Replaying the 38 commands the agents had run successfully on helix, the new build returns 2.7 % more bytes. That is the price of the new defaults when the agent changes nothing in how it works. Whether agents now answer more completely, or with fewer calls, is not known: the helix questions informed this design, so they cannot measure it. That needs a new set of questions on another repository.
+Replaying the 38 commands the agents had run successfully on helix, the new build returns 2.7 % more bytes. That is the price of the new defaults when the agent changes nothing in how it works. The helix questions informed this design, so they cannot measure it. Section 8 does, on another repository.
+
+### 8. Second measurement on held-out questions
+
+nushell (about 524,000 lines, five times helix), 12 new questions written by an agent that knew nothing of `gx`, the second version frozen, answers graded blind, everything pre-registered. The measure of cost is now taken only over questions that both conditions answered exactly, so that an incomplete answer cannot pass for a cheap one.
+
+| | grep | gx |
+|---|---|---|
+| Exact answers, of 12 | 11 | 10 |
+| Search-attributable tokens, on the 10 questions exact in both | 156,848 | 133,351 (1.18x fewer) |
+| Tool calls, total | 81 | 57 |
+| Bytes read, total | 355,596 | 285,152 |
+| Duration, total | 430 s | 461 s |
+
+The 2x threshold is missed again. The answers are now as complete as grep's to within one, where the first run had a gap of four; the question set and the repository changed too, so that cannot be credited to the tool alone. `gx callers`, which did not exist before, was used by 5 of the 12 agents from the help text alone.
+
+The ratio is where it was (1.15x on helix by the same measure), and this run shows why. An agent's search cost is proportional to the bytes it reads (r = 0.994). `gx` cut the output of searching by a third. It did not change the reading of source code, about 14,500 bytes per question in both conditions, which is now 64 % of what a `gx` agent reads. `gx show` returns the same lines `sed -n` does. `gx` was also 7 % slower: it has no index and parses every file on each call. Details in [`bench/results/heldout-nushell-1/`](bench/results/heldout-nushell-1/).
 
 ## What this does and does not show
 
@@ -103,11 +119,11 @@ Replaying the 38 commands the agents had run successfully on helix, the new buil
 
 ## Next steps
 
-1. Measure the second version on a new held-out set of questions, on a repository neither version was designed from.
-2. Measure cost at equal completeness, not bytes read: an answer that skips a needed step is not cheaper, it is unfinished.
-3. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
-4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
-5. Run 3 to 5 passes per question and grade blind.
+1. Make reading cheaper: a view of a function that keeps its structure and folds the rest, and reading focused on one name. Nothing else is large enough to move the total.
+2. Measure the variance between passes. With one pass per question, a difference of 10 % cannot be seen.
+3. Give the tool an index, so that it is not slower than grep on a large repository.
+4. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
+5. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
 
 ## Repository layout
 

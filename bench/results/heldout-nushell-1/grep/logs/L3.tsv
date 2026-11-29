@@ -1,0 +1,14 @@
+1795982705.211070517	L3	0	3090	3090	grep -rn "config_files::\|read_default_env_file\|read_loginshell_file\|add_plugin_file\|sourced_env\|load_standard_library\|eval_config_contents\|setup_config\|read_vendor_autoload_files\|read_config_file\|eval_source" --include=*.rs src | head -80
+1795982707.856004361	L3	0	12318	12318	cat -n src/config_files.rs | sed -n "50,365p"
+1795982708.010566880	L3	0	10866	10866	cat -n src/run.rs | sed -n "20,300p"
+1795982712.256015519	L3	0	10909	10909	cat -n src/main.rs | sed -n "255,275p;500,520p;560,720p"
+1795982712.687208368	L3	0	5801	5801	grep -rn "is_override\|fn resolve_paths\|autoload_dirs\|config_file\b.*=\|env_file\b.*=\|no_config_file\|no_std_lib\|login_shell\|interactive_shell" --include=*.rs src crates/nu-config crates/nu-cli/src/config_files.rs | grep -v "^src/run.rs\|^src/config_files.rs" | head -70
+1795982716.188941227	L3	0	4997	4997	cat -n src/main.rs | sed -n "296,320p;720,830p"
+1795982716.387858780	L3	0	995	995	cat -n src/command.rs | sed -n "640,660p"
+1795982716.497372428	L3	0	371	371	grep -n "run_mode\|RunMode" src/main.rs | head -30
+1795982716.602658739	L3	0	2644	2644	cat -n crates/nu-config/src/resolve.rs | sed -n "27,60p"
+1795982719.655086535	L3	0	194	194	grep -n "fn run_mode\|fn is_repl\|enum RunMode" src/command.rs
+1795982719.808901258	L3	0	1080	1080	grep -n "fn run_mode" -A 40 src/command.rs
+1795982719.891839935	L3	0	499	499	grep -n "fn config_path_from_cli" -A 12 crates/nu-config/src/resolve.rs
+1795982722.499871028	L3	0	1029	1029	sed -n "70,80p;1860,1880p" src/command.rs
+1795982722.631129123	L3	0	220	220	grep -n "Long(\"config\")\|Long(\"env-config\")\|Long(\"commands\")\|Short(.c.)\|Long(\"execute\")\|Long(\"plugin-config\")" src/command.rs

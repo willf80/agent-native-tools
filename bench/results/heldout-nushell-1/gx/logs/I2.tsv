@@ -1,0 +1,2 @@
+1795982569.153733073	I2	0	2980	2980	gx search "fn eval_hook" crates/nu-cmd-base + callers eval_hook
+1795982574.374563533	I2	0	10806	10806	gx show crates/nu-cmd-base/src/hook.rs:1-160 + callers eval_pre_prompt_hooks + callers eval_pre_execution_hooks + callers eval_env_change_hook

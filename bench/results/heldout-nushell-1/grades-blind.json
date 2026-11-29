@@ -1,0 +1,320 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points stated with matching locations (parser creation, should_show_reportable, EngineState.report_log, Hash over dep_type+label only, 'first' default from the attribute with explicit mode for built-ins)."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain given: docs.listen, need_parse/mark_dirty/publish_diagnostics_for_file, new_engine_state without cached delta, parse_file caches, parse errors=ERROR and parse warnings=WARNING, publishDiagnostics notification. The main loop is not named serve_requests and connection.sender is not mentioned, but the same lines are cited."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Identifies eval_hook, all six direct call sites (hook.rs:102, 125, util.rs:228, run_external.rs:669, two tests) and the REPL wrappers that reach it only via eval_event_hooks."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points stated: run_mode dispatch, script/command-string/REPL rules with the right conditions and lines, -n in every mode, and is_override tied to ConfigPath::Override built from CLI paths."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Lists the two nu-protocol matches, both history import matches, both history matches and the REPL backend match as compile breaks, and the two wildcard arms plus FromStr as silent cases."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Identifies eval_hook, the six direct call sites and the unchanged REPL wrappers going through eval_event_hooks; some wrapper line numbers are approximate by a few lines only."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Survival to the next line is explained only by Stack::with_changes_from_child / with_parent carrying stack.config (real code), with no mention of EngineState::merge_env installing the config in the engine state from prepare_repl_iteration; the other five key points are stated."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Says the nu-highlight command comes from 'another crate' without identifying nu-cli, its file or highlight_syntax/the parser call, so key point 3 is missing; the other three are stated."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points stated: the hook, the two overriding impls, the single forwarding call in WithDebug, the empty impls, and the evaluator calling DebugContext rather than Debugger."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points stated; key point 3 was accepted on the strength of locating the nu-highlight command in nu-cli (nu_highlight.rs:11-16), although the answer does not name highlight_syntax or say that the parser is called there."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points stated; for key point 4 the engine-side handling of PluginOption::GcDisabled via gc.set_disabled is given, the plugin-side EngineInterface::set_gc_disabled sender is not named."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points stated with matching locations, including the Hash over dep_type and label only and the 'first' default written by the @deprecated attribute."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain given with matching locations, from serve_requests and docs.listen to the cached delta, the two diagnostic kinds and the notification sent on connection.sender."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Survival to the next line is explained only by Stack::with_changes_from_child / with_parent carrying stack.config (real code), with no mention of EngineState::merge_env installing the config in the engine state from prepare_repl_iteration; the other five key points are stated."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Lists all the exhaustive matches that break (plus the test ones) and the three silent places (FromStr, history_supports_meta, history --clear)."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points stated; for key point 4 the engine-side handling of PluginOption::GcDisabled via gc.set_disabled is given, the plugin-side EngineInterface::set_gc_disabled sender is not named."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points stated: run_mode dispatch, the three modes' rules with the right conditions and lines, -n in every mode, and Override only produced by config_path_from_cli when --config/--env-config is given."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that the ShellError variant is only defined, that the parser raises the real error at both sites, that compile_assignment re-checks at the three places, and that eval_ir.rs never reads the mutable flag."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that nothing outside nu-protocol reads the option, names the two readers in value/mod.rs, and the indirect gating through try_put_int_path_member_on_top at the three call sites."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points stated: the hook, the two overriding impls, the single forwarding call in WithDebug, NoopDebugger/WithoutDebug unchanged, and the evaluator's call going through DebugContext."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [
+   "Attributes the handling of PluginInput::Signal at crates/nu-plugin/src/plugin/interface/mod.rs:371-376 to `EngineInterface`; that code is in `EngineInterfaceManager::consume` (minor misnaming, the lines and behaviour are right)."
+  ],
+  "note": "All six key points stated with matching locations, including reset_signals forwarding SignalAction::Reset over the same handler route; merge_delta is not named but the same lines are cited."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points stated with matching locations, from ctrlc_protection to EngineInterfaceManager::consume and the Reset path through reset_signals."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that nothing outside nu-protocol reads the option, names the two readers in value/mod.rs, and the indirect gating through try_put_int_path_member_on_top at the three call sites."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that the ShellError variant is only defined, that the parser raises the real error at both sites, that the compiler re-checks at the three places, and that the IR evaluator does not consult the mutable flag."
+ }
+]

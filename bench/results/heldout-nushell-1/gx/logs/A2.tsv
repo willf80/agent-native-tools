@@ -1,0 +1,3 @@
+1795982703.668430523	A2	0	708	708	gx search "reorder_cell_paths|reorder-cell-paths"
+1795982708.540146377	A2	0	6289	6289	gx search "REORDER_CELL_PATHS" --all + show crates/nu-protocol/src/value/mod.rs:1254-1300 + search "follow_cell_path|upsert_data_at_cell_path|update_data_at_cell_path|insert_data_at_cell_path" crates/nu-command/src/filters/insert.rs crates/nu-command/src/filters/update.rs crates/nu-command/src/filters/upsert.rs
+1795982710.511295451	A2	0	4450	4450	gx show Value::try_put_int_path_member_on_top + callers try_put_int_path_member_on_top

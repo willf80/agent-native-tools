@@ -1,0 +1,2 @@
+1795982704.016265181	A3	0	2458	2458	gx search "nu_parser|nu-parser|nu_cli|nu-cli|highlight" crates/nu-engine --no-tests
+1795982706.194588894	A3	0	4985	4985	gx show crates/nu-engine/src/documentation.rs:124-215 + search "nu-parser|nu_parser|nu-cli|nu_cli" crates/nu-engine/Cargo.toml crates/nu-engine/src

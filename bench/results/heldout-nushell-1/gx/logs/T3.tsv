@@ -1,0 +1,8 @@
+1795982703.971350450	T3	0	98	98	gx search "did_change|didChange" --no-tests
+1795982705.683009252	T3	0	1199	1199	gx search "DidChangeTextDocument" -i
+1795982707.351695713	T3	0	6119	6119	gx show crates/nu-lsp/src/notification.rs:1-140
+1795982709.304625797	T3	0	2576	2576	gx callers handle_lsp_notification + def publish_diagnostics + def listen + search "fn publish_diagnostics|handle_lsp_notification|fn listen" --no-tests
+1795982725.943135388	T3	0	4459	4459	gx show crates/nu-lsp/src/lib.rs:280-301 + show crates/nu-lsp/src/diagnostics.rs:1-62 + search "docs: |struct TextDocument|fn listen|fn get_document|fn get_document_mut|fn listen" crates/nu-lsp/src
+1795982727.787655309	T3	0	3612	3612	gx show LanguageServer::new_engine_state + show LanguageServer::parse_file + search "TextDocuments" crates/nu-lsp/src/lib.rs
+1795982734.784406416	T3	0	2974	2974	gx show LanguageServer::cache_parsed_block + show crates/nu-lsp/src/lib.rs:51-70 + search "need_parse|cached_state_delta" crates/nu-lsp/src --no-tests
+1795982739.643006553	T3	0	204	204	gx show SymbolCache::mark_dirty

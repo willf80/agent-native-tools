@@ -1,0 +1,4 @@
+1795982568.613723370	I1	0	4776	4776	gx search "file_format|FileFormat" --no-tests --budget 20000
+1795982571.968530139	I1	0	8395	8395	gx show crates/nu-protocol/src/config/history.rs:1-60 + show crates/nu-protocol/src/config/history.rs:180-242 + show crates/nu-cli/src/repl.rs:464-480 + show crates/nu-cli/src/repl.rs:1795-1830
+1795982572.116130484	I1	0	7754	7754	gx show crates/nu-cli/src/commands/history/history_.rs:75-180 + show crates/nu-cli/src/commands/history/history_import.rs:85-125
+1795982575.454799667	I1	0	5879	5879	gx show config_update_string_enum + search "\"plaintext\"|\"sqlite\"" -k string --no-tests

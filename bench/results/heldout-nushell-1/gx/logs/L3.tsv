@@ -1,0 +1,6 @@
+1795982704.466687610	L3	0	2201	2201	gx search "config_files|env\.nu|login\.nu|autoload|is_login|no_config_file|no_std_lib|commands" --no-tests --brief src/main.rs src/run.rs
+1795982706.944644108	L3	0	18896	18896	gx show src/run.rs:19-268 + show src/main.rs:600-768
+1795982709.229113595	L3	0	13574	13574	gx show setup_config + show read_default_env_file + show read_loginshell_file + show read_config_file + search "run_mode|RunMode" src/main.rs src/command.rs + search "is_override|autoload|vendor_autoload|user_autoload" --no-tests --brief
+1795982728.956399626	L3	0	10519	10519	gx show src/command.rs:60-102 + show src/config_files.rs:251-298 + show crates/nu-config/src/resolve.rs:27-116 + search "no_config_file|login_shell|\"login\"|\"no-config-file\"|\"interactive\"|\"commands\"|\"config\"|\"env-config\"|\"include-path\"|\"no-std-lib\"" src/command.rs --no-tests --brief
+1795982732.508821506	L3	0	5161	5161	gx show src/command.rs:640-660 + search "env_file|config_file|CliOverrides|config_home" src/main.rs src/command.rs --no-tests --brief + show config_path_from_cli + show src/main.rs:300-325
+1795982737.036572966	L3	0	2527	2527	gx show src/command.rs:740-760 + show src/main.rs:198-220

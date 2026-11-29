@@ -326,7 +326,31 @@ The research lead expects the cost threshold to be missed again, and expects the
 
 **After the run** these questions stop being held out.
 
-## Open questions
+## 2026-11-29 — Held-out run 2: result
+
+Full tables: [`bench/results/heldout-nushell-1/`](../bench/results/heldout-nushell-1/).
+
+**Result.** On the 10 questions graded exact in both conditions, `gx` used 1.18x fewer search-attributable tokens than grep (156,848 against 133,351). The threshold of 2.0x is missed, as predicted. Exact answers: 11 of 12 for grep, 10 for `gx`. Tool calls 81 against 57, bytes read 355,596 against 285,152, duration 430 s against 461 s. All 24 subjects answered and none was blocked by the permission classifier, which had stopped five in the first run.
+
+**Completeness.** The gap is 1 where it was 4. This run cannot attribute that to spec 0002: the question author also worked under a new rule (a key point must be asked for by the question), and the repository changed. The pre-registered failure condition, 3 or more exact answers fewer than grep, did not occur.
+
+**Cost.** Unchanged: 1.15x on helix with the first version, 1.18x here. Three predictions were wrong. `gx` was 7 % slower in total, not faster: without an index it parses 2,015 files on every call. `show` by name was used by 2 subjects, not 4 or more. And 5 subjects passed `--brief`, which was predicted to be used by none: they asked for less than the new default gives.
+
+**Why the ratio does not move.** Search-attributable tokens are a linear function of bytes read: 2,637 + 0.44 per byte, r = 0.994 over the 24 runs. Replaying the logged commands one by one shows where those bytes are. Grep subjects read about 150,000 bytes of search output and 169,000 bytes of source. `gx` subjects read 97,000 bytes of search output and 177,000 bytes of source. So `gx` has cut what searching returns by a third, and has not touched what reading costs, which is now 64 % of its total. Both conditions read about 14,500 bytes of source per question.
+
+This corrects the assessment made after the first run, which placed the cost in the number of hops. The number of calls fell by 30 % here and tokens did not follow. The cost is in the lines of source an agent pulls into its context to be sure of its answer.
+
+**What follows for the tool.** A third version has to make reading cheaper, since nothing else is large enough. Three candidates, none designed yet:
+
+1. A view of a function that keeps its signature, its control flow and its calls, and folds the rest, with the folded ranges named so that they can be opened.
+2. Reading focused on a name: the lines of a function that concern one identifier, with the conditions around them, instead of the whole body.
+3. An index, so that the tool is not slower than grep. This is about time, not tokens.
+
+A fourth, smaller: a `+` segment that starts with a target and no command should be read as `show`; one subject lost a call to that.
+
+**What follows for the method.** With one pass per question, 1.15x and 1.18x cannot be told apart, and a change of 10 % would not be seen. Before the next comparison, the variance between passes has to be measured on a few questions.
+
+**These questions are no longer held out.**
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
 - At what repository size does grep start to fail: truncated output, wrong answers, many more calls?

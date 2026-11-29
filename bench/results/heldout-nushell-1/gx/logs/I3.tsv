@@ -1,0 +1,4 @@
+1795982703.796445510	I3	0	1264	1264	gx search "fn leave_instruction|fn enter_instruction" --brief
+1795982706.078887055	I3	0	11084	11084	gx show crates/nu-protocol/src/debugger/debugger_trait.rs:1-190 + impls Debugger + impls DebugContext + callers leave_instruction
+1795982722.460802072	I3	2	1546	1546	gx show crates/nu-engine/src/eval_ir.rs:352-375 + crates/nu-dap/src/debugger/mod.rs:808-829 + crates/nu-protocol/src/debugger/profiler.rs:184-196 + crates/nu-protocol/src/debugger/debugger_trait.rs:191-200
+1795982724.343119354	I3	0	1760	1760	gx show crates/nu-dap/src/debugger/mod.rs:808-829 + show crates/nu-protocol/src/debugger/profiler.rs:184-196 + show crates/nu-protocol/src/debugger/debugger_trait.rs:191-200

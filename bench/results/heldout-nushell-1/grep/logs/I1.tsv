@@ -1,0 +1,9 @@
+1795982569.699715464	I1	0	7392	7392	grep -rn "HistoryFileFormat" --include=*.rs .
+1795982573.351710231	I1	0	5375	5375	cat -n crates/nu-protocol/src/config/history.rs | sed -n "1,70p;225,245p;395,410p;445,460p"
+1795982573.488125313	I1	0	2712	2712	sed -n "460,475p;1790,1830p" crates/nu-cli/src/repl.rs | cat -n
+1795982573.620089823	I1	0	2132	2132	sed -n "80,100p;130,170p" crates/nu-cli/src/commands/history/history_import.rs
+1795982573.748037016	I1	0	5275	5275	sed -n "78,190p" crates/nu-cli/src/commands/history/history_.rs
+1795982577.893842311	I1	1	0	0	grep -rn "fn config_update_string_enum" -A 28 crates/nu-protocol/src/config/mod.rs
+1795982578.104072799	I1	0	31120	30000	grep -rnE "file_format|\"sqlite\"|\"plaintext\"|history_supports_meta" --include=*.rs --include=*.nu . | grep -v "^./crates/nu-cli/tests\|^./tests/repl/test_config_path\|^./crates/nu-protocol/src/config/history.rs"
+1795982581.595025792	I1	0	1942	1942	grep -rn "fn config_update_string_enum" -A 30 crates/nu-protocol/src/config/
+1795982581.722765253	I1	0	1724	1724	sed -n "588,600p" crates/nu-cli/src/repl.rs; sed -n "68,95p" crates/nu-protocol/src/eval_const.rs

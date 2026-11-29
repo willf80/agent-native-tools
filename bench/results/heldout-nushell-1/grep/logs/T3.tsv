@@ -1,0 +1,8 @@
+1795982705.979014594	T3	0	1299	1299	grep -rn "did_change\|didChange\|DidChange" --include=*.rs crates/nu-lsp/src | head -40
+1795982708.092659292	T3	0	5354	5354	cat -n crates/nu-lsp/src/notification.rs | head -120
+1795982708.258661450	T3	0	5750	5750	cat -n crates/nu-lsp/src/diagnostics.rs
+1795982710.483836079	T3	0	1541	1541	grep -n "handle_lsp_notification\|publish_diagnostics_for_file\|fn new_engine_state\|fn parse_file\|fn main_loop\|docs:\|symbol_cache\|inlay_hints\|fn listen\|struct TextDocuments\|cached_state\|engine_state:" crates/nu-lsp/src/lib.rs
+1795982712.530599878	T3	0	9829	9829	sed -n "45,125p;270,300p;335,445p" crates/nu-lsp/src/lib.rs | nl -ba | head -300
+1795982716.118615075	T3	0	1706	1706	grep -n "need_parse\|cached_state_delta\|TextDocuments\|use lsp_textdocument\|\.listen(\|working_set.add_block\|semantic_tokens.insert\|inlay_hints.insert\|parse_warnings\|parse_errors\|fn mark_dirty" crates/nu-lsp/src/lib.rs crates/nu-lsp/src/notification.rs crates/nu-lsp/src/symbols.rs crates/nu-lsp/Cargo.toml
+1795982718.412628364	T3	0	1567	1567	sed -n "425,436p" crates/nu-lsp/src/lib.rs; sed -n "86,100p;186,200p" crates/nu-lsp/src/symbols.rs; grep -n "generate_nu_constant\|compile_warning\|parse_warnings\|Warning" crates/nu-lsp/src/lib.rs | head
+1795982721.072067278	T3	0	538	538	grep -n "StateWorkingSet::new(engine_state)\|nu_parser::parse(\|initial_engine_state.clone\|files.push\|get_content(None)" crates/nu-lsp/src/lib.rs

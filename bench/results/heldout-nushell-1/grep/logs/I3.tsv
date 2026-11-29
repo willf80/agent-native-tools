@@ -1,0 +1,3 @@
+1795982708.178832674	I3	0	2331	2331	grep -rn "trait Debugger" --include=*.rs .; grep -rn "impl Debugger for\|impl.*Debugger for" --include=*.rs .; grep -rn "leave_instruction\|enter_instruction" --include=*.rs . | head -50
+1795982712.363785552	I3	0	4310	4310	sed -n 30,125p crates/nu-protocol/src/debugger/debugger_trait.rs; sed -n 150,200p crates/nu-protocol/src/debugger/debugger_trait.rs
+1795982712.754856558	I3	0	2043	2043	sed -n 350,380p crates/nu-engine/src/eval_ir.rs; sed -n 180,200p crates/nu-protocol/src/debugger/profiler.rs; sed -n 805,822p crates/nu-dap/src/debugger/mod.rs

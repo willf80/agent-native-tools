@@ -1,0 +1,3 @@
+1795982569.139523742	A1	0	1454	1454	gx search "AssignmentRequiresMutableVariable|assignment_requires_mutable_variable"
+1795982571.330729810	A1	0	2961	2961	gx show crates/nu-protocol/src/errors/shell_error/mod.rs:195-206 + search "AssignmentRequiresMutableVariable|AssignmentRequiresVar|AssignmentRequires" + search "mutable" crates/nu-engine/src/compile crates/nu-engine/src/eval_ir.rs crates/nu-parser/src/parser.rs -k ref,call --brief
+1795982576.321472026	A1	0	1943	1943	gx search "mutable" crates/nu-engine crates/nu-protocol/src/ir --no-tests --all -k ref,call,def + search "ShellError::AssignmentRequires" + show crates/nu-parser/src/parse_expressions.rs:1280-1296

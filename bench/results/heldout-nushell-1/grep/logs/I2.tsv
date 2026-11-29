@@ -1,0 +1,8 @@
+1795982569.293050141	I2	0	617	617	grep -rn "fn eval_hook\|eval_hook(" --include=*.rs .
+1795982572.648785744	I2	0	5510	5510	sed -n 1,160p crates/nu-cmd-base/src/hook.rs
+1795982572.696399686	I2	0	1571	1571	grep -rn "eval_hooks\|eval_env_change_hook\|eval_hook\b\|nu_cmd_base::hook" --include=*.rs .
+1795982575.679865500	I2	0	5603	5603	sed -n 160,330p crates/nu-cmd-base/src/hook.rs
+1795982575.840415984	I2	0	523	523	grep -n "hook::\|eval_.*hook" crates/nu-cli/src/repl.rs crates/nu-test-support/src/tester/nu_tester.rs
+1795982575.974679868	I2	0	637	637	sed -n 665,680p crates/nu-command/src/system/run_external.rs
+1795982576.102530336	I2	0	529	529	sed -n 225,238p crates/nu-cli/src/util.rs
+1795982576.243097690	I2	0	582	582	sed -n 532,542p tests/hooks/mod.rs; sed -n 561,571p tests/hooks/mod.rs

@@ -1,0 +1,6 @@
+1795982568.882581025	L1	0	6546	6546	gx search "deprecat" --no-tests --brief
+1795982571.184004271	L1	0	9764	9764	gx show crates/nu-protocol/src/deprecation.rs + show crates/nu-parser/src/parse_calls.rs:1835-1876 + show crates/nu-parser/src/parse_calls.rs:1220-1235
+1795982572.893638714	L1	0	5435	5435	gx search "ReportMode|FirstUse|EveryUse|reported_warnings|ParseWarning::Deprecated|fn warning|fn report_warning|should_report|already_reported" --no-tests
+1795982574.860706425	L1	0	7219	7219	gx show crates/nu-protocol/src/errors/report_error.rs:55-100 + show crates/nu-protocol/src/errors/report_error.rs:180-205 + show crates/nu-protocol/src/errors/parse_warning.rs:1-70 + show crates/nu-cmd-lang/src/core_commands/attr/deprecated.rs:100-150
+1795982577.088495522	L1	0	3150	3150	gx show crates/nu-protocol/src/errors/report_error.rs:40-58 + show crates/nu-protocol/src/signature.rs:1105-1130 + search "should_show_reportable|report_log|ReportLog" --no-tests
+1795982579.338820783	L1	0	1112	1112	gx show crates/nu-protocol/src/errors/report_error.rs:140-155 + show crates/nu-protocol/src/engine/engine_state.rs:240-246
