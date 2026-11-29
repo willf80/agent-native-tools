@@ -98,6 +98,24 @@ for q in paired:
     a, b = data[("grep", q)], data[("gx", q)]
     print(f"  {q}  {a['grade']:8} {b['grade']:8} {a['search']:>7} {b['search']:>7}  x{a['search'] / b['search']:.2f}")
 
+
+
+def call_cost(c, q, r):
+    """Exploratory: see bench/cost-model.md. Input-token equivalents, calibration run subtracted."""
+    d = data[(c, q)]
+    fixed = d["tokens"] - d["search"]
+    turns = d["calls"] + 3
+    return 1.25 * d["search"] + r * (turns - 1) * (fixed + d["search"] / 2) - r * 2 * fixed
+
+
+print("\nexploratory - cost that counts calls (bench/cost-model.md), grep / gx:")
+for r_ in (0.05, 0.1):
+    for name, qs in (("exact in both", both), ("all paired", paired)):
+        if qs:
+            a = sum(call_cost("grep", q, r_) for q in qs)
+            b = sum(call_cost("gx", q, r_) for q in qs)
+            print(f"  cache read x{r_:<4} {name:13} grep {a:>10.0f}  gx {b:>10.0f}  x{a / b:.2f}")
+
 SUBS = ("search", "callers", "def", "show", "impls", "matches", "outline")
 use = {s: 0 for s in SUBS}
 use.update({"+ batching": 0, "--why": 0, "--brief": 0, "--depth": 0, "show by name": 0, "show whole file": 0})

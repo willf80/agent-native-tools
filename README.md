@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early, and so far the hypothesis is not supported. On two repositories and two sets of questions the tool was not built from, `gx` saves between 12 % and 16 % of search-related tokens, depending on the run and the measure, far from the 2x target. Its second version answers nearly as completely as grep (10 exact answers of 12 against 11), which the first did not. The measurements point at where the remaining cost is: in reading source code, which `gx` does not yet make cheaper. Results are reported here as they came out.
+**Status (2026-11-29):** early, and so far the hypothesis is not supported. On two repositories and two sets of questions the tool was not built from, `gx` saves between 12 % and 16 % of search-related tokens, depending on the run and the measure, far from the 2x target. Its second version answers nearly as completely as grep (10 exact answers of 12 against 11), which the first did not. The remaining cost is in reading source code, and prototypes of ways to read less did not hold up; a third version makes the tool much faster and its output slightly cheaper, and is not yet measured. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -109,6 +109,19 @@ The 2x threshold is missed again. The answers are now as complete as grep's to w
 
 The ratio is where it was (1.15x on helix by the same measure), and this run shows why. An agent's search cost is proportional to the bytes it reads (r = 0.994). `gx` cut the output of searching by a third. It did not change the reading of source code, about 14,500 bytes per question in both conditions, which is now 64 % of what a `gx` agent reads. `gx show` returns the same lines `sed -n` does. `gx` was also 7 % slower: it has no index and parses every file on each call. Details in [`bench/results/heldout-nushell-1/`](bench/results/heldout-nushell-1/).
 
+### 9. After that run: what reading costs, and a third version
+
+Two ways of making an agent read less source were prototyped before being built, a folded view of functions and reading focused on a name, and tested against the lines the reference answers cite. Both removed bytes and cited lines in the same proportion (26 % for 27 %, 32 % for 34 %), which is no better than cutting at random. They were not built. A reader that asked only for the cited lines would still need about two thirds of the tokens grep needs: on questions of this kind, 2x fewer tokens is out of reach by reading less. The agents already read fairly tightly; the median range they ask for is 26 lines.
+
+What measurement did support went into the [third spec](docs/specs/0003-compact-show-fast-names.md):
+
+- Line numbers cost 2.4 tokens a line, and the padded gutter of `gx show` one token a line more than needed. Printing `<number> <code>` saves 6.6 % of the tokens of source reading and loses nothing. Indentation, by contrast, is almost free in tokens, so byte counts mislead where whitespace is concerned.
+- Commands that look a name up no longer parse files that do not contain it. On nushell, replaying the commands of the last run takes 4.8 s instead of 68.6 s.
+
+Neither change has been measured with agents yet.
+
+A second way of counting cost is written down in [`bench/cost-model.md`](bench/cost-model.md). Each tool call re-sends the agent's context, so cost grows with the number of calls, and `gx` makes fewer. Applied after the fact, that model rates `gx` at 1.29x on nushell where the measure used so far gives 1.18x. It is exploratory.
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -119,11 +132,9 @@ The ratio is where it was (1.15x on helix by the same measure), and this run sho
 
 ## Next steps
 
-1. Make reading cheaper: a view of a function that keeps its structure and folds the rest, and reading focused on one name. Nothing else is large enough to move the total.
+1. Measure the third version where grep is expected to struggle: a repository of several million lines, and a smaller model. Pre-register the cost that counts calls as a secondary measure.
 2. Measure the variance between passes. With one pass per question, a difference of 10 % cannot be seen.
-3. Give the tool an index, so that it is not slower than grep on a large repository.
-4. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
-5. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
+3. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
 
 ## Repository layout
 

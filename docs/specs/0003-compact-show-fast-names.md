@@ -1,6 +1,6 @@
 # 0003 — Compact `show`, fast look-up by name, and three small repairs
 
-- Status: ready
+- Status: implemented
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-29
 
@@ -181,3 +181,18 @@ After the research lead ruled that section C holds, the test was un-ignored, its
 **E: two points read literally, to be confirmed.** (1) A bare range placed before the file (`gx show 36-37 src/store.rs`) still applies to that file and the file is not also shown whole, as today, although the rule says "not followed by". (2) An argument that is classified as a symbol query by spec 0001 but printed as `no such file` (`src/nope.rs`, `src/nope.rs:1-3`) still counts as a symbol query, so `gx show src/nope.rs src/store.rs` prints only the `no such file` line, as today.
 
 **C: edge cases.** The command words are those `gx` accepts, including `s`, `help`, `-h`, `--help`. A segment after an unknown command inherits that unknown word (`gx bogus + x` reports `unknown command: bogus` twice). After an empty segment (`+ +`) nothing is inherited.
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-29. `cargo fmt --check`, the release build and the 65 tests pass with no warning and nothing ignored. The five examples were reproduced byte for byte by a script that does not use the implementer's tests.
+
+On nushell, the 55 commands of the subjects of held-out run 2 were replayed with the build before and the build after. 54 outputs are identical once the rows of `show` are converted; the other is the batch that used to fail and now runs (section C). Those 55 commands took 68.6 s in total before and 4.8 s after. Their output went from 285,152 to 272,773 bytes.
+
+Rulings:
+
+- The contradiction between section C and item 3 of "Code organisation and tests" was a defect of this spec, the second time a spec of this project contradicts itself. Section C holds. Item 3 should have named section C as a reason for a golden file to change.
+- Section E: a bare range applies to its file whatever the order of the arguments. Accepted as implemented.
+- Section E: an argument that names a missing file still counts as a symbol query, so `gx show src/nope.rs src/store.rs` prints the missing-file line and nothing of the second file. Accepted for now; it remains a silence to remove.
+- Section C, edge cases: accepted as implemented.
+
+Seen during the review and left for a later spec: `gx` panics with "Broken pipe" when its output is piped into a command that stops reading, such as `head`.

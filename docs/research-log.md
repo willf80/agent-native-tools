@@ -391,6 +391,30 @@ Line numbers cost 2.4 tokens a line, and the padded gutter one token a line more
 
 **Decision left to the owner.** Which way to go next: ship the improvements known to pay; change the measure to one that counts calls; move to a setting where grep is expected to fail (a much larger repository, or a smaller model); or add resolved, type-aware answers.
 
+## 2026-11-29 — Spec 0003 implemented; a cost that counts calls
+
+**The owner's choice.** Asked which way to go after the prototypes failed, the owner chose all four: ship what is known to pay, measure a cost that counts calls, move to a setting where grep should fail, and add resolved, type-aware answers. They are taken in that order.
+
+**Spec 0003**, [`docs/specs/0003-compact-show-fast-names.md`](specs/0003-compact-show-fast-names.md), implemented by Claude Opus 5.5 (about 178,000 tokens) and merged after acceptance. Before writing it, the compact format was also measured on the rows of `search`: 8,106 tokens against 7,973, or 1.6 %. That is one token a row, as for `show`, on output where rows are a smaller part. `search` keeps its format.
+
+Replaying the 55 commands of the nushell subjects with the build before and after:
+
+| | Before | After |
+|---|---|---|
+| Outputs identical once `show` rows are converted | | 54 of 55; the other is the batch that used to fail |
+| Bytes returned | 285,152 | 272,773 |
+| Time spent in the tool | 68.6 s | 4.8 s |
+
+The `gx` condition took 461 s in total in held-out run 2, grep 430 s. So 15 % of the `gx` subjects' time was the tool parsing files it had no use for. Taking 64 s off would put `gx` under grep; that is arithmetic on a replay, not a measurement.
+
+The spec contradicted itself once more (a rule that no golden file may change except for one section, and another section that changes one). The implementer stopped on it, as the rules ask, and one test stayed ignored until the ruling.
+
+**A cost that counts calls.** [`bench/cost-model.md`](../bench/cost-model.md). Each tool call re-sends the context; with caching it is re-read at 0.05 to 0.1 times the input price, depending on the model. A model of that cost, applied after the fact to both held-out runs, leaves helix where it was (1.15x) and moves nushell from 1.18x to 1.29x at the price of the model used. It is exploratory and rests on unchecked assumptions; it will be pre-registered as a secondary measure for the next run.
+
+If it holds, it changes what the tool should optimise. With an 80,000-token context a call costs about as much as 9,000 bytes of source, before it returns anything. The first run's reading, that cost is in the hops, and the second run's, that it is in the bytes, are then both partly right: which one dominates depends on how large the agent's fixed context is.
+
+**Next.** The run on a larger setting. `gx` could not have been tested fairly there before: at 2.5 s a look-up on 524,000 lines, it would have been unusable on several million.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
