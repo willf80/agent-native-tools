@@ -149,6 +149,20 @@ Not predicted: more tool calls in total, and no gain at all on tracing.
 
 **What follows.** The tool needs something for tracing before a second run is worth its cost, and any claim of 2x needs questions that had no part in the design.
 
+## 2026-11-29 — A change of target: design for the reader, not for the number
+
+**Decision (project owner).** `gx` is not to be a better grep judged on one ratio. It is to be the tool an agent would design for itself, built and improved by agents. The 2x gain stays as a floor. The owner also wants it tested at large scale and extended, in time, to data other than code.
+
+**What changes.**
+
+- Design starts from a written description of how an agent reads, in [`docs/design/principles.md`](design/principles.md): nine principles, each tied to something observed in the runs. Every spec names the principles it serves.
+- Evaluation becomes a ladder. Golden tests, corpus robustness, accuracy against compiler ground truth and replay of recorded sessions need no model calls and can run on thousands to millions of inputs. Agent runs stay small, at about 80,000 tokens each, and are kept for held-out questions.
+- "The perfect tool for every kind of data" is not something that can be reached or verified, and it is not claimed as a goal. The goal is a loop that keeps improving the tool and reports each turn honestly.
+
+**First step.** [Spec 0001](specs/0001-names-context-batching.md): look-up and reading by symbol name, several files and several commands in one call, structural context (`--why`: the conditions and early exits that lead to a line), the scope searched on every header, and a test harness with the code split into modules. Two defects found on the way are fixed by the same spec: test files declared in another file, and `^`/`$` not anchoring to lines.
+
+**The idea worth watching.** `--why` replaces context by distance (the lines around a match) with context by structure (the path of conditions to it). On the fixture it turns "under what conditions is this line reached" into three or four lines. Whether agents use it, and whether it helps on tracing, is unknown until it is measured on questions that did not inform it.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.

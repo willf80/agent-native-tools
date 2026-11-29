@@ -87,6 +87,7 @@ The pre-registered threshold, a 2x cut in the median, is met narrowly. We do not
 | [`gx/`](gx/) | The prototype tool (Rust, tree-sitter) |
 | [`bench/`](bench/) | Protocol, the logging wrapper, the agent prompt, the questions and the results |
 | [`docs/research-log.md`](docs/research-log.md) | Dated log of what was tried and what came out |
+| [`docs/design/principles.md`](docs/design/principles.md) | What `gx` is for: how an agent reads, the design principles, and how progress is measured |
 | [`docs/specs/`](docs/specs/) | Specs handed from the research lead to the Rust implementer |
 | [`AGENTS.md`](AGENTS.md) | Rules for the AI agents working here: who does what, and research integrity |
 
