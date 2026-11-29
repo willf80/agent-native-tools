@@ -1,0 +1,16 @@
+callers of log — 2 call sites in 1 file (in test/example code: 0) · searched 2 Rust files
+  defined  src/store.rs:45-45  fn log
+src/store.rs
+  impl Backend for Store > fn open  [10-15]
+       11  call    log("open");
+  fn load  [36-43]
+       37  cond    if key.is_empty() {
+       38  call    log("load: empty key");
+level 2 — open is not followed: 3 functions are named open
+level 2 — callers of load — 2 call sites
+src/lib.rs
+  fn refresh  [28-38]
+       36  call    load(store, "main")
+src/store.rs
+  impl Store > fn load_all  [27-33]
+       30  call    n += load(self, &key);

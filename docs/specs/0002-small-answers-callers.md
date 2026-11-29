@@ -624,3 +624,25 @@ None. If an example in this spec contradicts a rule in this spec, stop and repor
 ## Implementation notes
 
 To be appended by the implementer.
+
+Implemented on branch `impl/0002-small-answers-callers` by claude-opus-5-5.
+
+Every example of the spec is a golden test on `gx/tests/fixtures/flow/` (`spec2_*`), whose golden file equals the spec text byte for byte. No example was found to contradict a rule. The fixture SHA-256 values are checked by a test (`spec2_fixture_files`, SHA-256 written in the test file, no dependency).
+
+Golden files on `mini` that changed: `help.out` (G), `search_scan.out` (A and B), `spec_d_why_scan_calls.out` (B), `spec_g_search_sample_helpers.out` (A). No change from section C showed on `mini`.
+
+Points the spec leaves open, with the choice made in the code (to be confirmed or corrected by the research lead):
+
+1. `callers`, level 1 cut by the budget: the order is the printed groups, then `not listed`, then `other uses`, then the `budget reached` lines (these lines are "always printed" and the command "stops" after the budget line).
+2. `callers --no-tests` at levels 2 and more: the `<n> call site(s)` of a level line counts test call sites too (as the header does), they are not listed, and no `not listed` line is printed at those levels.
+3. `other uses of <name>` counts lines in test code too, with or without `--no-tests`.
+4. For `callers`, the "files searched" of the similar-identifiers line are the Rust files considered.
+5. Section B: an empty match counts for no word.
+6. Section E: the outline lines are those of `gx outline <file>` with its default budget (6000 bytes); `<file>` in both added lines is the display path (leading `./` removed).
+7. Section E, by the rules of spec 0001 section A: in `gx show src/store.rs src/nope.rs`, `src/nope.rs` is a target, so `src/store.rs` is a path and is not shown whole; only `── src/nope.rs: no such file` is printed.
+8. Section E: a `dir:range` whose part before `:` is an existing directory still prints `no such symbol`.
+9. `--depth` is validated whatever the command.
+10. A call site that has no enclosing function (top level) is listed and not followed.
+11. Acceptance test on `--brief`: because the section B line counts towards the budget, on outputs cut by the budget the `budget reached` line can move by one group as well.
+12. `callers` with no name, or with a name ending in `::`, is a usage error: `callers needs a function name (name or Owner::name)`, exit 2.
+13. Section F: `matches!` and `if-let` rows print the pattern as written (`Self::…`).

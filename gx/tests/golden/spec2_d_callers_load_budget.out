@@ -1,0 +1,15 @@
+callers of load — 2 call sites in 2 files (in test/example code: 0) · searched 2 Rust files
+  defined  src/store.rs:36-43  fn load
+similar identifiers not matched: load_all 2
+src/lib.rs
+  fn refresh  [28-38]
+       29  guard   if state.is_busy() {  (returns)
+       32  cond    if force {
+       34  cond    } else {
+       36  call    load(store, "main")
+src/store.rs
+  impl Store > fn load_all  [27-33]
+       29  cond    for key in self.keys.clone() {
+       30  call    n += load(self, &key);
+budget reached, level 2 not shown for: refresh, load_all
+  raise --budget, or run gx callers on one of them

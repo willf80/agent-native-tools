@@ -1,0 +1,3 @@
+callers of parse — 0 call sites in 0 files (in test/example code: 0) · searched 2 Rust files
+  defined  src/lib.rs:53-55  fn parse
+other uses of parse that are not calls: 1 (gx search -w parse -k ref)

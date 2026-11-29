@@ -154,6 +154,8 @@ pub struct RustFile {
     pub arg: String,
     pub src: String,
     pub parsed: Parsed,
+    /// Whether the whole file is test code.
+    pub file_test: bool,
 }
 
 /// Every Rust file under `paths`, parsed.
@@ -170,6 +172,7 @@ pub fn load_rust(paths: &[String]) -> Vec<RustFile> {
                 arg: f.to_string_lossy().to_string(),
                 src,
                 parsed,
+                file_test,
             });
         }
     }

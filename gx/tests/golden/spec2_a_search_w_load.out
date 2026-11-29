@@ -1,0 +1,19 @@
+/load/ — 6 lines in 2 files [def 1, call 2, use 1, comment 1, string 1] (in test/example code: 0) · searched 3 files
+similar identifiers not matched: load_all 2
+src/store.rs
+  impl Store > fn load_all  [27-33]
+       29  cond    for key in self.keys.clone() {
+       30  call    n += load(self, &key);
+  fn load  [36-43]
+       36  def     pub fn load(store: &mut Store, key: &str) -> usize {
+       37  cond    if key.is_empty() {
+       38  string  log("load: empty key");
+src/lib.rs
+  (top level)
+        5  use     use store::{load, Backend, Store};
+  fn refresh  [28-38]
+       29  guard   if state.is_busy() {  (returns)
+       32  cond    if force {
+       34  cond    } else {
+       35  comment // load is cheap when the cache is warm
+       36  call    load(store, "main")

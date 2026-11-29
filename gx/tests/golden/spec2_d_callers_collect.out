@@ -1,0 +1,6 @@
+callers of collect — 1 call site in 1 file (in test/example code: 0) · searched 2 Rust files
+  no function named collect is defined in the searched files
+src/lib.rs
+  fn sizes  [49-51]
+       50  call    store.keys.iter().map(parse).collect()
+level 2 — callers of sizes — no call site found

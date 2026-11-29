@@ -1,4 +1,5 @@
 /scan_/ — 5 lines in 2 files [def 2, call 3] (in test/example code: 0) · searched 4 files
+matched identifiers: scan_fast 3 · scan_safe 2
 src/reader.rs
   impl Reader > fn scan_fast  [15-22]
        15  def     pub fn scan_fast(&self) -> i32 {
@@ -7,5 +8,9 @@ src/reader.rs
        25  call    self.scan_fast()
 src/lib.rs
   fn run  [41-53]
+       42  guard   let reader = match src.open(path) {  (returns)
+       46  cond    if reader.is_empty() {
+       48  cond    } else if matches!(mode, Mode::Fast) {
        49  call    reader.scan_fast()
+       50  cond    } else {
        51  call    reader.scan_safe()

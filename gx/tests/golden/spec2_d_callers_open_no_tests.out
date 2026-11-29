@@ -1,0 +1,6 @@
+callers of open — 1 call site in 1 file (in test/example code: 1) · searched 2 Rust files
+  defined  src/store.rs:6-6  trait Backend > fn open
+  defined  src/store.rs:10-15  impl Backend for Store > fn open
+  defined  src/store.rs:21-23  impl Backend for Null > fn open
+  3 functions are named open: receivers are not resolved, a call site may reach any of them
+not listed: 1 call site in test code (drop --no-tests to list)

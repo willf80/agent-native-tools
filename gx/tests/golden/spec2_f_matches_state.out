@@ -1,0 +1,8 @@
+sites that pattern-match on State:: — if a variant is added: 1 break, 1 stay silent, 0 to check · searched 2 Rust files
+  src/lib.rs:14-17  match  BREAKS  no wildcard arm
+      in impl State > fn is_busy
+      names: Busy, Idle
+  src/lib.rs:21-24  match  SILENT  wildcard arm at line 23
+      in impl State > fn label
+      names: Idle
+note: syntactic check; variants brought in by `use State::*` are not seen

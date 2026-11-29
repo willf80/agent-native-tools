@@ -9,7 +9,24 @@ use tree_sitter::Node;
 use crate::files::load_rust;
 use crate::opts::Opts;
 use crate::render::{clip, one_line, text};
-use crate::symbols::{innermost, walk_nodes};
+use crate::symbols::{base_name, innermost, walk_nodes};
+
+/// Whether `n` lies inside an `impl` block whose type is the enum `name`
+/// (`impl Enum`, `impl Trait for Enum`, generic arguments or not): the
+/// innermost enclosing `impl` decides.
+fn in_impl_of(n: Node, src: &[u8], name: &str) -> bool {
+    let mut cur = n.parent();
+    while let Some(p) = cur {
+        if p.kind() == "impl_item" {
+            return p
+                .child_by_field_name("type")
+                .map(|t| base_name(text(t, src)) == base_name(name))
+                .unwrap_or(false);
+        }
+        cur = p.parent();
+    }
+    false
+}
 
 pub fn cmd_matches(o: &Opts) -> Result<String, String> {
     let name = o.args.first().ok_or("matches needs an enum name")?.clone();
@@ -20,12 +37,23 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
     let budget = o.budget.unwrap_or(6000);
     let variant = Regex::new(&format!(r"\b{}::(\w+)", regex::escape(&name))).unwrap();
     let binding = Regex::new(r"^[a-z_][a-z0-9_]*$").unwrap();
+    // Inside an impl of the enum, `Self::` reads as `<name>::` (spec 0002,
+    // section F).
+    let self_path = Regex::new(r"\bSelf::").unwrap();
+    let as_enum = format!("{name}::");
     let files = load_rust(&paths);
     // verdict, path, line, row
     let mut rows: Vec<(u8, String, usize, String)> = Vec::new();
     for f in &files {
         let src = f.src.as_bytes();
         walk_nodes(f.parsed.tree.root_node(), &mut |n| {
+            let read_self = |t: String| -> String {
+                if t.contains("Self::") && in_impl_of(n, src, &name) {
+                    self_path.replace_all(&t, as_enum.as_str()).into_owned()
+                } else {
+                    t
+                }
+            };
             let where_ = |n: Node| {
                 let sym = innermost(&f.parsed.syms, n.start_byte());
                 let label = sym
@@ -48,7 +76,7 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
                         };
                         let guarded = pat.child_by_field_name("condition").is_some();
                         let t = one_line(text(pat, src));
-                        for cap in variant.captures_iter(&t) {
+                        for cap in variant.captures_iter(&read_self(t.clone())) {
                             variants.insert(cap[1].to_string());
                         }
                         if !guarded && (t == "_" || binding.is_match(&t)) {
@@ -92,7 +120,7 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
                         .map(|m| text(m, src) == "matches")
                         .unwrap_or(false);
                     let t = one_line(text(n, src));
-                    if is_matches && variant.is_match(&t) {
+                    if is_matches && variant.is_match(&read_self(t.clone())) {
                         let line = n.start_position().row + 1;
                         rows.push((
                             1,
@@ -113,7 +141,7 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
                         .child_by_field_name("pattern")
                         .map(|p| one_line(text(p, src)))
                         .unwrap_or_default();
-                    if variant.is_match(&t) {
+                    if variant.is_match(&read_self(t.clone())) {
                         let line = n.start_position().row + 1;
                         rows.push((
                             1,

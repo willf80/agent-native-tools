@@ -1,4 +1,5 @@
 /scan_/ — 5 lines in 2 files [def 2, call 3] (in test/example code: 0) · searched 4 files
+matched identifiers: scan_fast 3 · scan_safe 2
 src/lib.rs
   fn run  [41-53]
        42  guard   let reader = match src.open(path) {  (returns)
