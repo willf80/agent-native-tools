@@ -1,0 +1,18 @@
+=== def Reader::map
+def Reader::map — 1 definition
+  src/reader.rs:6-9  impl Reader > fn map
+      pub fn map(path: &str) -> Result<Reader, String>
+=== show src/lib.rs:46-48
+── src/lib.rs:46-48  lines 46-48
+   46      if reader.is_empty() {
+   47          1
+   48      } else if matches!(mode, Mode::Fast) {
+=== bogus
+gx: unknown command: bogus
+=== search -w break --why
+/break/ — 1 lines in 1 files [ref 1] (in test/example code: 0) · searched 4 files
+src/reader.rs
+  impl Reader > fn scan_fast  [15-22]
+       16  cond    for b in &self.data {
+       17  cond    if *b == 0 {
+       18  ref     break;

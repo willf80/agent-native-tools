@@ -21,8 +21,9 @@ pub struct Opts {
     pub why: bool,
 }
 
-pub fn parse_args() -> Result<Opts, String> {
-    let mut it = std::env::args().skip(1);
+/// Parses one command's arguments (without the program name).
+pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
+    let mut it = args.into_iter();
     let cmd = it.next().unwrap_or_else(|| "help".into());
     let mut o = Opts {
         cmd,

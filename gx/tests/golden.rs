@@ -140,3 +140,46 @@ golden!(
     0,
     ["search", "^        0$", "--why"]
 );
+
+// Spec 0001, section E: batching with `+`.
+golden!(
+    spec_e_batch,
+    "mini",
+    2,
+    [
+        "def",
+        "Reader::map",
+        "+",
+        "show",
+        "src/lib.rs:46-48",
+        "+",
+        "bogus",
+        "+",
+        "search",
+        "-w",
+        "break",
+        "--why"
+    ]
+);
+golden!(
+    batch_all_ok,
+    "mini",
+    0,
+    ["def", "Mode", "+", "impls", "Source"]
+);
+
+// Spec 0001, section I: help.
+golden!(help, "mini", 0, ["help"]);
+
+#[test]
+fn help_is_under_1600_bytes() {
+    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .arg("help")
+        .output()
+        .expect("run gx");
+    assert!(
+        out.stdout.len() < 1600,
+        "help is {} bytes",
+        out.stdout.len()
+    );
+}

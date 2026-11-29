@@ -1,0 +1,21 @@
+gx — code search for AI agents (Rust sources)
+
+USAGE
+  gx search <regex> [path...]     classified, grouped, budgeted search
+      -e <regex>     extra pattern (repeatable; one section per pattern)
+      -k <kinds>     keep only these kinds: def,impl,call,ref,use,comment,string,text
+      -i  -w  -F     ignore case / whole word / fixed string
+      --all          also list comment and string matches (counted only by default)
+      --no-tests     count test code but do not list it
+      --tests-only   list only test code
+      --why          above each hit in a function: enclosing if/else/match/loop
+                     lines (cond), earlier return/break/continue statements (guard)
+  gx def <name>... [path...]      definitions, with signature; name = fn | Type::fn
+  gx impls <Trait> [path...]      trait methods + every impl and what it overrides
+  gx matches <Enum> [path...]     match / if-let / matches! sites on an enum, and
+                                  whether adding a variant breaks them
+  gx outline <file>...            symbols of a file with line ranges
+  gx show <target>... [path...]   numbered source; target = file:120-160 | name |
+                                  Type::name; `gx show <file> 120-160 name` works too
+  gx <cmd> ... + <cmd> ...        several commands in one call, each under === <cmd>
+  --budget <bytes>                output budget (default 6000; show: 12000; def: none)
