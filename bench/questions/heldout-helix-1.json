@@ -1,0 +1,300 @@
+[
+  {
+    "id": "L1",
+    "family": "localisation",
+    "question_fr": "Quand l'utilisateur arrête un serveur de langage avec la commande `:lsp-stop`, l'ouverture d'un autre fichier du même langage ne relance pas ce serveur. Où cette règle est-elle codée ? Quel état du registre des serveurs de langage représente « arrêté manuellement », quelle opération efface cet état, et pourquoi un serveur qui s'est terminé tout seul (crash) ne se retrouve-t-il pas dans cet état ?",
+    "question_en": "When the user stops a language server with the `:lsp-stop` command, opening another file of the same language does not start that server again. Where is this rule coded? Which state of the language-server registry encodes \"manually stopped\", which operation clears that state, and why does a server that exited on its own (crash) not end up in that state?",
+    "reference_answer": "The rule lives in the `Registry` type of helix-lsp/src/lib.rs. `Registry::stop` (lines 691-704), called by `:lsp-stop` (helix-term/src/commands/typed.rs:1896), drains the `Vec<Arc<Client>>` stored under the server name in the `inner_by_name` map but leaves the now-empty vector in the map as a tombstone. `Registry::get` (706-753), which `Editor::launch_language_servers` uses to obtain or start the servers of a document, returns `None` for a name whose vector exists but is empty (715-722) instead of falling through to `start_client`. `Registry::restart_server` (654-689), called by `:lsp-restart` (typed.rs:1821), removes the map entry (662), starts a client and inserts `vec![client]` (685-686), which clears the tombstone. A server that exits on its own goes through `Registry::remove_by_id` (605-619, called from helix-term/src/application.rs:977), which deletes the whole map entry once no instance remains (616-618), so the next `get` starts the server again.",
+    "key_points": [
+      "The rule is implemented in `Registry` in helix-lsp/src/lib.rs, by the pair `Registry::stop` and `Registry::get`.",
+      "`stop` drains the vector of clients stored under the server name in `inner_by_name` but keeps the empty vector in the map; the empty vector is the 'manually stopped' marker (tombstone).",
+      "`get` returns `None` (does not call `start_client`) when the entry for the name exists and its vector is empty.",
+      "`Registry::restart_server` (used by `:lsp-restart`) removes the entry and inserts a freshly started client, which clears the marker.",
+      "A server that exits by itself is removed through `Registry::remove_by_id`, which deletes the map entry entirely when the last instance is gone, so no empty-vector marker is left."
+    ],
+    "evidence": [
+      "helix-lsp/src/lib.rs:584",
+      "helix-lsp/src/lib.rs:605-619",
+      "helix-lsp/src/lib.rs:654-689",
+      "helix-lsp/src/lib.rs:691-704",
+      "helix-lsp/src/lib.rs:706-753",
+      "helix-term/src/commands/typed.rs:1896",
+      "helix-term/src/commands/typed.rs:1821",
+      "helix-term/src/application.rs:977",
+      "helix-view/src/editor.rs:1815-1816"
+    ]
+  },
+  {
+    "id": "L2",
+    "family": "localisation",
+    "question_fr": "Quand Helix ouvre un fichier, comment décide-t-il du style d'indentation du document (tabulations, ou N espaces) ? Donnez les sources dans l'ordre de priorité, la valeur de repli codée en dur, et la règle selon laquelle la détection fondée sur le contenu du fichier est acceptée ou rejetée.",
+    "question_en": "When Helix opens a file, how does it decide the document's indent style (tabs, or N spaces)? Give the sources in order of precedence, the final hard-coded fallback value, and the rule under which the detection based on the file's content is accepted or rejected.",
+    "reference_answer": "The decision is made in `Document::detect_indent_and_line_ending` (helix-view/src/document.rs:1283-1300). An `indent_style` coming from EditorConfig (`self.editor_config.indent_style`, parsed in helix-core/src/editor_config.rs:115-128) wins over everything else. Otherwise `auto_detect_indent_style(&self.text)` from helix-core/src/indent.rs:79-196 is used; if it returns `None`, the `indent.unit` of the language configuration is converted with `IndentStyle::from_str`; and if the language has no indent configuration the constant `DEFAULT_INDENT = IndentStyle::Tabs` (document.rs:57) is used. The auto-detection reads only the first 1000 lines (indent.rs:91) and builds a histogram of indentation increases between consecutive lines (bucket 0 for tabs, buckets 1 to 16 for spaces). It doubles the tab bucket and halves the one-space bucket when that bucket is greater than 1 (indent.rs:158-164). It returns a style only when the most frequent bucket has a count of at least 1 and the ratio between the second-highest and the highest count is below 0.66 (indent.rs:188); otherwise it returns `None`.",
+    "key_points": [
+      "The choice is coded in `Document::detect_indent_and_line_ending` in helix-view/src/document.rs (line 1283).",
+      "Precedence: EditorConfig `indent_style` first, then content auto-detection, then the language configuration's `indent.unit`, then the default.",
+      "The hard-coded fallback is `DEFAULT_INDENT = IndentStyle::Tabs` (helix-view/src/document.rs:57).",
+      "The content detection is `auto_detect_indent_style` in helix-core/src/indent.rs and it only examines the first 1000 lines.",
+      "The detected style is accepted only if the most frequent indent has a count >= 1 and the runner-up/top frequency ratio is < 0.66; otherwise the function returns `None`."
+    ],
+    "evidence": [
+      "helix-view/src/document.rs:57",
+      "helix-view/src/document.rs:1283-1300",
+      "helix-core/src/indent.rs:79-196",
+      "helix-core/src/indent.rs:91",
+      "helix-core/src/indent.rs:158-164",
+      "helix-core/src/indent.rs:188",
+      "helix-core/src/editor_config.rs:115-128"
+    ]
+  },
+  {
+    "id": "L3",
+    "family": "localisation",
+    "question_fr": "Dans un sélecteur de fichiers (picker), Helix affiche parfois `<Binary file>` au lieu d'un aperçu. Où se trouve l'heuristique qui classe un fichier comme binaire, quels sont exactement ses critères, quelle vérification le picker fait-il avant de l'appeler, et quelle autre fonctionnalité appelle la même fonction ? La recherche globale (global search) l'utilise-t-elle ?",
+    "question_en": "In a file picker, Helix sometimes shows `<Binary file>` instead of a preview. Where is the heuristic that classifies a file as binary, what exactly are its criteria, what check does the picker perform before calling it, and which other feature calls the same function? Does global search use it?",
+    "reference_answer": "The heuristic is the function `is_binary(buffer: &[u8])` in helix-term/src/lib.rs:59-75. If the buffer starts with a byte-order mark (UTF-8, UTF-32 BE/LE or UTF-16 BE/LE) it is treated as text; otherwise it is binary when a NUL byte occurs in the first 1024 bytes or when it starts with the magic numbers `%PDF` or `\\x89PNG`. In `Picker::get_preview` (helix-term/src/ui/picker.rs:634-646) a file larger than `MAX_FILE_SIZE_FOR_PREVIEW` = 10 MiB (picker.rs:64) is first rejected as `CachedPreview::LargeFile`; only then are at most 1024 bytes read and passed to `is_binary`, which yields `CachedPreview::Binary`, displayed as `<Binary file>` (picker.rs:127). The only other caller is `should_open_url_externally` (helix-term/src/commands.rs:1581-1594), used by `open_url`/`open_url_in_callback` when following a path or URL: a `file` URL whose target is binary is handed to the external opener. Global search does not call this function: it configures grep_searcher with `BinaryDetection::quit(b'\\x00')` (commands.rs:2659; the same is done in commands/syntax.rs:235).",
+    "key_points": [
+      "The heuristic is the function `is_binary` in helix-term/src/lib.rs (line 59).",
+      "A buffer starting with a byte-order mark (UTF-8, UTF-16 or UTF-32) is classified as text, and this is checked before anything else.",
+      "Otherwise the buffer is binary if it contains a NUL byte within its first 1024 bytes, or starts with `%PDF` or `\\x89PNG`.",
+      "The picker (`Picker::get_preview` in helix-term/src/ui/picker.rs) first rejects files larger than 10 MiB (`MAX_FILE_SIZE_FOR_PREVIEW`) as 'too large', then reads at most 1024 bytes for the binary check.",
+      "The only other caller is `should_open_url_externally` in helix-term/src/commands.rs (binary `file` URLs are opened externally).",
+      "Global search does not use `is_binary`; it relies on grep_searcher's `BinaryDetection::quit(b'\\x00')`."
+    ],
+    "evidence": [
+      "helix-term/src/lib.rs:59-75",
+      "helix-term/src/ui/picker.rs:64",
+      "helix-term/src/ui/picker.rs:127",
+      "helix-term/src/ui/picker.rs:634-646",
+      "helix-term/src/commands.rs:1581-1594",
+      "helix-term/src/commands.rs:1532",
+      "helix-term/src/commands.rs:2659",
+      "helix-term/src/commands/syntax.rs:235"
+    ]
+  },
+  {
+    "id": "I1",
+    "family": "impact",
+    "question_fr": "Le trait `AsyncHook` du crate helix-event (hooks asynchrones avec anti-rebond) possède deux méthodes obligatoires. Si l'on y ajoute une troisième méthode obligatoire, sans implémentation par défaut, quels types cessent de compiler ? Donnez la liste complète, par crate, avec le fichier de chaque implémentation.",
+    "question_en": "The `AsyncHook` trait of the helix-event crate (debounced asynchronous hooks) has two required methods. If a third required method, with no default body, is added to it, which types stop compiling? Give the complete list, per crate, with the file of each implementation.",
+    "reference_answer": "The trait is declared in helix-event/src/debounce.rs:15 with the required methods `handle_event` and `finish_debounce` (`spawn` has a default body). There are exactly 13 implementations, none of them in helix-event itself. Eleven are in helix-term: `PreviewHighlightHandler<T, D>` (ui/picker/handlers.rs:28, the `impl ... AsyncHook` header is split over two lines) and `DynamicQueryHandler<T, D>` (ui/picker/handlers.rs:141), `DocumentColorsHandler` (handlers/document_colors.rs:24), `SignatureHelpHandler` (handlers/signature_help.rs:51), the `Handler` of handlers/code_action_hint.rs:24, `AutoSaveHandler` (handlers/auto_save.rs:40), `DocumentLinksHandler` (handlers/document_links.rs:23), `PullDiagnosticsHandler` and `PullAllDocumentsDiagnosticHandler` (handlers/diagnostics.rs:107 and 134), `ResolveTimeout` (handlers/completion/resolve.rs:104) and `CompletionHandler` (handlers/completion/request.rs:68). Two are in helix-view: `DiagnosticTimeout` (helix-view/src/handlers/diagnostics.rs:26) and the word-index `Hook` (helix-view/src/handlers/word_index.rs:102). All 13 would have to implement the new method.",
+    "key_points": [
+      "There are exactly 13 types implementing `AsyncHook`.",
+      "11 of them are in helix-term and 2 in helix-view; helix-event itself contains no implementation.",
+      "The two helix-view implementors are `DiagnosticTimeout` (helix-view/src/handlers/diagnostics.rs) and `Hook` (helix-view/src/handlers/word_index.rs).",
+      "Both generic picker handlers in helix-term/src/ui/picker/handlers.rs are included: `PreviewHighlightHandler` (impl header split over two lines) and `DynamicQueryHandler`.",
+      "The helix-term handlers include `AutoSaveHandler`, `CompletionHandler`, `ResolveTimeout`, `SignatureHelpHandler`, `DocumentColorsHandler`, `DocumentLinksHandler`, `PullDiagnosticsHandler`, `PullAllDocumentsDiagnosticHandler` and the code-action-hint `Handler`."
+    ],
+    "evidence": [
+      "helix-event/src/debounce.rs:15-37",
+      "helix-term/src/ui/picker/handlers.rs:28-29",
+      "helix-term/src/ui/picker/handlers.rs:141",
+      "helix-term/src/handlers/document_colors.rs:24",
+      "helix-term/src/handlers/signature_help.rs:51",
+      "helix-term/src/handlers/code_action_hint.rs:24",
+      "helix-term/src/handlers/auto_save.rs:40",
+      "helix-term/src/handlers/document_links.rs:23",
+      "helix-term/src/handlers/diagnostics.rs:107",
+      "helix-term/src/handlers/diagnostics.rs:134",
+      "helix-term/src/handlers/completion/resolve.rs:104",
+      "helix-term/src/handlers/completion/request.rs:68",
+      "helix-view/src/handlers/diagnostics.rs:26",
+      "helix-view/src/handlers/word_index.rs:102"
+    ]
+  },
+  {
+    "id": "I2",
+    "family": "impact",
+    "question_fr": "La fonction `find_workspace()` du crate helix-loader renvoie un tuple `(PathBuf, bool)`. Supposons qu'elle ne renvoie plus qu'un `PathBuf` (le booléen disparaît), sans toucher à la fonction voisine `find_workspace_in`. Listez tous les sites d'appel de `find_workspace()` qu'il faut modifier, crate par crate, et dites lesquels utilisent réellement le booléen et pour quoi faire.",
+    "question_en": "The function `find_workspace()` of the helix-loader crate returns a tuple `(PathBuf, bool)`. Suppose it is changed to return only a `PathBuf` (the boolean disappears), leaving the neighbouring function `find_workspace_in` untouched. List every call site of `find_workspace()` that has to be modified, crate by crate, and say which of them actually use the boolean and for what purpose.",
+    "reference_answer": "`find_workspace` is defined in helix-loader/src/lib.rs:257-260 (it delegates to `find_workspace_in`, so its own body also changes). It has 11 call sites in four crates. helix-loader: lib.rs:152 and lib.rs:156 (`workspace_config_file`, `workspace_lang_config_file`) and workspace_trust.rs:252 (`WorkspaceTrust::query_current`). helix-lsp: client.rs:83 (`Client::try_add_doc`) and lib.rs:901 (`start_client`). helix-term: commands.rs:3181 (`file_picker`) and commands.rs:3228 (`file_explorer`), which import the function through the re-export `helix_core::find_workspace` (helix-core/src/lib.rs:43), and commands/syntax.rs:242. helix-view: document.rs:2205 and document.rs:2206 (`Document::workspace_root`) and expansion.rs:286. Only the two helix-lsp sites consume the boolean: they destructure it as `workspace_is_cwd` and pass it to `find_lsp_workspace` (helix-lsp/src/lib.rs:981); the other nine sites only take `.0`. Calls to `find_workspace_in` (commands.rs:3570, commands/syntax.rs:240, document.rs:2204) are not affected.",
+    "key_points": [
+      "`find_workspace()` has exactly 11 call sites outside its own definition: 3 in helix-loader, 2 in helix-lsp, 3 in helix-term, 3 in helix-view.",
+      "Only two call sites use the boolean, both in helix-lsp: `Client::try_add_doc` (helix-lsp/src/client.rs:83) and `start_client` (helix-lsp/src/lib.rs:901).",
+      "Those two sites pass the boolean as the `workspace_is_cwd` argument of `find_lsp_workspace`.",
+      "The nine other call sites only read the path with `.0` (helix-loader lib.rs:152, lib.rs:156, workspace_trust.rs:252; helix-term commands.rs:3181, commands.rs:3228, commands/syntax.rs:242; helix-view document.rs:2205, document.rs:2206, expansion.rs:286).",
+      "helix-core has no call site: it only re-exports the function (helix-core/src/lib.rs:43), and that re-export is what helix-term/src/commands.rs imports.",
+      "Calls to `find_workspace_in` (commands.rs:3570, commands/syntax.rs:240, document.rs:2204) are a different function and need no change."
+    ],
+    "evidence": [
+      "helix-loader/src/lib.rs:257-275",
+      "helix-loader/src/lib.rs:152",
+      "helix-loader/src/lib.rs:156",
+      "helix-loader/src/workspace_trust.rs:252",
+      "helix-lsp/src/client.rs:83-93",
+      "helix-lsp/src/lib.rs:901-911",
+      "helix-lsp/src/lib.rs:981-987",
+      "helix-term/src/commands.rs:28",
+      "helix-term/src/commands.rs:3181",
+      "helix-term/src/commands.rs:3228",
+      "helix-term/src/commands/syntax.rs:239-243",
+      "helix-view/src/document.rs:2204-2206",
+      "helix-view/src/expansion.rs:286-287",
+      "helix-core/src/lib.rs:43"
+    ]
+  },
+  {
+    "id": "I3",
+    "family": "impact",
+    "question_fr": "L'énumération `FileChange` du crate helix-vcs décrit un fichier modifié vu par le gestionnaire de versions (non suivi, modifié, en conflit, supprimé, renommé). Si l'on y ajoute une nouvelle variante, quels endroits cessent de compiler ? Et quel endroit faudrait-il modifier, sans que le compilateur l'impose, pour que la nouvelle variante soit effectivement produite ?",
+    "question_en": "The enum `FileChange` of the helix-vcs crate describes a changed file as seen by the version control system (untracked, modified, conflict, deleted, renamed). If a new variant is added to it, which places stop compiling? And which place would have to be changed, without the compiler forcing it, for the new variant to ever be produced?",
+    "reference_answer": "`FileChange` is defined in helix-vcs/src/status.rs:4-18. Exactly three `match` expressions enumerate its variants exhaustively, with no wildcard arm, and stop compiling: the method `FileChange::path` in helix-vcs/src/status.rs:22-28, and two column closures of the `changed_file_picker` command in helix-term/src/commands.rs, the \"change\" column (3510-3516) and the \"path\" column (3526-3534). No other code matches on `FileChange`; the rest of the picker only calls `meta.path()`. The values are produced only by the function `status` in helix-vcs/src/git.rs (the `match item` at 178-213), which matches on gix types (`Item`, `EntryStatus`) with `_ => continue` arms: it keeps compiling and would need a new mapping written by hand. `FileChangeType` in helix-lsp-types and `Event::FileChanged` in helix-lsp/src/file_event.rs are unrelated namesakes.",
+    "key_points": [
+      "Exactly three exhaustive `match` expressions on `FileChange` break; none of them has a wildcard arm.",
+      "One is `FileChange::path` in helix-vcs/src/status.rs (lines 22-28).",
+      "The two others are in `changed_file_picker` in helix-term/src/commands.rs: the 'change' column (3510-3516) and the 'path' column (3526-3534).",
+      "The only producer of `FileChange` values is the function `status` in helix-vcs/src/git.rs; it keeps compiling because it matches on gix types with wildcard arms, so it must be extended manually.",
+      "No other crate (for example helix-view) matches on `FileChange`; `FileChangeType` (helix-lsp-types) and `Event::FileChanged` (helix-lsp) are unrelated."
+    ],
+    "evidence": [
+      "helix-vcs/src/status.rs:4-18",
+      "helix-vcs/src/status.rs:22-28",
+      "helix-term/src/commands.rs:3510-3516",
+      "helix-term/src/commands.rs:3526-3534",
+      "helix-term/src/commands.rs:3552",
+      "helix-vcs/src/git.rs:178-213"
+    ]
+  },
+  {
+    "id": "T1",
+    "family": "tracing",
+    "question_fr": "Quand un fichier est ouvert dans l'éditeur, Helix lit la version de ce fichier dans git pour calculer les marques de diff dans la gouttière. Suivez le trajet de la décision de « confiance dans l'espace de travail » (workspace trust) depuis l'éditeur jusqu'à l'ouverture du dépôt par la bibliothèque git (gix). Avec quel niveau de confiance gix ouvre-t-il le dépôt pour un espace de travail qui n'a jamais été explicitement approuvé, avec la configuration par défaut, et pourquoi ?",
+    "question_en": "When a file is opened in the editor, Helix reads that file's version from git to compute the diff marks in the gutter. Follow the path of the workspace-trust decision from the editor down to the opening of the repository by the git library (gix). With which trust level does gix open the repository for a workspace that was never explicitly trusted, under the default configuration, and why?",
+    "reference_answer": "`Editor::open` (helix-view/src/editor.rs:2094-2103) computes `trust_full = self.workspace_trust.query(doc.workspace_root(), TrustQuery::Git).is_trusted()` and passes this boolean to `self.diff_providers.get_diff_base(&path, trust_full)` (and to `get_current_head_name`). `WorkspaceTrust::query` (helix-loader/src/workspace_trust.rs:225-248) returns `Trusted` early only for the `Insecure` level, a matching trusted glob, or, at the default level `ImplicitTrustLevel::Servers` (lines 109-110), for `Lsp` and `Dap` queries (241-245); a `Git` query on a never-trusted workspace falls through to `demote_for_query` (346-355) and stays `Untrusted`, so `trust_full` is false. `DiffProviderRegistry::get_diff_base` (helix-vcs/src/lib.rs:33-44) forwards the boolean to the private `DiffProvider::get_diff_base` (lib.rs:110-116), which dispatches to `git::get_diff_base` (helix-vcs/src/git.rs:30-66). That function calls `open_repo(repo_dir, trust_full)` (git.rs:96-145), which maps the boolean to `gix::sec::Trust::Full` or `gix::sec::Trust::Reduced` (107-111), discovers the repository path itself and forces the level with `gix::open::Options::default()...with(trust)` (137-142). The repository is therefore opened with `Trust::Reduced` in the default case, so gix does not honour repository-local settings such as `filter.*` drivers.",
+    "key_points": [
+      "The decision is taken in `Editor::open` (helix-view/src/editor.rs, around line 2094) by `workspace_trust.query(doc.workspace_root(), TrustQuery::Git).is_trusted()`.",
+      "It travels as a boolean `trust_full` through `DiffProviderRegistry::get_diff_base` (helix-vcs/src/lib.rs), then `DiffProvider::get_diff_base`, then `git::get_diff_base` (helix-vcs/src/git.rs).",
+      "`open_repo` in helix-vcs/src/git.rs converts the boolean into `gix::sec::Trust::Full` or `gix::sec::Trust::Reduced` and forces it on the open options with `.with(trust)`.",
+      "The default implicit trust level is `ImplicitTrustLevel::Servers`, which implicitly trusts only the `Lsp` and `Dap` queries, not `Git`.",
+      "For a never-trusted workspace with the default configuration the repository is opened with `Trust::Reduced`."
+    ],
+    "evidence": [
+      "helix-view/src/editor.rs:2094-2103",
+      "helix-loader/src/workspace_trust.rs:109-110",
+      "helix-loader/src/workspace_trust.rs:225-248",
+      "helix-loader/src/workspace_trust.rs:346-355",
+      "helix-vcs/src/lib.rs:33-44",
+      "helix-vcs/src/lib.rs:110-116",
+      "helix-vcs/src/git.rs:30-66",
+      "helix-vcs/src/git.rs:96-145"
+    ]
+  },
+  {
+    "id": "T2",
+    "family": "tracing",
+    "question_fr": "Un serveur de langage (LSP) meurt de façon inattendue : sa sortie standard se ferme. Suivez, étape par étape, comment l'éditeur l'apprend et quel nettoyage il effectue, depuis le code qui lit la sortie du serveur jusqu'au retrait du serveur du registre.",
+    "question_en": "A language server (LSP) process dies unexpectedly: its standard output closes. Follow, step by step, how the editor learns about it and what cleanup it performs, from the code that reads the server's output to the removal of the server from the registry.",
+    "reference_answer": "In helix-lsp/src/transport.rs, `recv_server_message` returns `Error::StreamClosed` when `read_line` reads 0 bytes (112-114). The error arm of `Transport::recv` (319-354) fails every pending request with `StreamClosed`, then fabricates a JSON-RPC notification whose method is `lsp::notification::Exit::METHOD` and feeds it to `process_server_message`, which sends `(server_id, call)` on the `client_tx` channel like any real server message (246-250). The receiving end of that channel is a stream stored in `Registry::incoming` (helix-lsp/src/lib.rs:586, pushed at 645). `Editor::wait_event` (helix-view/src/editor.rs:2451-2453) polls it and returns `EditorEvent::LanguageServerMessage`, which `Application::handle_editor_event` (helix-term/src/application.rs:672-673) hands to `handle_language_server_message` (777). There `Notification::parse` maps the method to `Notification::Exit` (helix-lsp/src/lib.rs:554). The `Exit` arm (application.rs:950-978) sets the status message \"Language server exited: <name>\", removes that server's entries from `editor.diagnostics` and drops the lists that became empty, calls `clear_diagnostics_for_language_server` on every document, dispatches the `LanguageServerExited` event, and finally calls `language_servers.remove_by_id(server_id)` (helix-lsp/src/lib.rs:605-619).",
+    "key_points": [
+      "Detection happens in helix-lsp/src/transport.rs: `recv_server_message` returns `Error::StreamClosed` at end of stream and the error is handled in `Transport::recv`.",
+      "`Transport::recv` fails the pending requests and injects a synthetic `exit` notification (method `lsp::notification::Exit::METHOD`) into the same channel (`client_tx`) used for real server messages.",
+      "The message reaches the application through `Registry::incoming`, `Editor::wait_event` (helix-view) returning `EditorEvent::LanguageServerMessage`, and `Application::handle_language_server_message` (helix-term).",
+      "`Notification::parse` in helix-lsp/src/lib.rs turns it into `Notification::Exit`.",
+      "The `Exit` arm in helix-term/src/application.rs sets a status message, removes the server's diagnostics from the editor-wide map and from every document, and dispatches the `LanguageServerExited` event.",
+      "The last step is `Registry::remove_by_id(server_id)`, which removes the server from the registry."
+    ],
+    "evidence": [
+      "helix-lsp/src/transport.rs:112-114",
+      "helix-lsp/src/transport.rs:246-250",
+      "helix-lsp/src/transport.rs:319-354",
+      "helix-lsp/src/lib.rs:586",
+      "helix-lsp/src/lib.rs:645",
+      "helix-lsp/src/lib.rs:554",
+      "helix-lsp/src/lib.rs:605-619",
+      "helix-view/src/editor.rs:2451-2453",
+      "helix-term/src/application.rs:672-673",
+      "helix-term/src/application.rs:777-798",
+      "helix-term/src/application.rs:950-978"
+    ]
+  },
+  {
+    "id": "T3",
+    "family": "tracing",
+    "question_fr": "Avec l'option `auto-save.after-delay.enable = true`, suivez ce qui se passe entre une modification du texte et l'écriture du fichier sur disque : quel événement déclenche le mécanisme, où le délai est appliqué (et sa valeur par défaut), ce qui se passe si le délai expire alors que l'utilisateur est encore en mode insertion, et quelle fonction effectue finalement la sauvegarde, avec quelles options.",
+    "question_en": "With the option `auto-save.after-delay.enable = true`, follow what happens between a text edit and the file being written to disk: which event triggers the mechanism, where the delay is applied (and its default value), what happens if the delay expires while the user is still in insert mode, and which function finally performs the save, with which options.",
+    "reference_answer": "Every applied change makes `Document::apply_impl` dispatch a `DocumentDidChange` event (helix-view/src/document.rs:1681-1687). A hook registered in helix-term/src/handlers/auto_save.rs:104-115 checks `config.auto_save.after_delay.enable` and sends `AutoSaveEvent::DocumentChanged { save_after: timeout }` on the `handlers.auto_save` channel (declared in helix-view/src/handlers.rs:15-24); the default timeout is `DEFAULT_AUTO_SAVE_DELAY = 3000` ms (helix-view/src/editor.rs:68). The receiving task is the generic `AsyncHook` loop of helix-event/src/debounce.rs:39-61: `AutoSaveHandler::handle_event` (auto_save.rs:43-66) returns `Instant::now() + save_after`, so each edit restarts the deadline, and when it elapses the loop calls `finish_debounce`. `finish_debounce` (auto_save.rs:68-80) posts a callback to the main loop with `job::dispatch_blocking` (helix-term/src/job.rs:31-34); if the editor is in insert mode the callback only sets the `save_pending` flag, otherwise it calls `request_auto_save`. When insert mode is left, the `OnModeSwitch` hook (auto_save.rs:118-123) sends `AutoSaveEvent::LeftInsertMode`, and the handler then saves immediately if `save_pending` is set and no debounce is running (auto_save.rs:52-64). `request_auto_save` (auto_save.rs:83-100) calls `commands::typed::write_all_impl` (helix-term/src/commands/typed.rs:856) with `force`, `write_scratch`, `auto_format` and `code_actions` all false.",
+    "key_points": [
+      "The trigger is the `DocumentDidChange` event dispatched by the document in helix-view; a hook in helix-term/src/handlers/auto_save.rs reacts by sending `AutoSaveEvent::DocumentChanged` when `auto_save.after_delay.enable` is true.",
+      "The delay is a debounce: `AutoSaveHandler::handle_event` returns `Instant::now() + save_after`, driven by the `AsyncHook` loop in helix-event/src/debounce.rs, so every edit restarts it.",
+      "The default delay is 3000 ms (`DEFAULT_AUTO_SAVE_DELAY` in helix-view/src/editor.rs).",
+      "If the delay expires in insert mode nothing is saved: `finish_debounce` only sets `save_pending`; the save happens when insert mode is left, via the `OnModeSwitch` hook sending `AutoSaveEvent::LeftInsertMode`.",
+      "The save is performed by `request_auto_save`, which calls `write_all_impl` (helix-term/src/commands/typed.rs) with force, write_scratch, auto_format and code_actions all set to false."
+    ],
+    "evidence": [
+      "helix-view/src/document.rs:1681-1687",
+      "helix-view/src/handlers.rs:15-24",
+      "helix-view/src/editor.rs:68",
+      "helix-term/src/handlers/auto_save.rs:43-66",
+      "helix-term/src/handlers/auto_save.rs:68-80",
+      "helix-term/src/handlers/auto_save.rs:83-100",
+      "helix-term/src/handlers/auto_save.rs:104-115",
+      "helix-term/src/handlers/auto_save.rs:118-123",
+      "helix-event/src/debounce.rs:39-61",
+      "helix-term/src/job.rs:31-34",
+      "helix-term/src/commands/typed.rs:856"
+    ]
+  },
+  {
+    "id": "A1",
+    "family": "absence",
+    "question_fr": "Le type `WorkspaceTrust` (crate helix-loader) offre un constructeur `fully_trusted()` qui accorde toutes les capacités ; son commentaire de documentation dit qu'il sert aux contextes non interactifs comme la compilation des grammaires en ligne de commande et `hx --health`. Ce constructeur est-il réellement appelé par du code hors tests ? Indiquez tous ses appelants et ce que construisent à la place le chemin de compilation des grammaires et `hx --health`.",
+    "question_en": "The type `WorkspaceTrust` (helix-loader crate) offers a constructor `fully_trusted()` that grants every capability; its doc comment says it is meant for non-interactive contexts such as the command-line grammar build and `hx --health`. Is this constructor actually called by any non-test code? Name all of its callers, and say what the grammar build path and `hx --health` construct instead.",
+    "reference_answer": "No. `WorkspaceTrust::fully_trusted` is defined in helix-loader/src/workspace_trust.rs:180 and has only two callers in the whole repository, both in the integration-test helpers: helix-term/tests/test/helpers.rs:210 and helix-term/tests/test/helpers.rs:419. The only other occurrence of the name is a comment in helix-loader/src/grammar.rs:256 explaining why the grammar code must not use it. The grammar paths (`get_grammar_configs` at grammar.rs:259 and `get_grammar_names` at grammar.rs:286) build `WorkspaceTrust::new(Default::default())`, i.e. the default configuration, under which a workspace `.helix/languages.toml` is merged only if the workspace was explicitly trusted. `hx --health` builds its trust object from the user's configuration, `WorkspaceTrust::new((&config.editor.workspace_trust).into())` (helix-term/src/health.rs:16), exactly like normal start-up in helix-term/src/main.rs:134; helix-term/src/config.rs:155 does the same with the parsed global configuration. So the doc comment does not match the code.",
+    "key_points": [
+      "No non-test code calls `WorkspaceTrust::fully_trusted()`.",
+      "Its only callers are the two sites in the integration-test helpers, helix-term/tests/test/helpers.rs (lines 210 and 419).",
+      "The grammar build code in helix-loader/src/grammar.rs uses `WorkspaceTrust::new(Default::default())` (lines 259 and 286), and only mentions `fully_trusted` in a comment (line 256).",
+      "`hx --health` (helix-term/src/health.rs:16) builds the trust object from the user's `editor.workspace_trust` configuration with `WorkspaceTrust::new(...)`, as helix-term/src/main.rs:134 does.",
+      "The doc comment on `fully_trusted` (grammar build, `hx --health`) therefore does not describe actual usage."
+    ],
+    "evidence": [
+      "helix-loader/src/workspace_trust.rs:178-185",
+      "helix-term/tests/test/helpers.rs:210",
+      "helix-term/tests/test/helpers.rs:419",
+      "helix-loader/src/grammar.rs:255-259",
+      "helix-loader/src/grammar.rs:286",
+      "helix-term/src/health.rs:14-17",
+      "helix-term/src/main.rs:133-134",
+      "helix-term/src/config.rs:155-157"
+    ]
+  },
+  {
+    "id": "A2",
+    "family": "absence",
+    "question_fr": "Dans le crate helix-tui, le constructeur de mise en page `Layout` expose les méthodes `horizontal_margin` et `vertical_margin`. L'une ou l'autre est-elle appelée quelque part dans le dépôt ?",
+    "question_en": "In the helix-tui crate, the `Layout` builder exposes the methods `horizontal_margin` and `vertical_margin`. Is either of them called anywhere in the repository?",
+    "reference_answer": "No. Each of the two names occurs exactly once in the whole repository, and that occurrence is its own definition: `Layout::horizontal_margin` at helix-tui/src/layout.rs:101 and `Layout::vertical_margin` at helix-tui/src/layout.rs:107. There is no call in helix-tui itself, in any other crate, in tests or in doc examples. A single text search for the two names over the repository is enough to establish it.",
+    "key_points": [
+      "Neither `horizontal_margin` nor `vertical_margin` is called anywhere in the repository.",
+      "`horizontal_margin` appears only at its definition, helix-tui/src/layout.rs:101.",
+      "`vertical_margin` appears only at its definition, helix-tui/src/layout.rs:107."
+    ],
+    "evidence": [
+      "helix-tui/src/layout.rs:101",
+      "helix-tui/src/layout.rs:107"
+    ]
+  },
+  {
+    "id": "A3",
+    "family": "absence",
+    "question_fr": "La couche LSP de Helix contient du code pour la hiérarchie d'appels du protocole LSP (appels entrants et sortants). Cette fonctionnalité est-elle réellement accessible à l'utilisateur : existe-t-il une commande de l'éditeur (associable à une touche, ou commande `:` tapée) ou un autre code qui appelle les méthodes du client pour la hiérarchie d'appels ? Dites précisément ce qui existe et ce qui n'existe pas.",
+    "question_en": "Helix's LSP layer contains code for the LSP call hierarchy (incoming and outgoing calls). Is this feature actually reachable by the user: is there any editor command (keymappable, or typed `:` command) or any other code that calls the client's call-hierarchy methods? State precisely what exists and what does not.",
+    "reference_answer": "It is not reachable. helix-lsp/src/client.rs defines three request methods, `prepare_call_hierarchy` (line 1638), `call_hierarchy_incoming` (1664) and `call_hierarchy_outgoing` (1687), and advertises the `call_hierarchy` client capability in the initialize request (750-752). helix-core/src/syntax/config.rs declares `LanguageServerFeature::CallHierarchy` (326, displayed as \"call-hierarchy\" at 353), which `Client::supports_feature` maps to the server capability (client.rs:403-409). But none of the three methods has a caller anywhere in the workspace, and `LanguageServerFeature::CallHierarchy` is referenced nowhere outside those two files. helix-term and helix-view contain no occurrence of `call_hierarchy` or `CallHierarchy` at all, so there is neither a keymappable command nor a typed command for it. The remaining matches are only the protocol type definitions in helix-lsp-types.",
+    "key_points": [
+      "Three client methods exist in helix-lsp/src/client.rs: `prepare_call_hierarchy`, `call_hierarchy_incoming` and `call_hierarchy_outgoing`.",
+      "None of these three methods is called anywhere in the repository.",
+      "`LanguageServerFeature::CallHierarchy` exists in helix-core/src/syntax/config.rs and is only used in its `Display` impl and in `Client::supports_feature` (helix-lsp/src/client.rs).",
+      "helix-term and helix-view contain no reference to call hierarchy: there is no keymappable command and no typed command for it.",
+      "The client nevertheless advertises the `call_hierarchy` capability to servers in its initialize request (helix-lsp/src/client.rs:750)."
+    ],
+    "evidence": [
+      "helix-lsp/src/client.rs:1638-1662",
+      "helix-lsp/src/client.rs:1664",
+      "helix-lsp/src/client.rs:1687",
+      "helix-lsp/src/client.rs:403-409",
+      "helix-lsp/src/client.rs:750-752",
+      "helix-core/src/syntax/config.rs:326",
+      "helix-core/src/syntax/config.rs:353"
+    ]
+  }
+]

@@ -173,6 +173,44 @@ Not predicted: more tool calls in total, and no gain at all on tracing.
 
 **Not yet known.** Whether any of this helps an agent. `--why` and `def` came from the tracing and localisation questions of the pilot set, so those questions cannot judge them. The next measurement needs a held-out question set.
 
+## 2026-11-29 — Pre-registration: grep against gx on a held-out set
+
+Written and pushed before the run.
+
+**Target.** helix, pinned at `1a3fdfda6dfdda4567af6093a6249bb2bb422fc6`: about 109,000 lines of Rust in 252 files and 15 crates, twice the size of ripgrep. `gx` had never been run on it before today.
+
+**Questions.** [`bench/questions/heldout-helix-1.json`](../bench/questions/heldout-helix-1.json): 12 questions, three per family, each with a reference answer, evidence and a list of key points. They were written by a Claude Fable agent that was told nothing about `gx`, had no access to this repository and was forbidden to use the tool. The research lead checked that every evidence reference exists and re-derived six of the reference answers (I1, I2, I3, A1, A2, A3) from the code. Nothing in `gx` was designed from these questions.
+
+**Tool under test.** `gx` as merged from spec 0001, at the commit that carries this entry. It is frozen for the run. Two weaknesses were seen while checking the references and are deliberately left unfixed: `gx matches` does not see patterns written with `Self::` (it finds two of the three sites of I3), and `gx def` has no output budget (`gx def new` returns 18 KB on this repository).
+
+**Conditions.** Same model (Claude Sonnet), one fresh agent per question, one pass.
+
+- grep: `grep`, `find`, `sed` and similar, through `bench/tools/bx`. Prompt: `bench/prompts/condition-grep-v2.fr.txt`.
+- gx: `gx` only, through the same wrapper. Prompt: `bench/prompts/condition-gx-v2.fr.txt`, which includes the output of `gx help`.
+
+Both conditions now follow the same protocol: the subject reads its prompt from a file, works through the wrapper, and records its answer with `bench/tools/answer`. The wrapper no longer refuses `2>/dev/null`.
+
+**Fixed cost.** Measured, not fitted: one calibration agent per condition receives the same prompt with the question replaced by an instruction to record an answer at once without searching. Search-attributable tokens are agent tokens minus the calibration of the grep condition, for both conditions, so that the longer gx prompt is charged to gx.
+
+**Grading.** By a separate agent that receives the 24 answers in shuffled order under neutral labels, with the key points, and is not told which condition produced which. An answer is `exact` when every key point is right, `partial` when at least half are, `wrong` otherwise.
+
+**Threshold for "2x".** Search-attributable tokens summed over the 12 questions at least 2.0 times lower with gx than with grep, and at least as many `exact` answers with gx as with grep. The median is reported but does not decide.
+
+**Predictions.**
+
+| Metric | Prediction |
+|---|---|
+| Exact answers, grep | 8 to 11 of 12: the questions are harder than the pilot's |
+| Exact answers, gx | 7 to 11 of 12; I3 at risk because of the `Self::` blind spot |
+| Search-attributable tokens, total | 1.2x to 1.7x lower with gx: below the threshold |
+| Bytes read, total | 1.5x to 2.5x lower with gx |
+| Tool calls, total | Within 20 % of each other |
+| Use of the new features | `def` and `show` by name by most gx agents; `--why` and `+` by fewer than half |
+
+The research lead expects the threshold to be missed. Tracing is still mostly reading, and nothing in spec 0001 reduces reading itself.
+
+**After the run** these questions stop being held out: whatever is learned from their logs will inform the next spec, and the next evaluation needs a new set.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.

@@ -30,6 +30,9 @@ def main():
     if len(sys.argv) != 2:
         fail("usage")
     cmd = sys.argv[1]
+    # Discarding or merging standard error is harmless and common; it is not
+    # treated as a redirection.
+    cmd = re.sub(r"\s2>\s?/dev/null(?=\s|$|[|;&])|\s2>&1(?=\s|$|[|;&])", " ", cmd)
     if "`" in cmd or "$(" in cmd:
         fail("substitution de commande interdite")
     lex = shlex.shlex(cmd, posix=True, punctuation_chars=True)
