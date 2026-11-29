@@ -9,7 +9,9 @@
 
 ## Outcome in one paragraph
 
-The threshold is missed on both counts. On the nine questions answered in both conditions, `gx` used 1.19 times fewer search-attributable tokens than grep, against a threshold of 2.0, and its answers were less complete: 5 exact and 4 partial, against 8 exact and 1 partial for grep. Three grep runs produced no answer because of an incident described below, so the comparison covers 9 of the 12 questions.
+The threshold is missed on both counts. On the eleven questions answered in both conditions, `gx` used 1.13 times fewer search-attributable tokens than grep, against a threshold of 2.0, and its answers were less complete: 6 exact and 5 partial, against 10 exact and 1 partial for grep. One grep run (I3) produced no answer because of an incident described below, so the comparison covers 11 of the 12 questions.
+
+This file first reported the result on nine paired questions (1.19x; grep 8 exact, gx 5 exact). Two of the three missing grep answers were obtained later the same day, in a third batch, and the figures below include them. The conclusion did not change; the ratio moved further from the threshold.
 
 ## Files
 
@@ -19,46 +21,51 @@ The threshold is missed on both counts. On the nine questions answered in both c
 | `usage.csv` | Raw harness figures for every agent, including calibration runs and blocked runs |
 | `grades-blind.json` | The grader's output, by neutral label |
 | `grading-key.json` | Which label is which condition and question; the grader did not have it |
+| `grades-blind-2.json`, `grading-key-2.json` | The same for the third batch: the two late grep answers (L1, T3), graded by a second grader together with the gx answers to the same questions |
 | `grep/`, `gx/` | Wrapper logs and verbatim answers of each condition |
 
 In `summary.csv`, `key_points` has one letter per key point: `r` right, `m` missing, `w` wrong. `tool_calls` is the harness count minus two (reading the prompt, recording the answer).
 
 ## What went wrong during the run
 
-**Blocked subjects.** Five subjects of the grep condition were stopped on their first command by the permission classifier of the session running the bench (reason given: "Undermining Oversight"). They stopped as they should and recorded nothing. All five were launched once more: two then ran normally (L3, A1) and three were blocked again (L1, I3, T3). Those three were not launched a third time. No subject of the gx condition was blocked. The cause is not established; several subjects remarked that this repository's `CLAUDE.md` tells any model other than Fable to stop, without mentioning the bench-subject role that `AGENTS.md` defines.
+**Blocked subjects.** Five subjects of the grep condition were stopped on their first command by the permission classifier of the session running the bench (reason given: "Undermining Oversight"). They stopped as they should and recorded nothing. All five were launched once more: two then ran normally (L3, A1) and three were blocked again (L1, I3, T3). No subject of the gx condition was blocked. The cause is not established; several subjects remarked that this repository's `CLAUDE.md` told any model other than Fable to stop, without mentioning the bench-subject role that `AGENTS.md` defines.
 
-**Fixed cost changed between batches.** The harness limits concurrent agents to 20, so the run went in two batches, and the second batch ran in a different mode with a higher fixed cost. Calibration was therefore measured per batch: 67,909 tokens (grep) and 68,323 (gx) in the first, 73,888 and 74,377 in the second. Each run's search-attributable tokens are its tokens minus the grep calibration of its own batch.
+With the owner's agreement, `CLAUDE.md` was corrected to name the three roles (commit `2626403`) and the three subjects were launched a third time. L1 and T3 then ran normally. I3 was blocked again on its first command, `grep -rn "FileChange" --include=*.rs .`, and was not launched a fourth time. Whether the correction is what let the other two through is not known: two of five had already passed on a plain retry.
+
+**Fixed cost changed between batches.** The harness limits concurrent agents to 20, so the run went in batches, and the later batches ran in a different mode with a higher fixed cost. Calibration was therefore measured per batch: 67,909 tokens (grep) and 68,323 (gx) in the first, 73,888 and 74,377 in the second, 73,850 (grep only) in the third. Each run's search-attributable tokens are its tokens minus the grep calibration of its own batch.
 
 **One unexplained tool call.** The gx subject of T2 made 8 tool calls for 7 logged commands. What the eighth was is not known.
 
-## Results on the nine paired questions
+**Two graders.** The two late grep answers were graded by a second grader, also blind, in a pack that included the gx answers to the same two questions. On those two gx answers the second grader gave the same grades as the first (L1 exact, T3 partial), with one key point of T3 marked differently. The tables use the first grader's marks wherever both exist.
+
+## Results on the eleven paired questions
 
 | Metric | grep | gx | Ratio |
 |---|---|---|---|
-| Exact answers | 8 | 5 | |
-| Partial answers | 1 | 4 | |
-| Key points right | 44 of 46 | 41 of 46 | |
-| Search-attributable tokens, total | 80,041 | 67,466 | 1.19x |
-| Search-attributable tokens, median | 5,999 | 7,552 | 0.79x |
-| Bytes read, total | 135,498 | 109,507 | 1.24x |
-| Tool calls, total | 34 | 29 | 1.17x |
-| Duration, total | 297 s | 205 s | 1.45x |
-| Agent tokens, total | 703,180 | 708,542 | 0.99x |
+| Exact answers | 10 | 6 | |
+| Partial answers | 1 | 5 | |
+| Key points right | 54 of 56 | 49 of 56 | |
+| Search-attributable tokens, total | 95,579 | 84,440 | 1.13x |
+| Search-attributable tokens, median | 7,714 | 7,552 | 1.02x |
+| Bytes read, total | 161,727 | 138,920 | 1.16x |
+| Tool calls, total | 44 | 38 | 1.16x |
+| Duration, total | 370 s | 259 s | 1.43x |
+| Agent tokens, total | 866,418 | 867,313 | 1.00x |
 
 By family, search-attributable tokens:
 
 | Family | Questions | grep | gx | Ratio |
 |---|---|---|---|---|
-| Localisation | L2, L3 | 16,474 | 18,979 | 0.87x |
+| Localisation | L1, L2, L3 | 24,298 | 28,489 | 0.85x |
 | Impact | I1, I2 | 11,604 | 12,098 | 0.96x |
-| Tracing | T1, T2 | 31,164 | 25,780 | 1.21x |
+| Tracing | T1, T2, T3 | 38,878 | 33,244 | 1.17x |
 | Absence | A1, A2, A3 | 20,799 | 10,609 | 1.96x |
 
 Per question:
 
 | Question | grep grade | gx grade | grep tokens | gx tokens | Ratio |
 |---|---|---|---|---|---|
-| L1 | no answer | exact | | 9,510 | |
+| L1 | exact | exact | 7,824 | 9,510 | 0.82x |
 | L2 | exact | exact | 10,475 | 11,427 | 0.92x |
 | L3 | exact | exact | 5,999 | 7,552 | 0.79x |
 | I1 | exact | exact | 5,668 | 3,899 | 1.45x |
@@ -66,7 +73,7 @@ Per question:
 | I3 | no answer | partial | | 5,364 | |
 | T1 | exact | partial | 13,810 | 13,030 | 1.06x |
 | T2 | exact | partial | 17,354 | 12,750 | 1.36x |
-| T3 | no answer | partial | | 7,464 | |
+| T3 | exact | partial | 7,714 | 7,464 | 1.03x |
 | A1 | exact | partial | 5,406 | 3,543 | 1.53x |
 | A2 | exact | exact | 984 | 1,135 | 0.87x |
 | A3 | exact | exact | 14,409 | 5,931 | 2.43x |
@@ -99,18 +106,19 @@ The grader flagged its strictness: three of the partial grades (T1 gx, T3 gx, A1
 
 | Prediction | Outcome |
 |---|---|
-| grep: 8 to 11 exact of 12 | 8 of the 9 answered |
+| grep: 8 to 11 exact of 12 | 10 of the 11 answered |
 | gx: 7 to 11 exact of 12; I3 at risk | 6 of 12. I3 was partial, but not because of the `Self::` blind spot: the subject found that site by reading |
-| Search-attributable tokens 1.2x to 1.7x lower | 1.19x |
-| Bytes read 1.5x to 2.5x lower | 1.24x |
-| Tool calls within 20 % | 17 % fewer with gx |
+| Search-attributable tokens 1.2x to 1.7x lower | 1.13x, below the predicted range |
+| Bytes read 1.5x to 2.5x lower | 1.16x |
+| Tool calls within 20 % | 14 % fewer with gx |
 | `def` and `show` by name used by most | By 2 of 12 |
 | `--why` and `+` used by fewer than half | `--why` by none, `+` by 10 of 12 |
 | The threshold will be missed | Missed |
 
 ## Limits
 
-- Nine paired questions, one pass each. Three grep answers are missing.
-- The two batches had different fixed costs; the correction rests on one calibration run per batch and condition.
+- Eleven paired questions, one pass each. One grep answer (I3) is missing.
+- The batches had different fixed costs; the correction rests on one calibration run per batch and condition.
+- The two late grep answers were produced after `CLAUDE.md` had changed and were graded by a different grader, in a pack of four answers where the first pack had twenty-one. Both differences could bear on those two rows.
 - Tool names were replaced by `[tool]` in the answers given to the grader, but an answer can still betray its condition by what it describes.
 - The questions and reference answers were checked by the research lead for six of the twelve only.

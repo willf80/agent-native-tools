@@ -32,3 +32,7 @@ gx,T3,2,81352,6,25.5,answered
 gx,A1,2,77431,4,14.6,answered
 gx,A2,2,75023,3,10.6,answered
 gx,A3,2,79819,4,18.2,answered
+grep,X2,3,73850,2,6.3,calibration
+grep,I3,3,74468,2,11.9,blocked
+grep,L1,3,81674,6,34.4,answered
+grep,T3,3,81564,8,38.5,answered

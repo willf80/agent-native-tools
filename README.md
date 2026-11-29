@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early, and so far the hypothesis is not supported. On questions the tool was not built from, `gx` saved 16 % of search-related tokens (1.19x fewer), far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
+**Status (2026-11-29):** early, and so far the hypothesis is not supported. On questions the tool was not built from, `gx` saved 12 % of search-related tokens (1.13x fewer), far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -70,15 +70,16 @@ The pre-registered threshold, a 2x cut in the median, is met narrowly. We do not
 
 A second repository (helix, about 109,000 lines), 12 questions written by an agent that knew nothing of `gx`, the tool frozen after its first spec, answers graded blind. Threshold and predictions were pushed before the run.
 
-| On the 9 questions answered in both conditions | grep | gx |
+| On the 11 questions answered in both conditions | grep | gx |
 |---|---|---|
-| Exact answers | 8 | 5 |
-| Partial answers | 1 | 4 |
-| Search-attributable tokens, total | 80,041 | 67,466 (1.19x fewer) |
-| Tool calls, total | 34 | 29 |
-| Agent tokens, total | 703,180 | 708,542 |
+| Exact answers | 10 | 6 |
+| Partial answers | 1 | 5 |
+| Search-attributable tokens, total | 95,579 | 84,440 (1.13x fewer) |
+| Tool calls, total | 44 | 38 |
+| Duration, total | 370 s | 259 s |
+| Agent tokens, total | 866,418 | 867,313 |
 
-The 2x threshold is missed, and `gx` gave less complete answers: it reads less, and what it skipped was sometimes needed. Its gain is real only on absence questions (1.96x). The feature expected to matter most for tracing, `--why`, was used by none of the twelve agents. Three grep runs produced no answer because the session's permission classifier blocked them, so the comparison is on 9 questions, not 12. Details in [`bench/results/heldout-helix-1/`](bench/results/heldout-helix-1/).
+The 2x threshold is missed, and `gx` gave less complete answers: it reads less, and what it skipped was sometimes needed. Its gain is real only on absence questions (1.96x). The feature expected to matter most for tracing, `--why`, was used by none of the twelve agents. The one clear advantage is time: the `gx` agents finished in 30 % less time. One grep run produced no answer because the session's permission classifier blocked it three times, so the comparison is on 11 questions, not 12. Details in [`bench/results/heldout-helix-1/`](bench/results/heldout-helix-1/).
 
 ## What this does and does not show
 

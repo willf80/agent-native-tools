@@ -1,0 +1,8 @@
+1795978633.619330279	T3	0	411	411	grep -rn "after_delay\|after-delay\|AfterDelay" --include=*.rs . | head -60
+1795978636.180530622	T3	0	4321	4321	cat -n helix-term/src/handlers/auto_save.rs
+1795978636.225786833	T3	0	1376	1376	sed -n 985,1025p helix-view/src/editor.rs | nl -v985
+1795978641.236108473	T3	0	207	207	grep -rn "DEFAULT_AUTO_SAVE_DELAY: \|fn write_all_impl\|struct WriteAllOptions" --include=*.rs .
+1795978641.296281507	T3	0	1628	1628	grep -n -A45 "pub(super) fn write_all_impl\|pub fn write_all_impl" helix-term/src/commands/typed.rs | head -80
+1795978643.740213542	T3	0	2344	2344	sed -n 845,856p helix-term/src/commands/typed.rs; sed -n 901,960p helix-term/src/commands/typed.rs
+1795978647.331036986	T3	0	329	329	grep -n "finish_debounce\|handle_event\|timeout_at\|sleep_until" helix-event/src/debounce.rs
+1795978647.380465000	T3	0	504	504	grep -n "fn save<" -A12 helix-view/src/editor.rs | head -30

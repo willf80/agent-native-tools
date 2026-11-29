@@ -236,9 +236,29 @@ Full tables: [`bench/results/heldout-helix-1/`](../bench/results/heldout-helix-1
 
 **These questions are no longer held out.** The next evaluation needs a new set.
 
+## 2026-11-29 — Held-out run 1: the missing answers, and the direction after it
+
+**Owner's decisions.** Obtain the three missing grep answers; correct `CLAUDE.md` so that it names the bench-subject role; and take the direction proposed below.
+
+**Third batch.** After the correction (commit `2626403`), the three blocked subjects were launched again with a calibration run (73,850 tokens). L1 and T3 answered. I3 was blocked a third time on its first command and is left without a grep answer. The two new answers were graded blind by a second grader, with the gx answers to the same questions mixed in; on those the second grader agreed with the first.
+
+**Result on eleven paired questions.** Search-attributable tokens: 95,579 for grep against 84,440 for `gx`, 1.13x (it was 1.19x on nine). Grades: grep 10 exact and 1 partial, `gx` 6 exact and 5 partial. Duration 370 s against 259 s. Total agent tokens equal to within 0.1 %. Both new grep answers were exact, and on both the `gx` subject had spent about as much or more, so the completed comparison is less favourable to `gx` than the partial one.
+
+**Assessment.** With this model and repositories of this size, 2x on search-attributable tokens at equal completeness is not within reach by trimming output. The arithmetic: grep spends about 8,700 tokens per question on searching, so 2x means answering in about 4,300, and the `gx` subjects needed 7,700 while leaving steps out. The spend is in the number of hops an agent makes to follow a chain, and in re-reading, not in the size of each reply. The only family where `gx` approaches 2x is the one where a single command answers the whole question (absence). A gain of that size on tracing needs the same thing: one command that returns the chain.
+
+What `gx` did deliver is speed, 1.43x less wall-clock time, which the pre-registration listed as secondary.
+
+**Direction.** Stop adding commands that agents must discover. Three changes, to be written as spec 0002:
+
+1. Defaults instead of options. Structural context (`--why`) is printed without being asked when the result set is small enough to afford it.
+2. The tool says what to run next. One `next:` line at the end of a reply, naming the command that continues from this result, where there is an obvious one.
+3. `gx callers <name>`: who calls this, by name, with the enclosing symbol and the condition under which the call happens. Then, as a separate spec, a call-path command for tracing.
+
+**Change of measure.** The primary metric becomes search-attributable tokens over the questions graded exact in both conditions, reported with the number of such questions. An answer that skips a needed step no longer counts as a cheaper answer. This will be pre-registered with a new held-out set before the next run.
+
 ## Open questions
 
-- Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.
+- Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
 - At what repository size does grep start to fail: truncated output, wrong answers, many more calls?
 - Does a smaller model benefit more from structured output than a larger one?
 - How much of the fixed cost is specific to this harness? With a lean agent prompt, search would be a larger share of the total.

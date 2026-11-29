@@ -1,0 +1,18 @@
+{
+ "S01": {
+  "condition": "gx",
+  "id": "T3"
+ },
+ "S02": {
+  "condition": "gx",
+  "id": "L1"
+ },
+ "S03": {
+  "condition": "grep",
+  "id": "L1"
+ },
+ "S04": {
+  "condition": "grep",
+  "id": "T3"
+ }
+}

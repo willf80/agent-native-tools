@@ -1,0 +1,4 @@
+1795978634.844566841	L1	0	517	517	grep -rniE "lsp-stop|lsp_stop|manually_stopped|manual.?stop|stopped_manually" --include=*.rs .
+1795978637.183327299	L1	0	11989	11989	sed -n 1865,1910p helix-term/src/commands/typed.rs; echo ------; sed -n 560,860p helix-lsp/src/lib.rs
+1795978643.095768479	L1	0	403	403	grep -rnE "remove_by_id|Notification::Exit|restart_server" --include=*.rs .
+1795978645.492606434	L1	0	2200	2200	sed -n 945,990p helix-term/src/application.rs

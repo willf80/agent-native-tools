@@ -1,0 +1,54 @@
+[
+ {
+  "label": "S01",
+  "key_points": [
+   "right",
+   "missing",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "All facts correct, but the debounce key point is incomplete: the answer never names or locates the driving AsyncHook loop in helix-event/src/debounce.rs (it only says handle_event is an 'impl AsyncHook')."
+ },
+ {
+  "label": "S02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Registry stop/get pair, empty-Vec tombstone, get returning None, restart_server clearing it and remove_by_id deleting the key are all stated correctly with matching locations."
+ },
+ {
+  "label": "S03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated correctly; a few line numbers differ from the reference by only a few lines (e.g. typed.rs:1892 vs 1896)."
+ },
+ {
+  "label": "S04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated correctly, including the debounce loop in helix-event/debounce.rs calling finish_debounce on expiry."
+ }
+]
