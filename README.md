@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early, and so far the hypothesis is not supported. On questions the tool was not built from, `gx` saved 19 % of search-related tokens, far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
+**Status (2026-11-29):** early, and so far the hypothesis is not supported. On questions the tool was not built from, `gx` saved 16 % of search-related tokens (1.19x fewer), far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
 
 ## Hypothesis
 
