@@ -18,6 +18,7 @@ pub struct Opts {
     pub no_tests: bool,
     pub tests_only: bool,
     pub budget: Option<usize>,
+    pub why: bool,
 }
 
 pub fn parse_args() -> Result<Opts, String> {
@@ -35,6 +36,7 @@ pub fn parse_args() -> Result<Opts, String> {
         no_tests: false,
         tests_only: false,
         budget: None,
+        why: false,
     };
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -51,6 +53,7 @@ pub fn parse_args() -> Result<Opts, String> {
             "-w" => o.word = true,
             "-F" => o.fixed = true,
             "--all" => o.all = true,
+            "--why" => o.why = true,
             "--no-tests" => o.no_tests = true,
             "--tests-only" => o.tests_only = true,
             "--budget" => {

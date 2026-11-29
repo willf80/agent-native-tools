@@ -114,3 +114,29 @@ golden!(show_candidates, "many", 0, ["show", "go"]);
 golden!(show_inner_dropped, "many", 0, ["show", "outer", "go::go"]);
 golden!(def_many, "many", 0, ["def", "go", "outer"]);
 golden!(show_bare_range_needs_one_file, "mini", 2, ["show", "6-9"]);
+
+// Spec 0001, section D: search --why.
+golden!(
+    spec_d_why_reader_map,
+    "mini",
+    0,
+    ["search", "Reader::map", "--why"]
+);
+golden!(
+    spec_d_why_scan_calls,
+    "mini",
+    0,
+    ["search", "scan_", "-k", "call", "--why"]
+);
+golden!(
+    spec_d_why_break,
+    "mini",
+    0,
+    ["search", "-w", "break", "--why"]
+);
+golden!(
+    spec_d_why_tail_zero,
+    "mini",
+    0,
+    ["search", "^        0$", "--why"]
+);

@@ -12,12 +12,16 @@ use crate::opts::{Opts, build_regex};
 use crate::render::clip;
 use crate::symbols::{Sym, innermost, parse};
 
+use super::why::{Context, context};
+
 pub struct Hit {
     line: usize,
     kind: Kind,
     sym: Option<usize>,
     test: bool,
     text: String,
+    /// `cond` and `guard` lines, filled with `--why`.
+    why: Vec<Context>,
 }
 
 pub struct FileHits {
@@ -27,8 +31,27 @@ pub struct FileHits {
     file_test: bool,
 }
 
+/// The match `start..end` without its leading and trailing whitespace, so
+/// that `--why` starts from the code the match is on.
+fn trimmed(src: &str, start: usize, end: usize) -> (usize, usize) {
+    let m = &src[start..end];
+    let t = m.trim_start();
+    let s = start + (m.len() - t.len());
+    let e = s + t.trim_end().len();
+    if e > s {
+        (s, e)
+    } else {
+        (start, end.max(start + 1))
+    }
+}
+
 /// The hits of one pattern, and the number of files read as text.
-pub fn search_one(re: &Regex, files: &[PathBuf], test_files: &TestFiles) -> (Vec<FileHits>, usize) {
+pub fn search_one(
+    re: &Regex,
+    files: &[PathBuf],
+    test_files: &TestFiles,
+    why: bool,
+) -> (Vec<FileHits>, usize) {
     let mut out = Vec::new();
     let mut searched = 0;
     for f in files {
@@ -45,32 +68,42 @@ pub fn search_one(re: &Regex, files: &[PathBuf], test_files: &TestFiles) -> (Vec
         } else {
             None
         };
-        let mut per_line: BTreeMap<usize, (Kind, usize)> = BTreeMap::new();
+        // Per line: the match of the lowest kind, as (kind, start, end).
+        let mut per_line: BTreeMap<usize, (Kind, usize, usize)> = BTreeMap::new();
         for m in re.find_iter(&src) {
             let line = line_of(&starts, m.start());
             let kind = match &parsed {
                 Some(p) => classify(p.tree.root_node(), m.start(), m.end().max(m.start() + 1)),
                 None => Kind::Text,
             };
-            let e = per_line.entry(line).or_insert((kind, m.start()));
+            let e = per_line.entry(line).or_insert((kind, m.start(), m.end()));
             if kind < e.0 {
-                *e = (kind, m.start());
+                *e = (kind, m.start(), m.end());
             }
         }
-        let syms = parsed.map(|p| p.syms).unwrap_or_default();
         let hits = per_line
             .into_iter()
-            .map(|(line, (kind, byte))| {
-                let sym = innermost(&syms, byte);
+            .map(|(line, (kind, byte, end))| {
+                let syms: &[Sym] = parsed.as_ref().map(|p| p.syms.as_slice()).unwrap_or(&[]);
+                let sym = innermost(syms, byte);
+                let why = match &parsed {
+                    Some(p) if why => {
+                        let (s, e) = trimmed(&src, byte, end);
+                        context(p.tree.root_node(), s, e, &lines)
+                    }
+                    _ => Vec::new(),
+                };
                 Hit {
                     line,
                     kind,
                     sym,
                     test: sym.map(|i| syms[i].test).unwrap_or(file_test),
                     text: clip(lines.get(line - 1).unwrap_or(&"").trim(), 150),
+                    why,
                 }
             })
             .collect();
+        let syms = parsed.map(|p| p.syms).unwrap_or_default();
         out.push(FileHits {
             path: display(f),
             hits,
@@ -201,20 +234,40 @@ pub fn render_search(
                 let _ = writeln!(block, "  (top level)");
             }
         }
-        // Collapse identical lines of the same kind.
-        let mut seen: Vec<(Kind, &str, Vec<usize>)> = Vec::new();
-        for h in &g.hits {
-            match seen
-                .iter_mut()
-                .find(|(k, t, _)| *k == h.kind && *t == h.text)
-            {
-                Some((_, _, ls)) => ls.push(h.line),
-                None => seen.push((h.kind, &h.text, vec![h.line])),
+        if o.why {
+            // Hits, `cond` and `guard` lines in line order, each line once;
+            // a hit keeps its own kind, a guard wins over a cond.
+            let mut rows: BTreeMap<usize, (&str, &str)> = BTreeMap::new();
+            for h in &g.hits {
+                for c in &h.why {
+                    let e = rows.entry(c.line).or_insert((c.tag, &c.text));
+                    if c.tag == "guard" {
+                        *e = (c.tag, &c.text);
+                    }
+                }
             }
-        }
-        for (k, t, ls) in seen {
-            let nums: Vec<String> = ls.iter().map(|l| l.to_string()).collect();
-            let _ = writeln!(block, "    {:>5}  {:<7} {}", nums.join(","), k.name(), t);
+            for h in &g.hits {
+                rows.insert(h.line, (h.kind.name(), &h.text));
+            }
+            for (line, (k, t)) in rows {
+                let _ = writeln!(block, "    {line:>5}  {k:<7} {t}");
+            }
+        } else {
+            // Collapse identical lines of the same kind.
+            let mut seen: Vec<(Kind, &str, Vec<usize>)> = Vec::new();
+            for h in &g.hits {
+                match seen
+                    .iter_mut()
+                    .find(|(k, t, _)| *k == h.kind && *t == h.text)
+                {
+                    Some((_, _, ls)) => ls.push(h.line),
+                    None => seen.push((h.kind, &h.text, vec![h.line])),
+                }
+            }
+            for (k, t, ls) in seen {
+                let nums: Vec<String> = ls.iter().map(|l| l.to_string()).collect();
+                let _ = writeln!(block, "    {:>5}  {:<7} {}", nums.join(","), k.name(), t);
+            }
         }
         if out.len() + block.len() > budget && last_file.is_some() {
             full = true;
@@ -271,7 +324,7 @@ pub fn cmd_search(o: &Opts) -> Result<String, String> {
     let mut out = String::new();
     for p in &patterns {
         let re = build_regex(p, o)?;
-        let (found, searched) = search_one(&re, &files, &test_files);
+        let (found, searched) = search_one(&re, &files, &test_files, o.why);
         out.push_str(&render_search(p, &found, searched, o, budget));
     }
     Ok(out)

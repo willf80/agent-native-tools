@@ -1,0 +1,4 @@
+/^        0$/ — 1 lines in 1 files [ref 1] (in test/example code: 0) · searched 4 files
+src/reader.rs
+  impl Reader > fn scan_fast  [15-22]
+       21  ref     0
