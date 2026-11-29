@@ -1,0 +1,18 @@
+/Reader/ — 11 lines in 3 files [def 1, impl 1, ref 7, use 2] (in test/example code: 3)
+src/reader.rs
+  struct Reader  [1-3]
+        1  def     pub struct Reader {
+  impl Reader  [5-27]
+        5  impl    impl Reader {
+  impl Reader > fn map  [6-9]
+        6  ref     pub fn map(path: &str) -> Result<Reader, String> {
+        8  ref     Ok(Reader { data })
+src/lib.rs
+  (top level)
+        7  use     pub use reader::Reader;
+  trait Source > fn open  [15-15]
+       15  ref     fn open(&self, path: &str) -> Option<Reader>;
+  impl Source for Disk > fn open  [27-38]
+       27  ref     fn open(&self, path: &str) -> Option<Reader> {
+       34  ref     match Reader::map(path) {
+not listed: 3 test (--all, -k <kind> or drop --no-tests to list)
