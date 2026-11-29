@@ -1,0 +1,4 @@
+1795971081.133959812	T2	0	4582	4582	grep -rn -i "mmap" crates --include=*.rs | head -60
+1795971084.687260426	T2	0	7464	7464	sed -n 1,135p crates/searcher/src/searcher/mmap.rs; sed -n 235,275p crates/core/flags/hiargs.rs; sed -n 690,725p crates/searcher/src/searcher/mod.rs
+1795971084.850459501	T2	0	4131	4131	grep -n "search_path\|fn search\|search_file\|set_mmap\|mmap_choice" crates/core/search.rs crates/searcher/src/searcher/mod.rs crates/core/flags/hiargs.rs | head -40; sed -n 4424,4470p crates/core/flags/defs.rs
+1795971086.949274042	T2	0	2786	2786	sed -n 728,750p crates/core/flags/hiargs.rs; sed -n 245,270p crates/core/search.rs; sed -n 376,384p crates/core/search.rs; sed -n 656,672p crates/searcher/src/searcher/mod.rs

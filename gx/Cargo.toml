@@ -1,0 +1,13 @@
+[package]
+name = "gx"
+version = "0.1.0"
+edition = "2024"
+description = "Code search shaped for AI agents"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/willf80/agent-native-tools"
+
+[dependencies]
+ignore = "0.4.35"
+regex = "1.13.2"
+tree-sitter = "0.27.2"
+tree-sitter-rust = "0.24.2"

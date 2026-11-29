@@ -1,0 +1,2 @@
+1795971080.849047966	A1	0	2584	2584	cat crates/searcher/Cargo.toml; grep -rn "regex" crates/searcher/src --include=*.rs | head -40
+1795971084.233548175	A1	1	295	295	grep -n "testutil\|cfg(test)" crates/searcher/src/lib.rs; sed -n 38,48p crates/searcher/src/lib.rs; grep -n "cfg(test)\|^mod tests" crates/searcher/src/searcher/glue.rs; grep -rn "^use\|extern crate" crates/searcher/src --include=*.rs | grep -i "regex"

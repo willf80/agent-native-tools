@@ -1,0 +1,4 @@
+1795971081.437063520	A3	0	354	354	grep -n "fn find_candidate_line\|fn line_terminator\|fn non_matching_bytes\|^impl\|^pub struct\|^use " crates/pcre2/src/matcher.rs
+1795971081.609153867	A3	0	2519	2519	grep -n -B2 -A12 "fn find_candidate_line\|fn line_terminator\|fn non_matching_bytes" crates/matcher/src/lib.rs
+1795971084.872648933	A3	0	2439	2439	sed -n 313,392p crates/pcre2/src/matcher.rs
+1795971085.011254738	A3	0	233	233	grep -rn "find_candidate_line\|non_matching_bytes\|fn line_terminator\|impl.*Matcher for" crates/pcre2/src

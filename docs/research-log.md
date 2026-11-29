@@ -1,0 +1,85 @@
+# Research log
+
+Entries are in chronological order. Each one records what was done, what came out, and what it changed.
+
+## 2026-11-29 — Framing
+
+**Question.** AI agents inherited `grep`, `find` and `sed`. Are those tools suited to how an agent works, and could purpose-built tools multiply an agent's effectiveness?
+
+**Starting position.** A 1000x gain is not credible: beyond a point the bottleneck is reasoning and verification, not the tool. A 2x to 10x gain in tokens, tool calls and reliability on some tasks looked plausible, for one reason: these tools were designed for a reader for whom reading is free and typing is costly, and an agent is the reverse.
+
+**Expected sources of gain.**
+
+- Meaning instead of lines: "who calls this method" from the syntax tree, not 200 textual matches to sort.
+- Budgeted output: ranked, deduplicated results inside a token limit.
+- Composed queries: one call returns the definition, the uses and the tests.
+- A persistent index, so the repository is not rediscovered every session.
+
+**Decision.** Measure before building. Three conditions to compare:
+
+- A: `grep`, `find` and file reading.
+- B: A plus semantic tools (rust-analyzer).
+- C: B plus token-budgeted output.
+
+The success threshold was fixed in advance: at least 2x fewer tokens at equal or better accuracy, otherwise the idea is dropped.
+
+## 2026-11-29 — Pilot question set
+
+**Target.** ripgrep 16.0.0 plus two commits, pinned at `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f`. About 58,500 lines of Rust in ten crate directories. Rust was chosen because traits, generics and macros make text search weaker in principle: the text does not say which implementation is called.
+
+**Questions.** 12 pilot questions out of a planned 30, three per family:
+
+- Localisation: find where a rule or decision is coded.
+- Impact: list what a change breaks or forces to change.
+- Tracing: follow a flow end to end across crates.
+- Absence: prove that something does not exist or is not used.
+
+Each has a reference answer with `file:line` evidence, re-read against the pinned commit, and a written prediction of why grep should struggle. One question (A2) is a control where grep is expected to do perfectly. See [`bench/questions/pilot-ripgrep.md`](../bench/questions/pilot-ripgrep.md).
+
+**Known gaps.** The reference answers were written and checked by one author and not reviewed by a second person. I1 and I3 claim which code stops compiling; that was established by reading, not by compiling.
+
+## 2026-11-29 — Baseline, condition A
+
+**Setup.** Twelve fresh agents, one per question, none of which had seen the reference answers. Model: Claude Sonnet, chosen to limit cost. One pass per question. Their only access to the repository was [`bench/tools/bx`](../bench/tools/bx), a wrapper that allows a fixed list of read-only commands, truncates output at 30,000 bytes and logs every command with its output size. Prompts were in French; the template is in [`bench/prompts/`](../bench/prompts/).
+
+**Compliance.** In every run the number of logged commands was at least the number of tool calls the agent made, so no agent reached the repository outside the wrapper. The clone was unmodified afterwards.
+
+**Result.** 12 correct answers out of 12.
+
+| Measure | Median | Range |
+|---|---|---|
+| Tool calls | 4 | 2 to 6 |
+| Bytes read | 11,148 | 2,879 to 26,040 |
+| Tokens per agent | 80,712 | 75,812 to 88,022 |
+| Duration | 20.5 s | 11.5 to 34.5 s |
+
+Totals over the 12 runs: 42 tool calls, 136,188 bytes read, 961,806 tokens, 233 s.
+
+**Fixed versus variable cost.** Tokens fit bytes read almost linearly (r = 0.993, slope 0.51 token per byte, intercept about 74,350 tokens). The intercept is the agent's own prompt and tool definitions in this harness. Search-related tokens, taken as the total minus the intercept, ranged from 1,462 to 13,672, median 6,362, which is 7.9 % of the median total.
+
+**What went wrong for grep.** At least three answers gave line numbers off by 2 to 15 lines (I3, T2, A3). In each case the agent had read the code with `sed -n a,bp`, which prints no line numbers.
+
+**What went wrong for the bench.** The wrapper refused one legitimate command in I1 because it contained `2>/dev/null`. No output was truncated in any run.
+
+**Reading of the result.** The hypothesis is not supported on this bench. All predicted traps failed. Accuracy has no headroom, and a perfect search tool could remove about 8 % of the tokens. The claim that grep would be clearly weaker on Rust did not hold at this scale. The bench is too easy; writing 18 more questions on ripgrep would teach nothing.
+
+**Grading caveat.** Grading was done by the author of the reference answers, with those answers in view.
+
+## 2026-11-29 — gx v0
+
+**What was built.** A Rust command-line tool using tree-sitter, written from what had been missing during the session: numbered lines everywhere, matches classified and attached to their enclosing symbol, test code recognised and listed last, identical lines collapsed, a byte budget that reports what was left out, and one-call structural queries (`impls`, `matches`, `outline`, `show`). See [`gx/`](../gx/).
+
+**Check.** On questions I1, I2, I3, A2 and A3 the output of one `gx` call agrees with the reference answers. `gx impls Matcher` also confirmed the reference line range for A3 (315-374) where the grep agent had reported 389.
+
+**Volume.** Summed over those five questions, the grep agents read 42,680 bytes in 15 calls; the five `gx` outputs total 7,223 bytes in 5 calls, about 6x less.
+
+**Why this is not a result yet.** The commands were chosen knowing the answers. `impls` and `matches` were designed after seeing I1, A3 and I3, so they fit those questions by construction. No agent has used `gx`. And since search was 8 % of the token cost in the baseline, a 6x cut in bytes read would move the total by a few percent.
+
+**Limit by design.** `gx` reads syntax, not types. T3 (which `Matcher` implementation actually runs in `search_path`) is out of its reach; that needs rust-analyzer.
+
+## Open questions
+
+- Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.
+- At what repository size does grep start to fail: truncated output, wrong answers, many more calls?
+- Does a smaller model benefit more from structured output than a larger one?
+- How much of the fixed cost is specific to this harness? With a lean agent prompt, search would be a larger share of the total.

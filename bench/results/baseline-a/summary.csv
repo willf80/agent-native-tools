@@ -1,0 +1,13 @@
+id,family,grade,tool_calls,bx_commands,bytes_read,agent_tokens,duration_s,note
+L1,localisation,exact,2,2,3744,75812,11.5,Matches the reference.
+L2,localisation,exact,4,4,15969,81819,20.6,Key points correct. Calls --binary a text mode at the start of the answer then states it correctly further down.
+L3,localisation,exact,4,4,15832,82386,20.3,Both implementations found along with the line where the rule is applied.
+I1,impact,exact,4,4,12214,81414,23.5,All 9 implementations found. One command refused by the wrapper (2>/dev/null redirection): one call lost to the bench.
+I2,impact,exact,2,2,4677,76745,14.2,All 4 call sites found and both namesakes correctly set aside.
+I3,impact,exact,3,3,16222,82648,23.4,The 3 exhaustive matches and the 5 silent sites found. Line number off (216 instead of 212).
+T1,tracing,exact,6,6,26040,88022,34.5,Path and absence of mmap correct including the fallback case.
+T2,tracing,exact,4,4,18963,83455,21.6,Full path correct. macOS cut placed at lines 75-80 instead of 73.
+T3,tracing,exact,5,11,10081,80010,23.9,Type &RegexMatcher and the double pass through the impl on &M found. 11 commands grouped in 5 calls.
+A1,absence,exact,2,2,2879,76024,12.9,All occurrences classified as outside production.
+A2,absence,exact,2,2,4022,76333,13.7,Control question: matches the reference as expected.
+A3,absence,exact,4,4,5545,77138,13.0,Matches the reference. End of the impl block placed at line 389 instead of 374.

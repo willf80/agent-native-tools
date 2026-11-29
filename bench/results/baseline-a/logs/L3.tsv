@@ -1,0 +1,4 @@
+1795971081.361772909	L3	0	1759	1759	grep -rniE "smart.?case" --include=*.rs crates | head -60
+1795971084.210393209	L3	0	4748	4748	grep -rniE "smart_case|case_smart|is_case_insensitive|CaseMode|any_uppercase|has_uppercase|is_uppercase" --include=*.rs crates | grep -v "^crates/core/flags/defs.rs:6[5-9]" | head -80
+1795971084.365381463	L3	0	3813	3813	cat crates/regex/src/ast.rs | head -120
+1795971086.906960919	L3	0	5512	5512	sed -n 78,112p crates/regex/src/config.rs; sed -n 190,206p crates/regex/src/config.rs; sed -n 55,72p crates/pcre2/src/matcher.rs; sed -n 418,435p crates/pcre2/src/matcher.rs; sed -n 425,440p crates/core/flags/hiargs.rs; sed -n 483,490p crates/core/flags/hiargs.rs; grep -rn "Smart" crates/core/flags/*.rs | head

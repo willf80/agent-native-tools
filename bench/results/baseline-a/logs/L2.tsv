@@ -1,0 +1,4 @@
+1795971081.119282774	L2	0	7089	7089	grep -rn -i "binary" crates --include=*.rs | grep -v "^crates/.*test" | head -80
+1795971083.539575447	L2	0	2773	2773	grep -rn -i "binary_detection\|BinaryDetection::\|binary(" crates/core crates/searcher/src/searcher/mod.rs | head -50
+1795971086.360836755	L2	0	4703	4703	sed -n 1305,1345p crates/core/flags/hiargs.rs; sed -n 130,165p crates/core/search.rs; sed -n 235,260p crates/core/search.rs; grep -n "binary_detection_\|is_explicit\|fn search_path\|fn search" crates/core/search.rs; grep -n "is_explicit\|depth() == 0" crates/core/*.rs crates/core/flags/hiargs.rs
+1795971088.327831430	L2	0	1404	1404	sed -n 125,140p crates/core/haystack.rs; sed -n 1292,1305p crates/core/flags/hiargs.rs

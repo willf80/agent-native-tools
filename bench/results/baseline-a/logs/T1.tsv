@@ -1,0 +1,6 @@
+1795971081.117097102	T1	0	3094	3094	grep -rn "decompress\|search_path\|mmap\|fn search_reader" crates/core/search.rs crates/core/flags/hiargs.rs | head -80
+1795971083.597577396	T1	0	8611	8611	sed -n 240,470p crates/core/search.rs
+1795971083.740912954	T1	0	1324	1324	sed -n 236,262p crates/core/flags/hiargs.rs
+1795971087.371694869	T1	0	2847	2847	grep -n "build_by_magic\|fn \|magic\|None\|File::open" crates/cli/src/decompress.rs | sed -n 1,120p
+1795971087.498944775	T1	0	2459	2459	grep -n "decomp_builder\|fn search_path\|fn search_file\|mmap\|memory_map\|fn search_slice" crates/core/search.rs crates/searcher/src/searcher/mod.rs | head -60
+1795971090.839053959	T1	0	7705	7705	sed -n 270,322p crates/cli/src/decompress.rs; sed -n 440,490p crates/cli/src/decompress.rs; sed -n 596,645p crates/cli/src/decompress.rs; sed -n 690,725p crates/searcher/src/searcher/mod.rs

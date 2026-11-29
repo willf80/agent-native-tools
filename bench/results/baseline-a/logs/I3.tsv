@@ -1,0 +1,3 @@
+1795971080.857787052	I3	0	6194	6194	grep -rn "SearchMode" --include=*.rs . | head -80
+1795971085.014946107	I3	0	8762	8762	sed -n 150,215p crates/core/flags/lowargs.rs; echo ----; sed -n 125,145p crates/core/flags/hiargs.rs; echo ----; sed -n 190,240p crates/core/flags/hiargs.rs; echo ----; sed -n 575,615p crates/core/flags/hiargs.rs; echo ----; sed -n 445,470p crates/core/main.rs; echo ---; sed -n 1425,1440p crates/core/flags/hiargs.rs; sed -n 3808,3820p crates/core/flags/defs.rs
+1795971087.316695792	I3	0	1266	1266	grep -rn "Mode::Search\|mode()" crates/core/main.rs crates/core/flags/hiargs.rs crates/core/flags/mod.rs crates/core/flags/parse.rs | grep -v assert

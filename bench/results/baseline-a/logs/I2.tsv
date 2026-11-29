@@ -1,0 +1,2 @@
+1795971080.546554001	I2	0	1304	1304	grep -rn "search_path" --include=*.rs . | head -100
+1795971084.045097955	I2	0	3373	3373	sed -n 650,690p crates/searcher/src/searcher/mod.rs; echo ----; sed -n 50,70p crates/grep/examples/simplegrep.rs; echo ----; sed -n 410,445p crates/core/search.rs; echo ----; grep -rn "search_path" . --include=*.md --include=*.toml --include=*.rs -l

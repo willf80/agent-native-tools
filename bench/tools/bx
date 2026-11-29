@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# bx — measured shell access for benchmark condition A.
+# usage: bx <QID> '<command>'
+# Runs an allow-listed read-only command at the root of the repository under
+# test, truncates long output, and appends one TSV line per call to the
+# question's log.
+#   BX_REPO    repository under test (required)
+#   BX_LOGDIR  where logs are written (default: ./bx-logs)
+set -u
+REPO=${BX_REPO:?set BX_REPO to the repository under test}
+TOOLS=$(cd "$(dirname "$0")" && pwd)
+LOGDIR=${BX_LOGDIR:-$PWD/bx-logs}
+CAP=30000
+
+if [ $# -ne 2 ] || ! printf '%s' "$1" | grep -Eq '^[LITAX][0-9]$' || [ -z "$2" ]; then
+  echo "usage: bx <QID> '<commande>'" >&2
+  exit 64
+fi
+qid=$1
+cmd=$2
+mkdir -p "$LOGDIR"
+log="$LOGDIR/$qid.tsv"
+flat=$(printf '%s' "$cmd" | tr '\t\n' '  ')
+now=$(date +%s.%N)
+
+reason=$(python3 -I "$TOOLS/bx_check.py" "$cmd")
+if [ $? -ne 0 ]; then
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$now" "$qid" "REFUSED" 0 0 "$flat" >> "$log"
+  echo "bx: commande refusée ($reason)" >&2
+  exit 65
+fi
+
+tmp=$(mktemp)
+( cd "$REPO" && timeout 60 bash -c "$cmd" ) > "$tmp" 2>&1
+rc=$?
+raw=$(wc -c < "$tmp")
+if [ "$raw" -gt "$CAP" ]; then
+  head -c "$CAP" "$tmp"
+  printf '\n[bx: sortie tronquée à %s octets sur %s]\n' "$CAP" "$raw"
+  out=$CAP
+else
+  cat "$tmp"
+  out=$raw
+fi
+rm -f "$tmp"
+printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$now" "$qid" "$rc" "$raw" "$out" "$flat" >> "$log"
+exit $rc

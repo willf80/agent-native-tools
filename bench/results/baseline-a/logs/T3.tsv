@@ -1,0 +1,11 @@
+1795971080.803575686	T3	0	2672	2672	sed -n 395,470p crates/core/search.rs
+1795971083.410726581	T3	0	1174	1174	grep -n "search_path\|PatternMatcher\|RustRegex\|PCRE2\|impl.*Matcher" crates/core/search.rs
+1795971083.461440508	T3	0	1464	1464	sed -n 360,395p crates/core/search.rs
+1795971086.800507941	T3	0	200	200	grep -n "impl<.*Matcher for\|impl Matcher for" -r crates/matcher/src crates/regex/src crates/pcre2/src
+1795971086.841111796	T3	0	572	572	grep -n "PatternMatcher::\|EngineChoice\|fn matcher\|fn build_matcher\|Default" crates/core/flags/hiargs.rs | head -40
+1795971089.579196946	T3	0	728	728	sed -n 384,400p crates/core/flags/hiargs.rs
+1795971089.623843228	T3	0	631	631	sed -n 1130,1160p crates/matcher/src/lib.rs
+1795971089.671164518	T3	0	984	984	sed -n 405,440p crates/regex/src/matcher.rs
+1795971089.717207404	T3	0	402	402	grep -n "Default" crates/core/flags/lowargs.rs | head
+1795971091.711615084	T3	0	430	430	grep -n -B2 -A8 "enum EngineChoice" crates/core/flags/lowargs.rs
+1795971091.753250259	T3	0	824	824	sed -n 1160,1200p crates/matcher/src/lib.rs

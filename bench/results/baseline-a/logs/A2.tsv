@@ -1,0 +1,2 @@
+1795971080.803071060	A2	0	426	426	grep -rn "unsafe" --include=*.rs . | grep -v "^./target"
+1795971084.693764453	A2	0	3596	3596	sed -n 36,70p crates/cli/src/hostname.rs; sed -n 240,256p crates/core/flags/hiargs.rs; sed -n 78,90p crates/searcher/src/searcher/mmap.rs; grep -rn "unsafe_code\|unsafe" --include=*.toml --include=*.md . | head

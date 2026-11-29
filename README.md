@@ -1,0 +1,81 @@
+# agent-native-tools
+
+Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
+
+**Status (2026-11-29):** early. One pilot benchmark, one baseline run, one prototype tool. The first result went against our hypothesis, and it is reported here as it came out.
+
+## Hypothesis
+
+Tools made for humans assume that reading is cheap and typing is expensive. For an agent the costs are reversed: every line read consumes context, and every call is a round trip. A search tool that returns classified, structured, budgeted results should let an agent answer the same questions with 2x to 10x fewer tokens and tool calls, at equal or better accuracy.
+
+## What we have found so far
+
+### 1. On a mid-sized repository, plain grep is already enough
+
+We wrote 12 questions about [ripgrep](https://github.com/BurntSushi/ripgrep) (about 58,500 lines of Rust, commit `3e85c6c`), in four families: locating a rule, impact of a change, tracing a flow, and proving an absence. Twelve fresh agents, one per question, were given only `grep`, `find`, `sed` and similar tools through a logging wrapper.
+
+| Measure (median per question) | Value |
+|---|---|
+| Correct answers | 12 of 12 |
+| Tool calls | 4 |
+| Bytes read from the repository | 11,148 |
+| Duration | 20.5 s |
+| Tokens per agent | 80,712 |
+| of which attributable to searching (estimate) | 6,362 (7.9 %) |
+
+Every "grep trap" we had predicted failed to trap the agent. No command output reached the 30,000-byte truncation limit.
+
+### 2. In this harness, most of the token cost is fixed
+
+A linear fit of tokens against bytes read (r = 0.993 over the 12 runs) gives an intercept of about 74,350 tokens: the agent's own prompt and tool definitions, paid before any search happens. Searching added between 1,462 and 13,672 tokens. A perfect search tool could therefore save about 8 % of the total at the median, not half of it.
+
+### 3. One concrete weakness of the classic tools
+
+At least 3 of the 12 answers cited line numbers that were off by 2 to 15 lines. All three came after reading a range with `sed -n`, which prints no line numbers, so the agent counted lines itself.
+
+### 4. A prototype: `gx`
+
+[`gx`](gx/) is a first version of the search tool we would want as an agent: every line numbered, every match classified (definition, call, reference, import, comment, string) and attached to its enclosing symbol, test code separated from production code, output held to a byte budget, and structural questions answered in one call (`gx impls <Trait>`, `gx matches <Enum>`).
+
+On five of the pilot questions, the output of a single `gx` call compared with what the grep agent had read:
+
+| Question | grep agent (bytes, calls) | gx (bytes, calls) |
+|---|---|---|
+| I1 | 12,214 / 4 | 1,844 / 1 |
+| I2 | 4,677 / 2 | 1,274 / 1 |
+| I3 | 16,222 / 3 | 1,420 / 1 |
+| A2 | 4,022 / 2 | 804 / 1 |
+| A3 | 5,545 / 4 | 1,881 / 1 |
+
+**This table is an illustration, not a measurement.** The `gx` commands were chosen by someone who already knew the answers, and `impls` and `matches` were designed after seeing these questions. No agent has been run with `gx` yet.
+
+## What this does and does not show
+
+- It does not show that agent-native tools are useless. It shows that this benchmark is too easy to tell: accuracy is at the ceiling, and search is a small share of the cost.
+- The baseline is one pass per question, so variance is unknown.
+- Answers were graded by the same model that wrote the reference answers, knowing them (not blind). The reference answers were verified by reading the source at the pinned commit, and have not yet been reviewed by a second person. Two of them (I1, I3) make claims about what stops compiling and were not checked by compiling.
+- The raw text of the 12 agent answers was not archived; only the wrapper logs and the grading notes are in this repository.
+- The wrapper wrongly refused one command (a `2>/dev/null` redirection) during question I1, costing that agent one call.
+
+## Next steps
+
+1. Run the same 12 questions with agents that have `gx`, to replace the illustration with a measurement.
+2. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
+3. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
+4. Run 3 to 5 passes per question and grade blind.
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| [`gx/`](gx/) | The prototype tool (Rust, tree-sitter) |
+| [`bench/`](bench/) | Protocol, the logging wrapper, the agent prompt, the questions and the results |
+| [`docs/research-log.md`](docs/research-log.md) | Dated log of what was tried and what came out |
+
+## Who made this
+
+Research by Falone Kouadio Willy, carried out with Claude (Anthropic's AI model), which wrote the bench, ran the agents, wrote `gx` and drafted these documents.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.

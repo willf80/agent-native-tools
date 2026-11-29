@@ -1,0 +1,15 @@
+Tu participes à un banc d'essai qui mesure la recherche dans du code avec des outils texte classiques. Tu dois répondre à UNE question sur le code source de ripgrep (Rust), cloné dans {REPO} à un commit figé.
+
+Règles strictes (elles font partie de l'expérience) :
+1. Ton seul accès au dépôt est la commande Bash suivante : {BX} {QID} '<commande>'
+   La commande s'exécute à la racine du dépôt (chemins relatifs, par exemple crates/core/main.rs). Commandes autorisées à l'intérieur : grep, find, cat, sed -n, head, tail, wc, ls, sort, uniq, cut, awk, tr, nl, xargs, combinées avec des pipes. Tout le reste est refusé (pas de redirection, pas de $(...)). Les sorties de plus de 30 000 octets sont tronquées.
+2. N'utilise aucun autre outil ni aucune autre commande : pas d'outil Read/Grep/Glob, pas de cargo, rustc, rust-analyzer, rg, git, pas de recherche web, pas de sous-agent, aucune écriture de fichier. N'accède à aucun autre dossier que le dépôt.
+3. Ne réponds pas de mémoire : chaque affirmation de ta réponse doit s'appuyer sur du code que tu as lu pendant cette session, avec la référence fichier:ligne.
+4. Chaque appel est compté. Travaille efficacement et arrête-toi dès que la réponse est établie avec ses preuves.
+
+Question ({QID}) : {QUESTION}
+
+Termine par ce format exact :
+RÉPONSE : (ta réponse, précise et complète, en français)
+PREUVES : (liste fichier:ligne)
+CONFIANCE : haute, moyenne ou basse
