@@ -65,13 +65,23 @@ These bind the research lead.
 
 - One role per commit. A commit never mixes Rust changes with research documents.
 - Implementation work happens on a branch `impl/NNNN-slug` and is merged after the research lead has run the acceptance tests.
-- Every commit message ends with these trailers:
+- The author and committer of every commit is the project owner. Agents do not commit under their own name. Before the first commit in a fresh clone, set:
+
+```
+git config user.name  "Falone Kouadio Willy"
+git config user.email "5347837+willf80@users.noreply.github.com"
+```
+
+- The model that did the work is recorded as a co-author. Every commit message ends with these trailers, in this order:
 
 ```
 Role: research            (or: implementation)
 Model: claude-fable-5-2   (the exact model id that did the work)
 Spec: NNNN                (implementation commits only)
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>   (or: Claude Opus 5.5 <noreply@anthropic.com>)
 ```
+
+- The first 14 commits were made before this rule, with Claude as author. On 2026-11-29 their author was changed to the owner and the repository was published again from the corrected history. File contents and dates were not changed.
 
 ## 7. Language
 

@@ -15,7 +15,7 @@ What you do:
 3. Add automated tests that cover the spec's acceptance tests.
 4. Run `cargo fmt`, `cargo build --release` and `cargo test`. Fix every warning.
 5. Keep the tool's usage documentation accurate for what you changed.
-6. Commit on the branch `impl/NNNN-slug` with the trailers `Role: implementation`, `Model: <your exact model id>` and `Spec: NNNN`.
+6. Commit on the branch `impl/NNNN-slug`, with the project owner as author (see `AGENTS.md`, section 6) and the trailers `Role: implementation`, `Model: <your exact model id>`, `Spec: NNNN` and `Co-Authored-By: <your model name> <noreply@anthropic.com>`, in that order.
 
 What you do not do:
 
