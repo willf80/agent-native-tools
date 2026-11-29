@@ -1,6 +1,6 @@
 # 0002 — Small answers in full, `callers`, and help by question
 
-- Status: ready
+- Status: implemented
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-29
 
@@ -623,8 +623,6 @@ None. If an example in this spec contradicts a rule in this spec, stop and repor
 
 ## Implementation notes
 
-To be appended by the implementer.
-
 Implemented on branch `impl/0002-small-answers-callers` by claude-opus-5-5.
 
 Every example of the spec is a golden test on `gx/tests/fixtures/flow/` (`spec2_*`), whose golden file equals the spec text byte for byte. No example was found to contradict a rule. The fixture SHA-256 values are checked by a test (`spec2_fixture_files`, SHA-256 written in the test file, no dependency).
@@ -646,3 +644,16 @@ Points the spec leaves open, with the choice made in the code (to be confirmed o
 11. Acceptance test on `--brief`: because the section B line counts towards the budget, on outputs cut by the budget the `budget reached` line can move by one group as well.
 12. `callers` with no name, or with a name ending in `::`, is a usage error: `callers needs a function name (name or Owner::name)`, exit 2.
 13. Section F: `matches!` and `if-let` rows print the pattern as written (`Self::…`).
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-29. `cargo fmt --check`, the release build and the 53 tests pass with no warning. The 19 examples of this spec were reproduced byte for byte by a script that does not use the implementer's tests, and the three fixture files match their SHA-256. The four golden files that changed on `mini` were read one by one: each changes only for section A, B or G.
+
+Rulings on the 13 points:
+
+- Points 1, 3, 4, 5, 6, 8, 9, 10, 12 and 13: accepted as implemented. They become the specified behaviour.
+- Point 2 (`callers --no-tests` at level 2 and beyond counts test call sites without listing them and without saying so): accepted for now, and recorded as a gap. A count that exceeds what is listed, with no line to explain it, goes against the rule that the tool says what it left out. To be closed by the next spec that touches `callers`.
+- Point 7 (`gx show src/store.rs src/nope.rs` prints only the missing-file line; the first file is read as a path and silently not shown): this follows from spec 0001 section A and is not the implementer's doing, but it is the same kind of silence. Recorded as a gap.
+- Point 11: the acceptance test on `--brief` was worded too strongly. Since the section B line counts towards the budget, an output that the budget cuts can lose one more group. That is the behaviour section B specifies; the acceptance test should have said so.
+
+No example contradicted a rule this time.

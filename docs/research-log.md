@@ -256,6 +256,27 @@ What `gx` did deliver is speed, 1.43x less wall-clock time, which the pre-regist
 
 **Change of measure.** The primary metric becomes search-attributable tokens over the questions graded exact in both conditions, reported with the number of such questions. An answer that skips a needed step no longer counts as a cheaper answer. This will be pre-registered with a new held-out set before the next run.
 
+## 2026-11-29 — Spec 0002 implemented and accepted
+
+[Spec 0002](specs/0002-small-answers-callers.md), written by the research lead and implemented by Claude Opus 5.5 (about 192,000 tokens, 12 minutes), merged after acceptance. What it changes is listed in the spec; the review and the rulings on the 13 points the implementer raised are at its end.
+
+**One decision reversed while writing the spec.** The direction entry above announced a `next:` line at the end of replies. It is not in the spec. A hint on every reply costs bytes on every reply, and nothing measured says agents would follow it. The help text, which the agent reads once, now starts from the question ("Who calls a function, and when?") and names the command. Where a reply is a dead end or was cut, the tool does say what to run next.
+
+**Three defects found by running the tool on a scratch fixture**, none of them seen by the bench: calls inside macro arguments tagged `ref`; `gx matches` blind to `Self::` patterns, so that it could report "0 break" for an enum whose own `impl` has an exhaustive match; and `gx show <file>` refusing to show a file. The first two are wrong answers, which matter more than missing features.
+
+**Replay, on the development set.** The 44 commands that the `gx` subjects ran on helix, run again with both builds: 146,371 bytes before, 150,264 after (+2.7 %). So an agent that changes nothing in its habits pays slightly more.
+
+**What the new build prints for the points the answers had lost**, checked by hand on helix:
+
+- T1, the function skipped in the middle of a chain: `gx callers get_diff_base` returns the three definitions and the four production call sites, the skipped one included, in 1,424 bytes and 0.57 s.
+- A1, the comment that was counted and not listed: `gx search fully_trusted` now lists it with its line.
+- I2 and I3, the namesakes never mentioned: the searches for `find_workspace` and `FileChange` now carry a line naming `find_workspace_in`, `FileChangeType`, `FileChanged`.
+- T2 and one point of T3 (who consumes a channel, who dispatches an event) are not addressed; following a value is out of scope of this spec.
+
+None of this is a measurement. These are the questions the design was drawn from, so they can only show that the tool does what it was built to do. Whether an agent uses it that way is the next run's question.
+
+**Next.** A new held-out set on a third repository, larger than helix, with the measure announced above: search-attributable tokens over the questions graded exact in both conditions. To be pre-registered before any run.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

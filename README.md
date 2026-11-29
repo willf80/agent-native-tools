@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early, and so far the hypothesis is not supported. On questions the tool was not built from, `gx` saved 12 % of search-related tokens (1.13x fewer), far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
+**Status (2026-11-29):** early, and so far the hypothesis is not supported. A second version of the tool, built from what the last run showed, is implemented and not yet measured. On questions the tool was not built from, `gx` saved 12 % of search-related tokens (1.13x fewer), far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -37,7 +37,7 @@ At least 3 of the 12 answers cited line numbers that were off by 2 to 15 lines. 
 
 [`gx`](gx/) is a first version of the search tool we would want as an agent: every line numbered, every match classified (definition, call, reference, import, comment, string) and attached to its enclosing symbol, test code separated from production code, output held to a byte budget, and structural questions answered in one call (`gx impls <Trait>`, `gx matches <Enum>`).
 
-Since then `gx` has stopped being "grep with better output". It is designed from a written account of how an agent reads ([`docs/design/principles.md`](docs/design/principles.md)), and its first spec added look-up by symbol name, several files and commands in one call, and structural context: `gx search <pattern> --why` prints the conditions and early exits that lead to each match. Those additions have not yet been measured with agents.
+Since then `gx` has stopped being "grep with better output". It is designed from a written account of how an agent reads ([`docs/design/principles.md`](docs/design/principles.md)), and its first spec added look-up by symbol name, several files and commands in one call, and structural context: `gx search <pattern> --why` prints the conditions and early exits that lead to each match. Section 6 measures those additions. A second spec followed from that measurement; see section 7.
 
 On five of the pilot questions, the output of a single `gx` call compared with what the grep agent had read:
 
@@ -81,6 +81,18 @@ A second repository (helix, about 109,000 lines), 12 questions written by an age
 
 The 2x threshold is missed, and `gx` gave less complete answers: it reads less, and what it skipped was sometimes needed. Its gain is real only on absence questions (1.96x). The feature expected to matter most for tracing, `--why`, was used by none of the twelve agents. The one clear advantage is time: the `gx` agents finished in 30 % less time. One grep run produced no answer because the session's permission classifier blocked it three times, so the comparison is on 11 questions, not 12. Details in [`bench/results/heldout-helix-1/`](bench/results/heldout-helix-1/).
 
+### 7. A second version, built from what the agents did, not yet measured
+
+In that run the agents used `gx` the way they use grep: search, then read line ranges. Options and commands they had never seen stayed unused, and five of the six answers that lost a grade lacked something the tool could have put in front of them. The [second spec](docs/specs/0002-small-answers-callers.md) therefore changes defaults instead of adding options:
+
+- a search with at most 10 hit lines is printed in full: comment and string hits listed, conditions and early exits shown;
+- a search says which identifiers it matched, or which similar identifiers an exact name left out;
+- `gx callers <name>` lists call sites with their conditions, then who calls those callers, and says when a name is shared by several functions instead of guessing;
+- a call written inside a macro's arguments is tagged as a call, and `gx matches` sees `Self::` patterns; both were wrong before;
+- the help text starts from the question an agent has, not from the list of commands.
+
+Replaying the 44 commands the agents had run on helix, the new build returns 2.7 % more bytes. That is the price of the new defaults when the agent changes nothing in how it works. Whether agents now answer more completely, or with fewer calls, is not known: the helix questions informed this design, so they cannot measure it. That needs a new set of questions on another repository.
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -91,7 +103,7 @@ The 2x threshold is missed, and `gx` gave less complete answers: it reads less, 
 
 ## Next steps
 
-1. Find out why agents did not use the features built for them, and make the tool lead an agent to the right command instead of relying on a help text.
+1. Measure the second version on a new held-out set of questions, on a repository neither version was designed from.
 2. Measure cost at equal completeness, not bytes read: an answer that skips a needed step is not cheaper, it is unfinished.
 3. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
 4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
