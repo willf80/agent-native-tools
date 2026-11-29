@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# bx — measured shell access for benchmark condition A.
+# bx — measured shell access for a benchmark condition.
 # usage: bx <QID> '<command>'
 # Runs an allow-listed read-only command at the root of the repository under
 # test, truncates long output, and appends one TSV line per call to the
 # question's log.
 #   BX_REPO    repository under test (required)
 #   BX_LOGDIR  where logs are written (default: ./bx-logs)
+#   BX_ALLOWED comma-separated allow-list replacing the default (e.g. "gx")
 set -u
 REPO=${BX_REPO:?set BX_REPO to the repository under test}
 TOOLS=$(cd "$(dirname "$0")" && pwd)
@@ -23,7 +24,7 @@ log="$LOGDIR/$qid.tsv"
 flat=$(printf '%s' "$cmd" | tr '\t\n' '  ')
 now=$(date +%s.%N)
 
-reason=$(python3 -I "$TOOLS/bx_check.py" "$cmd")
+reason=$(BX_ALLOWED=${BX_ALLOWED:-} python3 -I "$TOOLS/bx_check.py" "$cmd")
 if [ $? -ne 0 ]; then
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$now" "$qid" "REFUSED" 0 0 "$flat" >> "$log"
   echo "bx: commande refusée ($reason)" >&2

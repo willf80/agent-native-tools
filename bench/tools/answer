@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# answer — archive a bench subject's final answer verbatim.
+# usage: answer <QID> <<'END' ... END
+#   BX_ANSWERDIR  where answers are written (default: ./bx-answers)
+set -u
+if [ $# -ne 1 ] || ! printf '%s' "$1" | grep -Eq '^[LITAX][0-9]$'; then
+  echo "usage: answer <QID> <<'END' ... END" >&2
+  exit 64
+fi
+dir=${BX_ANSWERDIR:-$PWD/bx-answers}
+mkdir -p "$dir"
+out="$dir/$1.md"
+if [ -e "$out" ]; then
+  echo "answer: $1 already recorded; an answer is given once" >&2
+  exit 65
+fi
+cat > "$out"
+echo "answer: recorded ($(wc -c < "$out") bytes)"

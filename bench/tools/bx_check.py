@@ -1,8 +1,9 @@
-"""Validate a shell command for benchmark condition A (grep/find/file reading only).
+"""Validate a shell command against the allow-list of a benchmark condition.
 
 Usage: python3 -I bx_check.py '<command>'
 Exit 0 if allowed; exit 1 and print the reason otherwise.
 """
+import os
 import re
 import shlex
 import sys
@@ -12,6 +13,10 @@ ALLOWED = {
     "sort", "uniq", "cut", "awk", "tr", "nl", "xargs", "cd", "echo", "tac",
     "basename", "dirname", "column", "paste", "comm", "true", "printf",
 }
+# BX_ALLOWED (comma-separated) replaces the default list, e.g. BX_ALLOWED=gx
+# for the condition where the agent only has gx.
+if os.environ.get("BX_ALLOWED"):
+    ALLOWED = {c.strip() for c in os.environ["BX_ALLOWED"].split(",") if c.strip()}
 OPS = {"|", "||", "&&", ";", "&", "|&"}
 PUNCT = set("();<>|&")
 

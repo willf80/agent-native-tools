@@ -87,6 +87,38 @@ Totals over the 12 runs: 42 tool calls, 136,188 bytes read, 961,806 tokens, 233 
 
 **Costs to watch.** The spec becomes the bottleneck: an ambiguous spec produces the wrong tool. Each handoff starts an agent cold. And the rules are conventions, not a technical lock.
 
+## 2026-11-29 — Pre-registration: gx run 1 on the pilot set
+
+Written and committed before the run.
+
+**What is run.** The same 12 pilot questions, the same model (Claude Sonnet), one fresh agent per question, one pass. The agent's only access to the repository is `gx` (version 0, initial commit), through the same wrapper with the allow-list set to `gx` alone. Prompt: [`bench/prompts/condition-gx.fr.txt`](../bench/prompts/condition-gx.fr.txt), which includes the output of `gx help`.
+
+**This is a development set, not a test.** `gx` was designed after these questions were written. `impls` came from I1 and A3, `matches` from I3, and the classification and test detection in `search` from I2, A1 and A2. A gain measured here says the tool fits these questions. A claim that `gx` helps in general needs questions that played no part in its design.
+
+**Metrics.**
+
+- Correctness against the reference answers, same grades as the baseline.
+- Bytes read: output delivered to the agent, summed from the wrapper log.
+- Tool calls reported by the harness, minus the one call that records the answer.
+- Search-attributable tokens: agent tokens minus 74,350, the fixed cost estimated on the baseline. The same constant is used for both conditions, so the longer gx prompt is charged to gx.
+- Total agent tokens and duration, for the record.
+
+**Why not total tokens.** Total tokens cannot halve on this bench. With 74,350 of a median 80,712 tokens fixed, a search that cost nothing would give 1.09x.
+
+**Threshold for "2x on the development set".** Median search-attributable tokens at or below 3,181 (half of the baseline's 6,362), with correctness not below the baseline's 12 of 12.
+
+**Predictions.**
+
+| Metric | Baseline median | Predicted with gx |
+|---|---|---|
+| Correct answers | 12 of 12 | 11 or 12; T3 is the most at risk, since gx does not resolve types |
+| Bytes read | 11,148 | 2,800 to 5,600 (2x to 4x less) |
+| Tool calls | 4 | 2 to 3 |
+| Search-attributable tokens | 6,362 | 2,500 to 4,200 (1.5x to 2.5x less) |
+| Total tokens | 80,712 | 3 % to 6 % less |
+
+**Differences from the baseline protocol.** The subject records its answer with `bench/tools/answer` and ends with a single word, so that answers are archived verbatim; the baseline subjects gave the answer as their final message and it was not archived. This adds one tool call, which is subtracted, and a few seconds of duration, which is not corrected. Grading is again done by the author of the reference answers, not blind.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.
