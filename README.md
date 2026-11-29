@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early. One pilot benchmark, one baseline run, one prototype tool, one run of that tool on the questions it was built from. The first result went against our hypothesis, and it is reported here as it came out.
+**Status (2026-11-29):** early, and so far the hypothesis is not supported. On questions the tool was not built from, `gx` saved 19 % of search-related tokens, far from the 2x target, and its answers were less complete than grep's. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -66,6 +66,20 @@ The same 12 questions, the same model, with `gx` as the agent's only access to t
 
 The pre-registered threshold, a 2x cut in the median, is met narrowly. We do not count it as a 2x gain: the total moved by 1.37x, only two questions reach 2x on their own and both are ones a `gx` command was designed from, three questions cost more with `gx`, and tracing questions did not improve at all (1.07x). These 12 questions are a development set; `gx` was built after reading them. Details in [`bench/results/gx-run-1/`](bench/results/gx-run-1/).
 
+### 6. First measurement on questions the tool was not built from
+
+A second repository (helix, about 109,000 lines), 12 questions written by an agent that knew nothing of `gx`, the tool frozen after its first spec, answers graded blind. Threshold and predictions were pushed before the run.
+
+| On the 9 questions answered in both conditions | grep | gx |
+|---|---|---|
+| Exact answers | 8 | 5 |
+| Partial answers | 1 | 4 |
+| Search-attributable tokens, total | 80,041 | 67,466 (1.19x fewer) |
+| Tool calls, total | 34 | 29 |
+| Agent tokens, total | 703,180 | 708,542 |
+
+The 2x threshold is missed, and `gx` gave less complete answers: it reads less, and what it skipped was sometimes needed. Its gain is real only on absence questions (1.96x). The feature expected to matter most for tracing, `--why`, was used by none of the twelve agents. Three grep runs produced no answer because the session's permission classifier blocked them, so the comparison is on 9 questions, not 12. Details in [`bench/results/heldout-helix-1/`](bench/results/heldout-helix-1/).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -76,8 +90,8 @@ The pre-registered threshold, a 2x cut in the median, is met narrowly. We do not
 
 ## Next steps
 
-1. Give `gx` something for tracing a flow, through a spec handed to the Rust implementer.
-2. Write a held-out question set that plays no part in tool design, and measure both conditions on it.
+1. Find out why agents did not use the features built for them, and make the tool lead an agent to the right command instead of relying on a help text.
+2. Measure cost at equal completeness, not bytes read: an answer that skips a needed step is not cheaper, it is unfinished.
 3. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
 4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
 5. Run 3 to 5 passes per question and grade blind.

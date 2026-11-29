@@ -1,0 +1,2 @@
+1795977462.504106673	A1	0	571	571	gx search "fully_trusted" --budget 12000
+1795977464.729450376	A1	0	4171	4171	gx show helix-loader/src/workspace_trust.rs 150-215 + search "WorkspaceTrust::" --no-tests --budget 9000

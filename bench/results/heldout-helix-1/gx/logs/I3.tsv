@@ -1,0 +1,2 @@
+1795977462.165796688	I3	0	4172	4172	gx search "FileChange" --no-tests + matches FileChange
+1795977465.205150285	I3	0	4705	4705	gx show helix-vcs/src/status.rs 1-32 + show helix-vcs/src/git.rs 148-220

@@ -1,0 +1,4 @@
+1795977462.862060237	T1	0	2708	2708	gx search "gix::open|open::Options|Trust::|trust" helix-vcs/src --no-tests --budget 9000
+1795977465.000324586	T1	0	9373	9373	gx show helix-vcs/src/git.rs:96-145 + search "trust_full|is_trusted|fn trust|workspace_trust|WorkspaceTrust" helix-view helix-term --no-tests --budget 9000
+1795977467.664636402	T1	0	4608	4608	gx show helix-view/src/editor.rs:2085-2105 helix-view/src/editor.rs:440-472 + outline helix-loader/src/workspace_trust.rs
+1795977469.763561995	T1	0	6966	6966	gx show helix-loader/src/workspace_trust.rs:30-135 helix-loader/src/workspace_trust.rs:222-250 helix-loader/src/workspace_trust.rs:341-370

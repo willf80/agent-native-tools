@@ -211,6 +211,31 @@ The research lead expects the threshold to be missed. Tracing is still mostly re
 
 **After the run** these questions stop being held out: whatever is learned from their logs will inform the next spec, and the next evaluation needs a new set.
 
+## 2026-11-29 — Held-out run 1: result
+
+Full tables: [`bench/results/heldout-helix-1/`](../bench/results/heldout-helix-1/).
+
+**Result.** The threshold is missed on both criteria. On the nine questions answered in both conditions, `gx` used 1.19x fewer search-attributable tokens than grep (80,041 against 67,466; threshold 2.0x), and gave 5 exact and 4 partial answers where grep gave 8 exact and 1 partial. Graded blind.
+
+**The comparison is incomplete.** Three grep runs (L1, I3, T3) have no answer: the permission classifier of the session running the bench blocked their first command, twice. They were not launched a third time. The run also had to be split in two batches with different fixed costs, each calibrated separately.
+
+**What it says about gx.**
+
+- It reads less and answers less. The grades it lost were lost on steps the answer skipped, not on errors.
+- Its gain is in absence questions (1.96x). Tracing gained 1.21x; localisation and impact cost slightly more than with grep.
+- `--why` was used by no subject, `def` and `show` by name by two of twelve. `+` batching was used by ten.
+- Total agent tokens are unchanged (0.99x): the fixed cost dominates, as on the pilot.
+
+**What it says about the method.**
+
+- The prediction that the threshold would be missed held. The predictions about which features agents would adopt were wrong in both directions.
+- A feature that exists is not a feature that is used. The subjects learn the tool from about 1,400 bytes of help text, once. Designing a capability and getting an agent to reach for it are two separate problems, and spec 0001 only addressed the first.
+- Fewer bytes read is not a goal in itself. The measure that matters is cost at equal completeness, and the bench now shows the two can pull apart.
+
+**Decisions left to the owner.** Whether to obtain the three missing grep answers, which needs the bench commands to be allowed in the session's permissions. And whether `CLAUDE.md` should name the bench-subject role, which `AGENTS.md` defines but the summary omits; some subjects read the summary as telling them to stop.
+
+**These questions are no longer held out.** The next evaluation needs a new set.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.

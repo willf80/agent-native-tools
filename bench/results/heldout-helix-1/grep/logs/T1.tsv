@@ -1,0 +1,5 @@
+1795977091.079855654	T1	0	7878	7878	grep -rniE "trust" --include=*.rs . | grep -iE "gix|git|open|ThreadSafe|Trust" | grep -iE "helix-vcs|gix|trust" | head -80
+1795977095.541521493	T1	0	5517	5517	grep -rnE "trust_full|TrustQuery::Git|fn open_repo|gix::open|ThreadSafeRepository|Trust::|open_opts|trust" helix-vcs/src helix-view/src/document.rs helix-view/src/editor.rs | head -60
+1795977095.665922055	T1	0	3059	3059	grep -nE "Git|enum TrustQuery|fn query|fn query_current|fn status|demote|Level|Default|default|Insecure|insecure|Prompt|Restricted|Untrusted" helix-loader/src/workspace_trust.rs | head -120
+1795977097.954931211	T1	0	8070	8070	sed -n "50,125p;222,250p;344,356p" helix-loader/src/workspace_trust.rs; sed -n "94,146p" helix-vcs/src/git.rs; sed -n "1336,1380p" helix-view/src/document.rs; grep -rn "fn doc_trust_full" -A12 helix-term/src/commands/typed.rs
+1795977100.014041262	T1	0	1538	1538	grep -rn "TrustQuery::Git" -B6 -A4 helix-view/src/editor.rs; sed -n "122,135p" helix-loader/src/workspace_trust.rs; grep -n "trust_full\|get_diff_base" helix-view/src/editor.rs helix-view/src/document.rs | head

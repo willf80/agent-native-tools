@@ -1,0 +1,4 @@
+1795977090.842624346	L2	0	992	992	grep -rniE "indent" --include=*.rs -l . | head -50
+1795977094.377291235	L2	0	10273	10273	grep -nE "indent_style|IndentStyle|auto_detect_indent|auto_detect|guess_indent|indent_heuristic|tab_width|DEFAULT_INDENT" helix-view/src/document.rs helix-core/src/indent.rs helix-core/src/editor_config.rs
+1795977096.867799343	L2	0	6594	6594	sed -n "1270,1295p" helix-view/src/document.rs; echo ----; sed -n "74,196p" helix-core/src/indent.rs; echo ----; sed -n "108,130p" helix-core/src/editor_config.rs
+1795977100.297064103	L2	0	1585	1585	grep -n "MAX_INDENT: u8\|detect_indent_and_line_ending\|editor_config = \|editor_config.enable\|fn from_str" helix-core/src/indent.rs helix-view/src/document.rs helix-view/src/editor.rs; sed -n "34,48p" helix-core/src/indent.rs

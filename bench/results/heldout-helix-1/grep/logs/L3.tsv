@@ -1,0 +1,4 @@
+1795977485.516902652	L3	0	277	277	grep -rn "Binary file\|fn is_binary\|content_inspector\|inspect(" --include=*.rs .
+1795977488.677505519	L3	0	3621	3621	sed -n 40,100p helix-term/src/lib.rs; grep -rn "is_binary" --include=*.rs .
+1795977491.008154403	L3	0	5309	5309	sed -n 600,665p helix-term/src/ui/picker.rs; sed -n 1565,1600p helix-term/src/commands.rs; grep -n "read_buffer" helix-term/src/ui/picker.rs
+1795977493.668373874	L3	0	795	795	grep -n "fn global_search\|BinaryDetection\|binary_detection\|SearcherBuilder\|MAX_FILE_SIZE_FOR_PREVIEW\|LargeFile" helix-term/src/commands.rs helix-term/src/ui/picker.rs

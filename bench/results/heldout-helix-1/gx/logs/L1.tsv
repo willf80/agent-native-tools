@@ -1,0 +1,5 @@
+1795977086.911007508	L1	0	1888	1888	gx search "lsp-stop|manually_stopped|ManuallyStopped|stopped_manually|Stopped" --no-tests --budget 12000
+1795977090.237806773	L1	0	622	622	gx def lsp_stop + search "fn stop|fn restart|fn start_client|fn get|fn get_by_name|fn remove|fn find" helix-lsp/src/client.rs --budget 1000
+1795977091.323607291	L1	0	3390	3390	gx search "(?i)(stopped|disabled|manual|suppress|blocked|skip)" helix-lsp/src helix-term/src/commands/typed.rs -k def,ref,call,comment --all --budget 9000
+1795977093.801356559	L1	0	8290	8290	gx show helix-lsp/src/lib.rs:640-760 + show lsp_stop + search "file_event_handler|started_servers|fn restart|Registry::stop|\.stop\(|incoming|remove_by_id|fn start_client|ServerStopped|fn remove" helix-lsp/src helix-term/src helix-view/src -k def,call --budget 7000
+1795977097.097439737	L1	0	3509	3509	gx show remove_by_id + show helix-term/src/application.rs:960-990 + search "inner_by_name" helix-lsp/src/lib.rs --budget 1500

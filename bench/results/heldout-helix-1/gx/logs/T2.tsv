@@ -1,0 +1,7 @@
+1795977462.819118159	T2	0	596	596	gx search "stdout" helix-lsp --no-tests
+1795977464.657306357	T2	0	5263	5263	gx show helix-lsp/src/transport.rs:56-101 + show helix-lsp/src/transport.rs:287-357
+1795977469.383585707	T2	0	2358	2358	gx search "StreamClosed" helix-lsp --no-tests + def Transport::process_server_message + search "Exit\b" helix-lsp helix-term --no-tests -k def,call,ref,use
+1795977472.174627551	T2	0	6306	6306	gx show helix-lsp/src/transport.rs:103-115 + show helix-lsp/src/transport.rs:215-253 + show helix-term/src/application.rs:940-975 + show helix-lsp/src/lib.rs:549-578
+1795977474.257925881	T2	0	4899	4899	gx show helix-term/src/application.rs:975-1000 + search "LanguageServerExited" --no-tests + search "fn remove_by_id|remove_by_id\(" helix-lsp helix-view helix-term --no-tests + show helix-term/src/application.rs:777-800
+1795977476.629882533	T2	0	3416	3416	gx show helix-lsp/src/lib.rs:605-619 + search "handle_language_server_message|incoming" helix-term/src/application.rs helix-lsp/src/lib.rs helix-lsp/src/client.rs --no-tests + show helix-term/src/handlers/document_highlight.rs:177-190 + show helix-lsp/src/transport.rs:159-171
+1795977478.676146482	T2	0	1528	1528	gx show helix-term/src/application.rs:660-678 + show helix-lsp/src/lib.rs:640-648

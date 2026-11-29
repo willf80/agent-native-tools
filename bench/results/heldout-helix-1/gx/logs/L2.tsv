@@ -1,0 +1,3 @@
+1795977087.177327721	L2	0	9002	9002	gx search "indent" --no-tests -k def,call --budget 9000
+1795977088.974836134	L2	0	9929	9929	gx show helix-view/src/document.rs:1275-1305 + show helix-core/src/indent.rs:60-200 + show helix-view/src/document.rs:814-860
+1795977090.685672597	L2	0	2862	2862	gx search "DEFAULT_INDENT|MAX_INDENT" --no-tests -k def,use,ref --budget 4000 + show helix-core/src/indent.rs:1-30

@@ -1,0 +1,4 @@
+1795977462.444964924	T3	0	966	966	gx search "after-delay|AfterDelay|after_delay" --no-tests
+1795977464.339381828	T3	2	1426	1426	gx show helix-term/src/handlers/auto_save.rs + show helix-view/src/editor.rs:988-1020
+1795977466.207645177	T3	0	5008	5008	gx show helix-term/src/handlers/auto_save.rs 1-140 + search "DEFAULT_AUTO_SAVE_DELAY" --no-tests
+1795977468.976873561	T3	0	4314	4314	gx show write_all_impl

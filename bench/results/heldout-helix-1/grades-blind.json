@@ -1,0 +1,151 @@
+[
+ {
+  "label": "R01",
+  "key_points": ["right", "right", "right", "right", "missing"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "All three breaking matches and the silent producer `status` are correct, but the unrelated namesakes `FileChangeType` and `Event::FileChanged` are never mentioned."
+ },
+ {
+  "label": "R02",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every key point is stated correctly; the remark about the global-search preview going through the picker is flagged as an inference and does not contradict the reference."
+ },
+ {
+  "label": "R03",
+  "key_points": ["right", "right", "missing", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Full chain is correct except that `Editor::wait_event` is not named; the answer says it did not read the code turning `Registry::incoming` into `EditorEvent::LanguageServerMessage`."
+ },
+ {
+  "label": "R04",
+  "key_points": ["right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that neither method is called and that each name appears only at its definition, layout.rs:101 and layout.rs:107."
+ },
+ {
+  "label": "R05",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every key point is stated correctly; the picker preview function is located by file and lines rather than by the name `get_preview`."
+ },
+ {
+  "label": "R06",
+  "key_points": ["right", "missing", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Correct on the decision, `open_repo`, the `Servers` default and `Trust::Reduced`, but the boolean's path skips the intermediate `DiffProvider::get_diff_base` hop."
+ },
+ {
+  "label": "R07",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Complete chain including `Editor::wait_event`; some transport.rs line numbers are approximate but functions and facts are right."
+ },
+ {
+  "label": "R08",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points correct; the `DiffProvider::get_diff_base` hop is not named but is located by its line (lib.rs:113), which was accepted."
+ },
+ {
+  "label": "R09",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, precedence order, `DEFAULT_INDENT = Tabs`, the 1000-line limit and the acceptance rule (>= 1 and ratio < 0.66) are all correct."
+ },
+ {
+  "label": "R10",
+  "key_points": ["missing", "missing", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Event, hook, debounce behaviour, default, insert-mode handling and `write_all_impl` options are right, but neither the helix-view dispatch of `DocumentDidChange` nor the `AsyncHook` loop in helix-event/src/debounce.rs is located."
+ },
+ {
+  "label": "R11",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Lists all 13 implementors with correct files, split 11 in helix-term and 2 in helix-view, none in helix-event."
+ },
+ {
+  "label": "R12",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points covered; the exclusivity of the `CallHierarchy` variant's uses is implied by the exhaustive 'what exists' list rather than stated outright."
+ },
+ {
+  "label": "R13",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Correctly explains the empty-vector tombstone left by `stop`, the `None` return in `get`, clearing by `restart_server`, and key removal by `remove_by_id`."
+ },
+ {
+  "label": "R14",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points stated explicitly, including that the only reference to the variant outside its definition is `supports_feature`."
+ },
+ {
+  "label": "R15",
+  "key_points": ["wrong", "right", "right", "right", "missing", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Opens by claiming 13 call sites although it enumerates the correct 11, and does not say that helix-term/src/commands.rs imports the function through the helix-core re-export."
+ },
+ {
+  "label": "R16",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [
+   "Closing file tally is wrong: says 9 distinct files across helix-term and helix-view (the listed impls span 11) and 3 helix-term/handlers files outside completion (the list shows 6)."
+  ],
+  "note": "All 13 implementors are listed with correct files and crate split; only the closing file count is garbled."
+ },
+ {
+  "label": "R17",
+  "key_points": ["right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that neither method is called and that the only occurrences are the definitions at layout.rs:101 and layout.rs:107."
+ },
+ {
+  "label": "R18",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, precedence order, Tabs fallback, 1000-line limit and the acceptance rule are all correct."
+ },
+ {
+  "label": "R19",
+  "key_points": ["right", "right", "missing", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Callers, grammar and health constructions and the inaccurate doc comment are right, but it never says that grammar.rs mentions `fully_trusted` in a comment (it only cites an unlocated 'doc comment')."
+ },
+ {
+  "label": "R20",
+  "key_points": ["right", "right", "right", "right", "missing", "missing"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The 11 sites and the use of the boolean are correct, but it does not say commands.rs imports via the helix-core re-export and never addresses the `find_workspace_in` call sites."
+ },
+ {
+  "label": "R21",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points correct, including the grammar.rs comment and the health/main constructions from user configuration."
+ }
+]

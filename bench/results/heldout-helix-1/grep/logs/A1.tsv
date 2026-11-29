@@ -1,0 +1,2 @@
+1795977468.731703729	A1	0	4139	4139	grep -rn "fully_trusted\|WorkspaceTrust" --include=*.rs . | head -100
+1795977471.484659633	A1	0	3880	3880	sed -n 170,195p helix-loader/src/workspace_trust.rs; echo ----; sed -n 250,292p helix-loader/src/grammar.rs; echo ----; sed -n 10,18p helix-term/src/health.rs; echo ----; sed -n 205,212p helix-term/tests/test/helpers.rs; sed -n 415,421p helix-term/tests/test/helpers.rs

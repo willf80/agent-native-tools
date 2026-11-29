@@ -1,0 +1,3 @@
+1795977092.344580668	I2	0	1424	1424	grep -rn "find_workspace\b" --include=*.rs .
+1795977096.252398281	I2	0	3763	3763	sed -n "284,292p" helix-view/src/expansion.rs; echo ---; sed -n "80,86p;" helix-lsp/src/client.rs; grep -n "workspace_is_cwd" helix-lsp/src/client.rs helix-lsp/src/lib.rs; echo ---; sed -n "895,925p" helix-lsp/src/lib.rs; echo ---; sed -n "250,285p" helix-loader/src/lib.rs
+1795977098.903088275	I2	0	1406	1406	sed -n "74,80p;88,94p" helix-lsp/src/client.rs; echo ---; sed -n "1020,1030p" helix-lsp/src/lib.rs; grep -rn "find_workspace" --include=*.rs --include=*.md . | grep -v "find_workspace\b" | head

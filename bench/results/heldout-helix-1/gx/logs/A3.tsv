@@ -1,0 +1,2 @@
+1795977462.228341656	A3	0	6596	6596	gx search "prepare_call_hierarchy|incoming_calls|outgoing_calls|call_hierarchy|CallHierarchy" --no-tests --budget 12000
+1795977465.135740503	A3	0	1145	1145	gx search "call_hierarchy_incoming|call_hierarchy_outgoing|prepare_call_hierarchy|LanguageServerFeature::CallHierarchy" --budget 6000 + search -i "call.?hierarch" --all -k comment,string,text,use helix-term helix-view helix-core book

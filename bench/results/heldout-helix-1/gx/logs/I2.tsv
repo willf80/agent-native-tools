@@ -1,0 +1,3 @@
+1795977086.568142219	I2	0	1877	1877	gx search "find_workspace\b" --no-tests --budget 12000
+1795977088.972370420	I2	0	7504	7504	gx show helix-view/src/expansion.rs:280-296 helix-lsp/src/client.rs:80-135 helix-lsp/src/lib.rs:896-965 + search "workspace_is_cwd" --no-tests
+1795977091.279957080	I2	0	3764	3764	gx show helix-loader/src/lib.rs:245-290 helix-lsp/src/lib.rs:981-1035

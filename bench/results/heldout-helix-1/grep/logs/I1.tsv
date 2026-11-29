@@ -1,0 +1,3 @@
+1795977090.857763138	I1	0	2554	2554	grep -rn "AsyncHook" --include=*.rs .
+1795977095.317713756	I1	0	2028	2028	sed -n 10,40p helix-event/src/debounce.rs; sed -n 26,32p helix-term/src/ui/picker/handlers.rs; grep -rnE "^\s*for .*(Hook|Handler)" --include=*.rs helix-term/src/ui/picker/handlers.rs; grep -rn "AsyncHook" --include=*.md --include=*.toml .
+1795977099.089362480	I1	0	2307	2307	grep -rn -A1 "AsyncHook for\|AsyncHook$" --include=*.rs helix-term helix-view | grep -v "^--"

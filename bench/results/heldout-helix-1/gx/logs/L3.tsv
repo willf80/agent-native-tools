@@ -1,0 +1,5 @@
+1795977087.947721965	L3	0	237	237	gx search "Binary file" --all
+1795977089.725042153	L3	0	1165	1165	gx search "CachedPreview::Binary|fn is_binary|is_binary|content_inspector|inspect\(" --no-tests
+1795977091.782833755	L3	0	7594	7594	gx show helix-term/src/lib.rs:50-80 + show helix-term/src/ui/picker.rs:600-660 + show helix-term/src/commands.rs:1578-1596 + search "is_binary|read_buffer" helix-term/src/commands/ helix-term/src/ui/
+1795977093.945797267	L3	0	1471	1471	gx search "binary|MAX_FILE_SIZE_FOR_PREVIEW" helix-term/src/commands.rs helix-term/src/ui/picker.rs -i --all
+1795977095.732887580	L3	0	673	673	gx show helix-term/src/commands.rs:2652-2664
