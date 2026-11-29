@@ -49,10 +49,20 @@ macro_rules! golden {
 
 // Commands whose output the spec pins without giving an example
 // (spec 0001, "Code organisation and tests", item 4). Generated from the build.
-golden!(outline_lib_reader, "mini", 0, ["outline", "src/lib.rs", "src/reader.rs"]);
+golden!(
+    outline_lib_reader,
+    "mini",
+    0,
+    ["outline", "src/lib.rs", "src/reader.rs"]
+);
 golden!(matches_mode, "mini", 0, ["matches", "Mode"]);
 golden!(search_scan, "mini", 0, ["search", "scan_"]);
 golden!(search_reader_all, "mini", 0, ["search", "Reader", "--all"]);
-golden!(search_reader_no_tests, "mini", 0, ["search", "Reader", "--no-tests"]);
+golden!(
+    search_reader_no_tests,
+    "mini",
+    0,
+    ["search", "Reader", "--no-tests"]
+);
 golden!(show_v0_symbol, "mini", 0, ["show", "src/reader.rs", "map"]);
 golden!(show_v0_range, "mini", 0, ["show", "src/reader.rs", "6-9"]);
