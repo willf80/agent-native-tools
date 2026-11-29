@@ -71,10 +71,12 @@ On five of the pilot questions, the output of a single `gx` call compared with w
 | [`gx/`](gx/) | The prototype tool (Rust, tree-sitter) |
 | [`bench/`](bench/) | Protocol, the logging wrapper, the agent prompt, the questions and the results |
 | [`docs/research-log.md`](docs/research-log.md) | Dated log of what was tried and what came out |
+| [`docs/specs/`](docs/specs/) | Specs handed from the research lead to the Rust implementer |
+| [`AGENTS.md`](AGENTS.md) | Rules for the AI agents working here: who does what, and research integrity |
 
 ## Who made this
 
-Research by Falone Kouadio Willy, carried out with Claude (Anthropic's AI model), which wrote the bench, ran the agents, wrote `gx` and drafted these documents.
+Research by Falone Kouadio Willy, carried out with Claude (Anthropic's AI models). Everything in the initial commit, `gx` included, was written by Claude Fable. Since 2026-11-29 the work is split: Claude Fable does the research and the documents, Claude Opus 5.5 writes the Rust code. See [`AGENTS.md`](AGENTS.md).
 
 ## License
 

@@ -77,6 +77,16 @@ Totals over the 12 runs: 42 tool calls, 136,188 bytes read, 961,806 tokens, 233 
 
 **Limit by design.** `gx` reads syntax, not types. T3 (which `Matcher` implementation actually runs in `search_path`) is out of its reach; that needs rust-analyzer.
 
+## 2026-11-29 — Division of work between models
+
+**Decision (project owner).** From now on, plans, scientific and algorithmic research, analysis and every document are done by Claude Fable; the Rust source of the tools is written by Claude Opus 5.5. The rules are in [`AGENTS.md`](../AGENTS.md).
+
+**Basis.** The owner judges Opus 5.5 the best suited to writing Rust. This project has no measurement for or against that; it is recorded as a decision. `gx` version 0 was written by Fable before the rule.
+
+**What the split is expected to fix.** Two weaknesses already noted in this log come from one agent holding every role: `gx impls` and `gx matches` were designed after seeing the questions they were then tried on, and the baseline was graded by the author of the reference answers. With the split, the implementer builds from a spec and does not read the benchmark questions, and the rules add a held-out question set, archived raw answers and blind grading where possible.
+
+**Costs to watch.** The spec becomes the bottleneck: an ambiguous spec produces the wrong tool. Each handoff starts an agent cold. And the rules are conventions, not a technical lock.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.
