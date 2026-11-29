@@ -449,7 +449,29 @@ None. If an example in this spec contradicts a rule in this spec, stop and repor
 
 ## Implementation notes
 
-(appended by the implementer)
+Implemented on branch `impl/0001-names-context-batching` by claude-opus-5-5. All twelve examples of this spec are golden tests whose golden files equal the text above byte for byte (`gx/tests/golden/spec_*.out`). The fixture files have the SHA-256 values given.
+
+Layout: `gx/src/main.rs` (dispatch, batching, help), `opts.rs`, `files.rs` (walking, reading, test files), `symbols.rs`, `classify.rs`, `query.rs` (section A), `render.rs`, and one module per command in `gx/src/commands/` (`why.rs` is `search --why`). Tests: `gx/tests/golden.rs`; a second fixture, `gx/tests/fixtures/many/`, written for the candidate-list and nested-match tests.
+
+Golden files generated from the build, not given by the spec (to review): `outline_lib_reader`, `matches_mode`, `search_scan`, `search_reader_all`, `search_reader_no_tests`, `show_v0_symbol`, `show_v0_range` (item 4; first blessed from version 0, then only the ` · searched` suffix changed on the four whose header gained it), `show_candidates`, `show_inner_dropped`, `def_many` (fixture `many`), `show_bare_range_needs_one_file` (empty stdout, exit 2), `batch_all_ok`, `help`.
+
+Points the spec does not settle. Each was implemented as stated here and needs a decision from the research lead:
+
+1. `--why`, a line that is both `cond` and `guard`. In one group, a line can be a cond for one hit and a guard for another, for example a `for` statement that holds a hit in its body and a `return` before a later hit. "Each line once" means only one tag can be printed. The guard is printed.
+2. `--why`, closures. "Stop at the innermost enclosing function item" and "never cross a closure boundary" disagree when the hit is in a closure. The walk stops at the first function item or closure, and the closure body takes the place of the function body. A hit in a closure with no enclosing function item gets no lines.
+3. `--why`, where the walk starts. It starts from the match that sets the line's kind, with leading and trailing whitespace trimmed. Without the trim, `^        0$` would start inside the function body's whitespace instead of at `0`.
+4. `--why`, lines of hits that are not listed. A line that holds a hidden hit (hidden by `-k`, `--no-tests`, or comment/string) is printed as `cond`/`guard` if it is one, not as a hit.
+5. `--why`, other boundaries. Only function items and closures are boundaries, as written. So a `return` inside an `async` block counts in a guard, and so does a `break` out of a labeled block. A `return` inside a macro (`bail!`) is not seen, because macro arguments are token trees.
+6. `def`, what a body is. The spec lists function, struct, enum, trait and impl. The implementation uses tree-sitter's `body` field whenever it starts with `{`, so an inline `mod m { ... }` and a `union` also stop at `{`. Tuple and unit structs, `const`, `static` and `type` follow the no-body rule. So does `macro_rules!`, which has no body field, so its signature is the whole macro, clipped.
+7. `def`, clipping. The 200-character clip uses the existing `clip`: 199 characters and `…`. The symbol path is clipped to 110 characters, as in `search`.
+8. Ranges where they are not allowed. A `file:a-b` or bare range given to `def` is an error (`line ranges are only for show`). So is a bare range to `show` without exactly one file argument. Both exit 2.
+9. Budget. `def` has none, since the spec gives it none, and the help says so.
+10. Empty batch segments (`gx + def x`, or a trailing `+`). These run as `gx` with no arguments (help) under a `=== ` line.
+11. Version 0 `show` targets outside the new rules now behave differently. Version 0 accepted a label (`"fn map"`) and an owner given as a substring (`Read::map`); neither matches now. A symbol target on a non-Rust file used to be an error and is now `no such symbol · searched 0 Rust files`. Version 0's `no such symbol (try ...)` line is replaced by the one in section C.
+12. Section G is applied to `search`, `def`, `show`, `impls` and `matches`. It is not applied to `outline`, which item 4 pins as unchanged and which never looked for declarations. So `gx outline src/helpers.rs` still does not tag `fn sample` as test.
+13. Section G, walking up. The walk goes through the ancestors of the canonical path, so it can go above the current directory, for example when run from inside `src/`.
+14. `searched <F> files` counts the files that `search` reads as text. As in version 0, a file that contains a NUL byte or is not UTF-8 is not read, so it is not counted.
+15. A guard line is printed as the source line, trimmed and clipped to 150 characters like a hit, then its tag. The `show` budget message names the file as walked (`./src/lib.rs` when the scope is `.`).
 
 ## Review by the research lead
 

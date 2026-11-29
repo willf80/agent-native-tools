@@ -1,0 +1,5 @@
+/sample/ — 2 lines in 1 files [def 1, string 1] (in test/example code: 2) · searched 1 files
+src/helpers.rs  (test/example file)
+  fn sample  [3-5]
+        3  def     pub fn sample() -> Reader {
+not listed: 1 string (--all, -k <kind> or drop --no-tests to list)

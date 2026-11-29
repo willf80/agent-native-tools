@@ -1,0 +1,4 @@
+sites that pattern-match on Mode:: — if a variant is added: 0 break, 1 stay silent, 0 to check · searched 3 Rust files
+  src/lib.rs:48  matches!  SILENT  matches!(mode, Mode::Fast)
+      in fn run
+note: syntactic check; variants brought in by `use Mode::*` are not seen

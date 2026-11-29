@@ -1,0 +1,7 @@
+/^pub fn/ — 2 lines in 2 files [ref 2] (in test/example code: 1) · searched 4 files
+src/lib.rs
+  fn run  [41-53]
+       41  ref     pub fn run(src: &dyn Source, path: &str, mode: Mode) -> i32 {
+src/helpers.rs  (test/example file)
+  fn sample  [3-5]
+        3  ref     pub fn sample() -> Reader {

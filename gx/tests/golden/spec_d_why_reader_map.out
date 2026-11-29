@@ -1,0 +1,9 @@
+/Reader::map/ — 2 lines in 2 files [call 2] (in test/example code: 1) · searched 4 files
+src/lib.rs
+  impl Source for Disk > fn open  [27-38]
+       28  guard   if !self.enabled {  (returns)
+       31  guard   if path.is_empty() {  (returns)
+       34  call    match Reader::map(path) {
+src/helpers.rs  (test/example file)
+  fn sample  [3-5]
+        4  call    Reader::map("sample.txt").unwrap()

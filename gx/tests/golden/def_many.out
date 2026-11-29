@@ -1,0 +1,18 @@
+def go — 6 definitions
+  src/lib.rs:8-8  impl A > fn go
+      pub fn go(&self)
+  src/lib.rs:12-12  impl B > fn go
+      pub fn go(&self)
+  src/lib.rs:16-16  impl C > fn go
+      pub fn go(&self)
+  src/lib.rs:19-21  mod go
+      pub mod go
+  src/lib.rs:20-20  mod go > fn go
+      pub fn go()
+  src/lib.rs:25-25  mod tests > fn go  (test)
+      pub fn go()
+def outer — 2 definitions
+  src/lib.rs:28-30  mod outer
+      pub mod outer
+  src/lib.rs:29-29  mod outer > fn outer
+      pub fn outer()

@@ -1,0 +1,20 @@
+def Reader::map — 1 definition
+  src/reader.rs:6-9  impl Reader > fn map
+      pub fn map(path: &str) -> Result<Reader, String>
+def open — 2 definitions
+  src/lib.rs:15-15  trait Source > fn open
+      fn open(&self, path: &str) -> Option<Reader>
+  src/lib.rs:27-38  impl Source for Disk > fn open
+      fn open(&self, path: &str) -> Option<Reader>
+def Mode — 1 definition
+  src/lib.rs:9-12  enum Mode
+      pub enum Mode
+def Disk — 2 definitions
+  src/lib.rs:22-24  struct Disk
+      pub struct Disk
+  src/lib.rs:26-39  impl Source for Disk
+      impl Source for Disk
+def sample — 1 definition
+  src/helpers.rs:3-5  fn sample  (test)
+      pub fn sample() -> Reader
+def nope — 0 definitions · searched 3 Rust files
