@@ -1,5 +1,6 @@
 //! One module per command.
 
+pub mod def;
 pub mod impls;
 pub mod matches;
 pub mod outline;

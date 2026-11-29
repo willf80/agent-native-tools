@@ -148,7 +148,10 @@ impl TestFiles {
 }
 
 pub struct RustFile {
+    /// The path for display (no leading `./`).
     pub path: String,
+    /// The path as walked, usable as an argument to gx.
+    pub arg: String,
     pub src: String,
     pub parsed: Parsed,
 }
@@ -164,6 +167,7 @@ pub fn load_rust(paths: &[String]) -> Vec<RustFile> {
         if let Some(parsed) = parse(&src, file_test) {
             out.push(RustFile {
                 path: display(f),
+                arg: f.to_string_lossy().to_string(),
                 src,
                 parsed,
             });

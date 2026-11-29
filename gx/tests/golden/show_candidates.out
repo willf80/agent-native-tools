@@ -1,0 +1,6 @@
+── go: 5 matches, not shown; narrow with Owner::name or a path
+  src/lib.rs:8-8  impl A > fn go
+  src/lib.rs:12-12  impl B > fn go
+  src/lib.rs:16-16  impl C > fn go
+  src/lib.rs:19-21  mod go
+  src/lib.rs:25-25  mod tests > fn go  (test)

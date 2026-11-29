@@ -81,3 +81,36 @@ golden!(
 
 // Spec 0001, section H: line anchors.
 golden!(spec_h_search_pub_fn, "mini", 0, ["search", "^pub fn"]);
+
+// Spec 0001, section B: def.
+golden!(
+    spec_b_def,
+    "mini",
+    0,
+    [
+        "def",
+        "Reader::map",
+        "open",
+        "Mode",
+        "Disk",
+        "sample",
+        "nope"
+    ]
+);
+
+// Spec 0001, section C: show by symbol and by range.
+golden!(
+    spec_c_show_mixed,
+    "mini",
+    0,
+    ["show", "Reader::map", "src/lib.rs:46-48", "nope"]
+);
+golden!(spec_c_show_open, "mini", 0, ["show", "open"]);
+
+// Spec 0001, section C: more than 3 matches give a candidate list; a match
+// inside another match of the same query is dropped. Fixture written for
+// these tests (tests/fixtures/many).
+golden!(show_candidates, "many", 0, ["show", "go"]);
+golden!(show_inner_dropped, "many", 0, ["show", "outer", "go::go"]);
+golden!(def_many, "many", 0, ["def", "go", "outer"]);
+golden!(show_bare_range_needs_one_file, "mini", 2, ["show", "6-9"]);

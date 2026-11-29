@@ -34,6 +34,10 @@ pub struct Sym {
     pub trait_base: Option<String>,
     pub methods: Vec<String>,
     pub required: Vec<String>,
+    /// Index of the enclosing symbol, if any.
+    pub parent: Option<usize>,
+    /// Byte where the item's `{`-delimited body starts, if it has one.
+    pub body_start: Option<usize>,
 }
 
 pub fn has_test_attr(n: Node, src: &[u8]) -> bool {
@@ -137,7 +141,15 @@ pub fn sym_label(n: Node, src: &[u8]) -> Option<(String, String)> {
     })
 }
 
-pub fn collect(node: Node, src: &[u8], path: &str, depth: usize, test: bool, out: &mut Vec<Sym>) {
+pub fn collect(
+    node: Node,
+    src: &[u8],
+    path: &str,
+    depth: usize,
+    test: bool,
+    parent: Option<usize>,
+    out: &mut Vec<Sym>,
+) {
     let mut cur = node.walk();
     for ch in node.children(&mut cur) {
         if SYM_KINDS.contains(&ch.kind()) {
@@ -163,6 +175,11 @@ pub fn collect(node: Node, src: &[u8], path: &str, depth: usize, test: bool, out
                     end_byte: ch.end_byte(),
                     depth,
                     test: t,
+                    parent,
+                    body_start: ch
+                        .child_by_field_name("body")
+                        .filter(|b| src.get(b.start_byte()) == Some(&b'{'))
+                        .map(|b| b.start_byte()),
                     ..Default::default()
                 };
                 if ch.kind() == "impl_item" {
@@ -176,11 +193,12 @@ pub fn collect(node: Node, src: &[u8], path: &str, depth: usize, test: bool, out
                     s.required = body_fns(ch, src, "function_signature_item");
                 }
                 out.push(s);
-                collect(ch, src, &p, depth + 1, t, out);
+                let me = Some(out.len() - 1);
+                collect(ch, src, &p, depth + 1, t, me, out);
                 continue;
             }
         }
-        collect(ch, src, path, depth, test, out);
+        collect(ch, src, path, depth, test, parent, out);
     }
 }
 
@@ -202,6 +220,7 @@ pub fn parse(src: &str, file_test: bool) -> Option<Parsed> {
         "",
         0,
         file_test,
+        None,
         &mut syms,
     );
     Some(Parsed { tree, syms })

@@ -15,12 +15,13 @@ mod classify;
 mod commands;
 mod files;
 mod opts;
+mod query;
 mod render;
 mod symbols;
 
 use std::process::ExitCode;
 
-use commands::{impls, matches, outline, search, show};
+use commands::{def, impls, matches, outline, search, show};
 use opts::parse_args;
 
 const HELP: &str = "\
@@ -52,6 +53,7 @@ fn main() -> ExitCode {
     };
     let res = match o.cmd.as_str() {
         "search" | "s" => search::cmd_search(&o),
+        "def" => def::cmd_def(&o),
         "impls" => impls::cmd_impls(&o),
         "matches" => matches::cmd_matches(&o),
         "outline" => outline::cmd_outline(&o),
