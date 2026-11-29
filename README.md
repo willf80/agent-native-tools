@@ -83,7 +83,7 @@ The 2x threshold is missed, and `gx` gave less complete answers: it reads less, 
 
 ### 7. A second version, built from what the agents did, not yet measured
 
-In that run the agents used `gx` the way they use grep: search, then read line ranges. Options and commands they had never seen stayed unused, and five of the six answers that lost a grade lacked something the tool could have put in front of them. The [second spec](docs/specs/0002-small-answers-callers.md) therefore changes defaults instead of adding options:
+In that run the agents used `gx` the way they use grep: search, then read line ranges. Options and commands they had never seen stayed unused, and four of the six answers that lost a grade lacked something the tool could have put in front of them. The [second spec](docs/specs/0002-small-answers-callers.md) therefore changes defaults instead of adding options:
 
 - a search with at most 10 hit lines is printed in full: comment and string hits listed, conditions and early exits shown;
 - a search says which identifiers it matched, or which similar identifiers an exact name left out;
@@ -91,7 +91,7 @@ In that run the agents used `gx` the way they use grep: search, then read line r
 - a call written inside a macro's arguments is tagged as a call, and `gx matches` sees `Self::` patterns; both were wrong before;
 - the help text starts from the question an agent has, not from the list of commands.
 
-Replaying the 44 commands the agents had run on helix, the new build returns 2.7 % more bytes. That is the price of the new defaults when the agent changes nothing in how it works. Whether agents now answer more completely, or with fewer calls, is not known: the helix questions informed this design, so they cannot measure it. That needs a new set of questions on another repository.
+Replaying the 38 commands the agents had run successfully on helix, the new build returns 2.7 % more bytes. That is the price of the new defaults when the agent changes nothing in how it works. Whether agents now answer more completely, or with fewer calls, is not known: the helix questions informed this design, so they cannot measure it. That needs a new set of questions on another repository.
 
 ## What this does and does not show
 

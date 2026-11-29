@@ -264,7 +264,7 @@ What `gx` did deliver is speed, 1.43x less wall-clock time, which the pre-regist
 
 **Three defects found by running the tool on a scratch fixture**, none of them seen by the bench: calls inside macro arguments tagged `ref`; `gx matches` blind to `Self::` patterns, so that it could report "0 break" for an enum whose own `impl` has an exhaustive match; and `gx show <file>` refusing to show a file. The first two are wrong answers, which matter more than missing features.
 
-**Replay, on the development set.** The 44 commands that the `gx` subjects ran on helix, run again with both builds: 146,371 bytes before, 150,264 after (+2.7 %). So an agent that changes nothing in its habits pays slightly more.
+**Replay, on the development set.** The 38 commands that the `gx` subjects ran successfully on helix (39 logged, one had failed), run again with both builds: 146,371 bytes before, 150,264 after (+2.7 %). So an agent that changes nothing in its habits pays slightly more.
 
 **What the new build prints for the points the answers had lost**, checked by hand on helix:
 
