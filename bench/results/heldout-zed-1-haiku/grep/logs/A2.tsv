@@ -1,0 +1,8 @@
+1795990562.528994890	A2	0	939	939	grep -rln "catastrophic\|always_allow\|is_dangerous\|rm -rf" --include=*.rs .
+1795990567.476647168	A2	0	15268	15268	grep -rn "HARDCODED\|hardcoded\|builtin\|built_in\|fn check_commands\|fn is_dangerous\|rm -rf /" --include=*.rs crates/agent/src/tool_permissions.rs crates/agent_settings/src/agent_settings.rs crates/shell_command_parser/src/shell_command_parser.rs crates/util/src/shell.rs
+1795990567.667483522	A2	0	7570	7570	grep -rn "pub fn \|^fn \|^pub(crate) fn " crates/agent/src/tool_permissions.rs crates/shell_command_parser/src/shell_command_parser.rs
+1795990571.223424158	A2	0	3357	3357	grep -rn "check_hardcoded_security_rules\|HARDCODED_SECURITY_RULES\|decide_permission_from_settings\|tool_permissions::\|agent_settings::check" --include=*.rs crates
+1795990571.534207123	A2	0	4325	4325	sed -n 1,30p crates/agent/src/tool_permissions.rs; echo ----; sed -n 66,106p crates/agent/src/tool_permissions.rs; echo ----; sed -n 250,275p crates/agent/src/tool_permissions.rs
+1795990575.954883561	A2	0	2998	2998	grep -rn "check_hardcoded_security_rules\|HARDCODED_SECURITY_RULES\|from_input(" . --include=*.rs
+1795990576.410611331	A2	0	4451	4451	sed -n 604,640p crates/agent_settings/src/agent_settings.rs; echo ----; sed -n 467,480p crates/agent/src/tool_permissions.rs; echo ----; sed -n 6300,6360p crates/agent/src/thread.rs
+1795990582.592390993	A2	0	596	596	grep -rn "\.authorize(" crates/agent/src/tools/terminal_tool.rs crates/agent/src/tools/read_file_tool.rs crates/agent/src/tools/copy_path_tool.rs crates/agent/src/thread.rs; grep -n "fn authorize\|fn prompt" crates/agent/src/thread.rs; sed -n 75,78p crates/agent/src/tool_permissions.rs

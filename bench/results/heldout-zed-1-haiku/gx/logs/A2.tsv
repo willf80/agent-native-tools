@@ -1,0 +1,7 @@
+1795990559.552733417	A2	0	12195	12195	gx search "catastrophic|rm -rf|dangerous|hardcoded" -i --budget 12000
+1795990563.551121569	A2	0	2303	2303	gx callers check_hardcoded_security_rules --depth 2
+1795990564.118720438	A2	0	6051	6051	gx show crates/agent/src/tool_permissions.rs:1-130
+1795990569.650597172	A2	0	1445	1445	gx search "check_hardcoded_security_rules|HARDCODED_SECURITY_RULES|HardcodedSecurityRules" -w --all --budget 12000
+1795990569.919005549	A2	0	4456	4456	gx show crates/agent_settings/src/agent_settings.rs:553-660
+1795990573.871310735	A2	0	793	793	gx show crates/agent/src/tool_permissions.rs:253-268
+1795990573.996625332	A2	0	1836	1836	gx callers decide_permission_from_settings --depth 2

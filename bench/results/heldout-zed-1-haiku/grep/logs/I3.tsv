@@ -1,0 +1,6 @@
+1795990442.964108999	I3	0	5860	5860	grep -rn "amend" --include=*.rs . | head -n 60
+1795990446.019304485	I3	0	2574	2574	sed -n 445,470p crates/git/src/repository.rs; echo ---; grep -rn "CommitOptions" --include=*.rs . | head -n 60
+1795990449.069838386	I3	0	3735	3735	sed -n 4328,4340p crates/git_ui/src/git_panel.rs; echo ---REPO5813; sed -n 5808,5822p crates/git/src/repository.rs; echo ---GS3940; sed -n 3936,3955p crates/project/src/git_store.rs; echo ---GS8768; sed -n 8768,8815p crates/project/src/git_store.rs
+1795990451.904516762	I3	0	2678	2678	grep -rn -A8 "message CommitOptions" --include=*.proto . ; echo ---PROTO_COMMIT; grep -rn -B2 -A12 "message Commit " --include=*.proto . | head -n 40; echo ---REPO2800; sed -n 2800,2840p crates/git/src/repository.rs
+1795990454.295230166	I3	0	3518	3518	grep -rn "commit::CommitOptions\|options.no_verify\|options.signoff\|options.allow_empty\|no_verify" --include=*.rs . | head -n 40; echo ---FAKE; sed -n 1284,1300p crates/fs/src/fake_git_repo.rs
+1795990459.155117453	I3	0	1620	1620	sed -n 3926,3935p crates/project/src/git_store.rs; echo ---; grep -n "fn handle_commit\|fn commit(" crates/project/src/git_store.rs; echo ---GP; sed -n 4341,4352p crates/git_ui/src/git_panel.rs; echo ---CM; sed -n 474,486p crates/git_ui/src/commit_modal.rs

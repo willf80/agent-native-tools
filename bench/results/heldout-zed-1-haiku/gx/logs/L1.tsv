@@ -1,0 +1,20 @@
+1795990442.259167214	L1	0	6069	6069	gx search "TerminalSettings" --no-tests
+1795990447.086723197	L1	0	1467	1467	gx show crates/settings_content/src/terminal.rs
+1795990447.446591334	L1	0	4008	4008	gx show crates/settings_content/src/project.rs
+1795990450.051817902	L1	0	4848	4848	gx show crates/settings_content/src/terminal.rs:11-109
+1795990450.349105920	L1	0	819	819	gx show crates/terminal/src/terminal_settings.rs
+1795990453.506707393	L1	0	5678	5678	gx show crates/terminal/src/terminal_settings.rs:22-142
+1795990453.838546916	L1	0	3158	3158	gx search "ProjectTerminalSettingsContent|project_terminal|ProjectSettingsContent" --no-tests
+1795990459.559336118	L1	0	5237	5237	gx show crates/settings/src/settings_store.rs:1066-1167
+1795990459.765202268	L1	0	2158	2158	gx show crates/settings_content/src/project.rs:33-90
+1795990463.390892943	L1	0	404	404	gx show crates/settings_content/src/terminal.rs:113-120
+1795990463.573083316	L1	0	271	271	gx search "fn recompute_values|fn merge_from|local_settings\\.|\\.project\\.merge_from|merge_from_option\\(.*project" -e "fn recompute_values" -e "project.merge" -e "local_settings" --no-tests
+1795990465.205862466	L1	0	1439	1439	gx search "recompute_values|fn merged_local_settings|fn local_settings_for" --no-tests
+1795990467.111463770	L1	0	6127	6127	gx show crates/settings/src/settings_store.rs:1380-1501
+1795990471.920566146	L1	0	1430	1430	gx show crates/settings_content/src/terminal.rs:1-11 crates/settings_content/src/terminal.rs:236-260
+1795990472.060110309	L1	0	5908	5908	gx search "copy_on_select|deny_unknown_fields|unknown field" --no-tests
+1795990478.265448784	L1	0	477	477	gx search "MergeFrom for HashMap|MergeFrom for Option|fn merge_from_option|MergeFrom for HashSet" --no-tests
+1795990478.468805157	L1	0	668	668	gx show crates/settings_content/src/project.rs:90-112
+1795990480.406042386	L1	0	5337	5337	gx show crates/settings_content/src/merge_from.rs
+1795990484.612415866	L1	0	279	279	gx search "fn local_settings_file_relative_path" --no-tests
+1795990486.502724681	L1	0	284	284	gx show crates/paths/src/paths.rs:463-467

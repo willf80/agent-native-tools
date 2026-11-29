@@ -1,0 +1,7 @@
+1795990442.091262147	I1	0	2457	2457	gx search "fn request_user_attention|request_user_attention|attention" --no-tests
+1795990447.945660515	I1	0	5978	5978	gx impls PlatformWindow
+1795990449.258378726	I1	0	1133	1133	gx show crates/gpui/src/platform.rs:1330-1342 + crates/gpui/src/window.rs:7276-7284
+1795990452.806518408	I1	0	973	973	gx impls PlatformWindow crates/gpui_linux crates/gpui_macos crates/gpui_windows crates/gpui_web crates/gpui_ios crates/gpui_linux/src/linux/x11 --budget 20000
+1795990457.196453467	I1	0	1382	1382	gx search "request_attention" -F --all
+1795990457.970931421	I1	0	1811	1811	gx show crates/gpui_linux/src/linux/x11/window.rs:1581-1587 + crates/gpui_macos/src/window.rs:1879-1893 + crates/gpui_windows/src/window.rs:869-888
+1795990460.519664728	I1	0	1023	1023	gx show crates/agent_ui/src/agent_panel.rs:2818-2827 + crates/agent_ui/src/conversation_view.rs:3650-3653

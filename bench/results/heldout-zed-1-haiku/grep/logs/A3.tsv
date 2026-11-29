@@ -1,0 +1,10 @@
+1795990563.482881341	A3	0	387	387	grep -rn "show_call_status_icon" --include=*.rs .
+1795990566.767435514	A3	0	387	387	grep -rn "call_status_icon\|CallStatusIcon" --include=*.rs .
+1795990567.134734857	A3	0	6288	6288	grep -rn "workspace_settings\|WorkspaceSettings" --include=*.rs crates/workspace/src crates/title_bar crates/collab_ui crates/call 2>/dev/null | head -60
+1795990571.982683245	A3	0	3350	3350	sed -n "15,30p;97,130p" crates/workspace/src/workspace_settings.rs; echo ---; sed -n "40,50p" crates/settings_content/src/workspace.rs; echo ---; sed -n "1098,1104p" crates/settings/src/vscode_import.rs
+1795990572.141522936	A3	0	4588	4588	grep -rln "show_call_status_icon" . ; echo ---; grep -rn "call_status\|CallStatus" --include=*.rs crates | head -40
+1795990576.637812172	A3	0	365	365	grep -rn "StatusItemView\|status_item\|StatusBar" --include=*.rs crates/collab_ui crates/call crates/title_bar 2>/dev/null | head -30; echo ---; grep -rn "impl Render for.*Call\|CallIndicator\|call_indicator" --include=*.rs crates | head -20
+1795990579.210882066	A3	0	1461	1461	ls crates/workspace/src | head -80; echo ---; grep -rln "ActiveCall" --include=*.rs crates | head -40
+1795990581.749408723	A3	0	1409	1409	grep -n "Settings\|settings\|call" crates/title_bar/src/collab.rs | head -60; echo ---; grep -n "call\|Call" crates/workspace/src/status_bar.rs | head -20
+1795990586.096892481	A3	0	2360	2360	grep -rn "show_call_status_icon" assets/settings/default.json docs/src/visual-customization.md docs/src/reference/all-settings.md; echo ---; grep -rn "status_icon" --include=*.rs crates | head -20
+1795990588.710120959	A3	0	426	426	sed -n "5253,5262p" docs/src/reference/all-settings.md; echo ---; sed -n "1,4p;97,99p" crates/workspace/src/workspace_settings.rs

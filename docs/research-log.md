@@ -516,6 +516,22 @@ Written and pushed before any subject was launched. The owner chose this before 
 
 **What would support the idea that a smaller model gains more:** a primary ratio above 1.2x on at least 6 questions, or at least 2 more exact answers with `gx` than with grep. **What would count against it:** a ratio at or below 1.0x and no gain in exact answers.
 
+## 2026-11-29 — The smaller model: result
+
+Full tables: [`bench/results/heldout-zed-1-haiku/`](../bench/results/heldout-zed-1-haiku/).
+
+**Tokens.** No change with the model. On the 9 questions graded exact in both conditions, Claude Haiku used 202,672 search-attributable tokens with grep and 212,519 with `gx`: 0.95x, against 0.96x for Sonnet on the same questions. Haiku reads about 1.9 times what Sonnet reads and makes about 2.2 times the calls, whichever tool it has.
+
+**Completeness.** 9 exact answers of 12 with grep, 11 with `gx`. That meets the criterion registered in advance for "a smaller model gains more" (at least 2 more exact answers). It is the first registered criterion in favour of `gx` to be met in this project. It is also thin: one of the two answers turns on a mark the grader hesitated over, and each condition is one pass.
+
+**Calls and time.** 162 calls against 139, the same duration. The cost that counts calls, at the price of this model: 1.18x.
+
+**Across the comparisons since spec 0002.** `gx` has had 10, 12 and 11 exact answers of 12; grep 11, 11 and 9. Never fewer calls for grep. Tokens between 0.95x and 1.18x.
+
+**Incident.** One grep subject called a scheduling tool of the harness by mistake and set a one-off reminder reading "noop". Its own attempt to cancel was refused by the permission classifier. The research lead did not cancel it on the subject's behalf: an action refused to a sub-agent is not one to carry out for it. The reminder fired once and did nothing.
+
+**Where this leaves the project.** Four comparisons on questions the tool was not built from, three repositories, two models. The claim the project started from, a 2x saving in tokens, is refuted for this kind of task. What holds up is smaller and different: fewer round trips, and answers at least as complete, perhaps more so for a weaker model. The owner has chosen the next step: answers that resolve types, so that "who calls this" and "who overrides this" are answered exactly and not by name.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

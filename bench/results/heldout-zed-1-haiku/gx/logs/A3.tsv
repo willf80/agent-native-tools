@@ -1,0 +1,9 @@
+1795990559.049857236	A3	0	1033	1033	gx search "show_call_status_icon" --no-tests
+1795990562.560201537	A3	0	1212	1212	gx search "show_call_status" --all + search "call_status_icon|CallStatusIcon" -e "call_status" --all
+1795990565.899668996	A3	0	4494	4494	gx search -e "call_status" -e "CallStatus" -e "call_status_icon"
+1795990567.678571741	A3	0	555	555	gx callers from_settings crates/workspace/src/workspace_settings.rs
+1795990571.046015401	A3	0	4353	4353	gx show crates/workspace/src/workspace_settings.rs:15-50 + crates/workspace/src/workspace_settings.rs:98-125 + crates/workspace/src/workspace_settings.rs:230-241
+1795990571.220583149	A3	0	6300	6300	gx search "ActiveCall|active_call" --no-tests crates/workspace crates/title_bar crates/collab_ui
+1795990574.404029365	A3	0	9215	9215	gx search "WorkspaceSettings" --no-tests --budget 9000
+1795990575.806724654	A3	0	474	474	gx outline crates/title_bar/src/collab.rs
+1795990579.319940270	A3	0	1229	1229	gx show crates/title_bar/src/collab.rs:339-360 + crates/title_bar/src/title_bar.rs:1133-1136

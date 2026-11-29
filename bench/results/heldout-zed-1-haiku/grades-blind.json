@@ -1,0 +1,331 @@
+[
+  {
+    "label": "R01",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All five key points stated; for the look-alike hooks it names retain_old_diagnostic and underline_diagnostic (C adapter) but omits diagnostic_message_to_markdown, counted as a missing secondary element."
+  },
+  {
+    "label": "R02",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [
+      "Claims docs/src/ai/tool-permissions.md:203-213 presents the built-in rules without restricting them to the terminal tool; the doc explicitly says they only apply to the terminal tool."
+    ],
+    "note": "Enforced copy, dead agent_settings copy, no callers in production or tests, and terminal-only scope are all stated; the call at line 261 is attributed to the agent-crate function although the import/arity argument is not spelled out."
+  },
+  {
+    "label": "R03",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Names the trait method with its empty default, the four overriding and four non-overriding implementations, the single caller Window::request_attention and the unchanged agent UI call sites."
+  },
+  {
+    "label": "R04",
+    "key_points": [
+      "right",
+      "right",
+      "missing",
+      "right",
+      "missing",
+      "right"
+    ],
+    "grade": "partial",
+    "extra_errors": [
+      "Says B's applied scroll sends no message because B's editor lacks focus 'and autoscroll is false': the focus part is an assumption, and non-autoscroll scroll events are precisely the ones add_event_to_update_proto records."
+    ],
+    "note": "Leader capture, 200 ms throttle, server recipient choice and the local-only Unfollow rule are right, but the client send path (Workspace/WorkspaceStore::update_followers, UpdateFollowers with project id) is not described and the follower reception/queue path (handle_update_followers, process_leader_update) is skipped, only the final UpdateView arm being given."
+  },
+  {
+    "label": "R05",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "missing"
+    ],
+    "grade": "partial",
+    "extra_errors": [],
+    "note": "Registration chain, proxy wiring, name-collision rule and get_language_server_command override are right, but the hop into the wasm host (WasmExtension::language_server_command in wasm_host.rs calling the guest's call_language_server_command) is only given as 'the WASM extension'; only the conversion half of that key point is stated."
+  },
+  {
+    "label": "R06",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Correct outcome for all four steps with the deciding lines in format_buffer_locally, compute_format_target for Off, and SaveWithoutFormat skipping the whole format block."
+  },
+  {
+    "label": "R07",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Depth-then-index sort in resolve_bindings_for_input, depth_of, user-last only as tie-break, NoAction with meta >= rule, and KeybindSource meta attached by load_asset / set_meta are all stated."
+  },
+  {
+    "label": "R08",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Full chain from fs.watch through ScanState::Updated, UpdatedEntries, file_updated, ReloadNeeded, reload_buffers and reload_impl/did_reload, with the was_dirty branch; has_conflict is mentioned as the conflict signal, though not its mtime logic."
+  },
+  {
+    "label": "R09",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Enforced copy, dead agent_settings copy, no callers in production or tests, and terminal-only scope are all stated; the call at line 261 is attributed to the local function defined at line 70 although the import/arity argument is not spelled out."
+  },
+  {
+    "label": "R10",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Full chain from fs.watch through ScanState::Updated, UpdatedEntries, file_updated, ReloadNeeded, reload_buffers and reload_impl/did_reload, with the was_dirty branch; it does not say that Buffer::has_conflict then reports a conflict, counted as a missing secondary element of the last key point."
+  },
+  {
+    "label": "R11",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "States no runtime effect, the declaration and default, the copy into WorkspaceSettings in from_settings with no reader, and the VS Code import plus docs as the only other occurrences."
+  },
+  {
+    "label": "R12",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Names the trait method with its empty default, the four overriding and four non-overriding implementations, the single caller Window::request_attention and the unchanged agent UI call sites."
+  },
+  {
+    "label": "R13",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [
+      "Says SshLspAdapter defines only initialization_options and code_action_kinds; it also defines name (minor)."
+    ],
+    "note": "All five key points stated; for the look-alike hooks it names retain_old_diagnostic (C) and diagnostic_message_to_markdown (Rust only), omitting underline_diagnostic and the Go/vtsls overrides, counted as missing secondary elements."
+  },
+  {
+    "label": "R14",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Lists the six project-overridable keys, the parse as ProjectSettingsContent with Option<ProjectTerminalSettingsContent>, and the merge in TerminalSettings::from_settings with font_size/copy_on_select read from user_content only."
+  },
+  {
+    "label": "R15",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "wrong"
+    ],
+    "grade": "partial",
+    "extra_errors": [
+      "Claims impl From<ChannelRole> for proto::ChannelRole (crates/collab/src/db/ids.rs:227-235) stops compiling; it matches on the server's database enum and is unaffected."
+    ],
+    "note": "The three real break sites and the silent-default sites are right, but it lists the reverse conversion From<ChannelRole> for proto::ChannelRole as breaking, which contradicts the key point that matches over the database enum are unaffected."
+  },
+  {
+    "label": "R16",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [
+      "Opening sentence says three of the four operations still happen, while its own list (and the code) gives two: whitespace removal and final newline."
+    ],
+    "note": "Correct per-step outcome with the deciding lines in format_buffer_locally, compute_format_target for Off, and SaveWithoutFormat skipping the whole format block; the 'three of four' slip is contradicted by its own enumeration."
+  },
+  {
+    "label": "R17",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Names both failing literals, the default()/..Default::default() sites, the four git arguments in the real commit, the fake implementation, and the four-field proto literal in the remote arm."
+  },
+  {
+    "label": "R18",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "States no runtime effect, the declaration and default, the copy into WorkspaceSettings in from_settings with no reader, and the four Rust occurrences plus default file and docs."
+  },
+  {
+    "label": "R19",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Names both failing literals, the default()/..Default::default() sites, the four git arguments at repository.rs:2821-2835, the fake implementation's field reads, and the four-field proto literal in the remote arm."
+  },
+  {
+    "label": "R20",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Lists the six project-overridable keys, the parse as ProjectSettingsContent with Option<ProjectTerminalSettingsContent>, and the merge in TerminalSettings::from_settings with font_size/copy_on_select read from user_content only."
+  },
+  {
+    "label": "R21",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Every stage of the trace is stated with the right functions: event capture, throttle, both update_followers, server recipient selection, follower handle_update_followers/process_leader_update, set_scroll_anchor_remote and to_follow_event."
+  },
+  {
+    "label": "R22",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "All six key points stated, including WasmExtension::language_server_command (wasm_host.rs 87-112) calling call_language_server_command and the conversion to LanguageServerBinary."
+  },
+  {
+    "label": "R23",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right"
+    ],
+    "grade": "exact",
+    "extra_errors": [],
+    "note": "Depth-then-index sort in resolve_bindings_for_input, depth_of, user-last only as tie-break, NoAction with meta >= rule, and KeybindSource meta attached by load_asset / reload_keymaps are all stated (binding_enabled not named, a secondary helper)."
+  },
+  {
+    "label": "R24",
+    "key_points": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+      "wrong"
+    ],
+    "grade": "partial",
+    "extra_errors": [
+      "Claims impl From<ChannelRole> for proto::ChannelRole (crates/collab/src/db/ids.rs:227-235) stops compiling; it matches on the server's database enum and is unaffected.",
+      "Announces six places that stop compiling but lists five."
+    ],
+    "note": "The three real break sites and the silent-default sites are right, and it correctly says the database-enum helpers and internal_api matches are unaffected, but it lists the reverse conversion From<ChannelRole> for proto::ChannelRole as breaking, which contradicts a named element of that key point."
+  }
+]

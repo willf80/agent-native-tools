@@ -1,0 +1,8 @@
+1795990442.257482327	I3	0	212	212	gx search "struct CommitOptions" --no-tests
+1795990446.436786101	I3	0	639	639	gx show CommitOptions crates/git/src/repository.rs + gx callers CommitOptions --depth 2
+1795990452.930799272	I3	0	1683	1683	gx search "CommitOptions" --no-tests
+1795990458.466910229	I3	0	3532	3532	gx show crates/git/src/repository.rs:2802-2846 + show crates/git/src/repository.rs:967-974 + show crates/fs/src/fake_git_repo.rs:1284-1312
+1795990460.743055612	I3	0	4803	4803	gx show crates/git_ui/src/git_panel.rs:4330-4337 + show crates/project/src/git_store.rs:3918-3957 + show crates/project/src/git_store.rs:8767-8819
+1795990464.160454674	I3	0	1612	1612	gx show crates/proto/proto/git.proto:418-440 + search "CommitOptions" --tests-only -k use,ref,def
+1795990466.385437643	I3	0	746	746	gx show crates/git/src/repository.rs:450-459 + show crates/git/src/repository.rs:5811-5818
+1795990470.068277652	I3	0	904	904	gx search "CommitOptions" --tests-only --all

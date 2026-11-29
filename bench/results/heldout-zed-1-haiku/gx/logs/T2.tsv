@@ -1,0 +1,17 @@
+1795990559.364206645	T2	0	81	81	gx search "follow" -e "scroll" --no-tests --budget 12000
+1795990561.494229366	T2	0	8322	8322	gx search -e "scroll_position" -e "ScrollPosition" --no-tests --budget 12000
+1795990566.626434067	T2	0	6179	6179	gx show crates/editor/src/items.rs:250-340 ; gx show crates/editor/src/scroll.rs:365-424
+1795990569.032709966	T2	0	3776	3776	gx search -e "add_event_to_update_proto" -e "fn update_followers" -e "fn send_followers" -e "UPDATE_FOLLOWERS\|update_followers" -e "to_follow_event" --no-tests --budget 12000
+1795990572.608526187	T2	0	4738	4738	gx show crates/workspace/src/item.rs:840-900 ; gx show crates/workspace/src/workspace.rs:7599-7618 ; gx show crates/workspace/src/workspace.rs:10620-10635
+1795990574.830474863	T2	0	2724	2724	gx search -e "pending_update" -e "throttle" -e "Duration::from_millis" --no-tests --budget 8000 crates/workspace/src/item.rs crates/workspace/src/workspace.rs
+1795990578.524398693	T2	0	2689	2689	gx show crates/workspace/src/item.rs:792-838 ; gx show crates/workspace/src/item.rs:35-38
+1795990580.706411668	T2	0	1527	1527	gx show crates/collab/src/rpc.rs:2703-2732 ; gx search -e "fn forward_send_to_followers\|fn update_followers\|followers_for\|fn follower" --no-tests --budget 6000 crates/collab/src
+1795990585.558126537	T2	0	2917	2917	gx show crates/editor/src/items.rs:336-400 ; gx search -e "fn project_connection_ids" -e "fn room_connection_ids" --no-tests --budget 4000 crates/collab/src
+1795990587.397538098	T2	0	3468	3468	gx show crates/editor/src/items.rs:400-470 ; gx show crates/collab/src/db/queries/projects.rs:1223-1234
+1795990589.199161590	T2	2	1381	1381	gx show crates/editor/src/items.rs:470-500 ; gx search -e "fn set_scroll_position\b" -e "fn set_scroll_position(" --no-tests --budget 4000 crates/editor/src/editor.rs
+1795990591.105813813	T2	0	1030	1030	gx search -e "fn set_scroll_anchor_remote" -e "fn set_scroll_anchor" -e "fn request_autoscroll_remotely" --no-tests --budget 6000
+1795990593.013795647	T2	0	2225	2225	gx show crates/editor/src/scroll.rs:744-794 ; gx show crates/editor/src/scroll/autoscroll.rs:487-494
+1795990596.430078293	T2	0	1877	1877	gx search -e "apply_update_proto" -e "fn handle_update_followers" -e "fn handle_update_view" --no-tests --budget 6000
+1795990598.835070655	T2	0	5613	5613	gx show crates/workspace/src/workspace.rs:7278-7361 ; gx show crates/workspace/src/workspace.rs:10673-10705
+1795990601.564530941	T2	0	1675	1675	gx show crates/collab/src/db/queries/rooms.rs:1286-1317 ; gx search -e "fn internal_project_connection_ids" --no-tests --budget 3000 crates/collab/src/db/queries/projects.rs
+1795990603.434567958	T2	0	1570	1570	gx show crates/collab/src/db/queries/projects.rs:1236-1274

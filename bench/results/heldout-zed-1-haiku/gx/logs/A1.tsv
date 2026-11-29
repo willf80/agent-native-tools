@@ -1,0 +1,7 @@
+1795990559.527943857	A1	0	629	629	gx search "fn process_diagnostics" --no-tests
+1795990561.990778954	A1	0	1231	1231	gx callers process_diagnostics --depth 2
+1795990564.354999409	A1	0	6022	6022	gx impls LspAdapter
+1795990568.171850373	A1	0	348	348	gx impls LspAdapter crates/project crates/remote crates/language_extension crates/lsp crates/extension_host
+1795990571.560269286	A1	0	3364	3364	gx show crates/languages/src/rust.rs:263-283 + crates/language/src/language.rs:410-420 + crates/language/src/language.rs:520-530 + crates/project/src/lsp_store.rs:970-990
+1795990575.310677475	A1	0	1686	1686	gx def retain_old_diagnostic underline_diagnostic disk_based_diagnostic_sources
+1795990576.190715791	A1	0	878	878	gx search "SshLspAdapter" --no-tests

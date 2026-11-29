@@ -1,0 +1,15 @@
+1795990441.814076085	L2	0	6198	6198	gx search "fn bindings_for_input|fn match_keystrokes|fn add_bindings|is_user|UserBinding|BindingSource" --no-tests
+1795990447.572195986	L2	0	3222	3222	gx show crates/gpui/src/key_dispatch.rs:440-520
+1795990447.870912686	L2	0	4898	4898	gx search "ContextStack|precedence|is_null|KeyBindingContextPredicate|fn bindings_for_action|fn add_bindings|is_user|BindingMeta" crates/gpui/src/keymap.rs crates/gpui/src/keymap/binding.rs crates/gpui/src/key_dispatch.rs
+1795990449.902594223	L2	0	8576	8576	gx show crates/gpui/src/keymap.rs:1-200
+1795990453.346787996	L2	0	4246	4246	gx show crates/gpui/src/keymap.rs:200-300
+1795990453.730606359	L2	0	6701	6701	gx search "KeyBindingMetaIndex|with_meta|set_meta" --no-tests
+1795990459.710931010	L2	0	1291	1291	gx search "KeyBindingMetaIndex" crates/settings crates/settings_ui crates/zed crates/keymap_editor crates/gpui/src/keymap.rs --no-tests -k call,def,ref
+1795990459.943108400	L2	0	2762	2762	gx search "KeyBindingMetaIndex|KeybindSource|KeybindSourcePrecedence" --all -k call,def
+1795990462.903047262	L2	0	2249	2249	gx show crates/settings/src/keymap_file.rs:1400-1460
+1795990463.031986393	L2	0	2383	2383	gx search "KeybindSource::(User|Base|Default|Vim)" crates/settings/src crates/zed/src --no-tests
+1795990466.712111311	L2	0	2006	2006	gx show crates/zed/src/zed.rs:2340-2392
+1795990466.870400155	L2	0	417	417	gx search "fn depth_of|fn is_superset" crates/gpui/src --no-tests
+1795990474.027965445	L2	0	880	880	gx show crates/gpui/src/keymap/context.rs:250-270
+1795990474.171681850	L2	0	4737	4737	gx show crates/gpui/src/keymap.rs:600-700
+1795990479.590790089	L2	0	1372	1372	gx show crates/gpui/src/keymap.rs:956-981

@@ -1,0 +1,8 @@
+1795990559.194426387	T3	0	6495	6495	gx search "language_server_command|LanguageServerRegistry|register_language_server|language_server_adapter" --no-tests
+1795990561.823406783	T3	0	12101	12101	gx show crates/language_extension/src/language_extension.rs crates/language_extension/src/extension_lsp_adapter.rs:1-260 --budget 12000
+1795990564.151003941	T3	0	3899	3899	gx show crates/language/src/language_registry.rs --budget 12000 -k def,call,ref,text --all
+1795990566.358443746	T3	0	3593	3593	gx show crates/language/src/language_registry.rs:281-351 crates/language/src/language_registry.rs:1004-1016 crates/language/src/language_registry.rs:1027-1029 --budget 12000
+1795990568.839637053	T3	0	1554	1554	gx search "register_language_server\(|language_servers" -e "proxy\.register_language_server" --no-tests crates/extension_host crates/extension --budget 9000
+1795990570.878228292	T3	0	2317	2317	gx show crates/extension_host/src/extension_host.rs:1695-1712 crates/extension/src/extension_host_proxy.rs:255-295 --budget 9000
+1795990574.200019259	T3	0	2978	2978	gx show crates/project/src/lsp_store.rs:790-800 crates/project/src/lsp_store.rs:905-920 crates/language/src/language.rs:392-407 crates/extension_host/src/wasm_host.rs:87-112 --budget 12000
+1795990576.806803483	T3	0	1630	1630	gx callers register_lsp_adapter --depth 1

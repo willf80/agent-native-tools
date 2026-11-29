@@ -1,0 +1,17 @@
+1795990560.336708293	T1	0	6575	6575	gx search "fn file_updated|fn reload|fn did_reload|fn handle_file_updated" --no-tests
+1795990563.982050971	T1	0	7433	7433	gx show crates/language/src/buffer.rs:1590-1760
+1795990564.174400819	T1	0	2806	2806	gx show crates/project/src/buffer_store.rs:800-840 + crates/project/src/buffer_store.rs:1590-1615
+1795990566.160356289	T1	0	8618	8618	gx search "file_updated\(|ReloadNeeded|fn worktree_updated|fn on_worktree_updated|UpdatedEntries|fn handle_worktree_updated" --no-tests --budget 12000
+1795990570.111127132	T1	0	7662	7662	gx show crates/project/src/buffer_store.rs:458-651
+1795990570.270192865	T1	0	2005	2005	gx show crates/project/src/project.rs:4117-4168
+1795990574.966790597	T1	0	1281	1281	gx show crates/language/src/buffer.rs:3030-3065
+1795990575.354882547	T1	0	7362	7362	gx search "fn watch|fn process_events|fn process_events_inner|fn scan_dirs|fn fs_event|fn run_watch|BackgroundScanner::process_events" --no-tests --budget 9000
+1795990579.085806849	T1	0	4107	4107	gx show crates/worktree/src/worktree.rs:4976-5010 + crates/worktree/src/worktree.rs:5300-5351
+1795990579.230845607	T1	0	3433	3433	gx show crates/worktree/src/worktree.rs:1461-1530
+1795990583.104716863	T1	0	3404	3404	gx search "fn send_status_update|set_snapshot\(|fn update_observer|fn poll_scan|fn run_watch_loop|fn start_watching|fn handle_events|watcher.watch\(|fs.watch\(" --no-tests --budget 9000
+1795990583.712502634	T1	0	3371	3371	gx show crates/fs/src/fs.rs:1341-1362 + crates/fs/src/fs_watcher.rs:39-107
+1795990586.148371927	T1	0	5022	5022	gx show crates/worktree/src/worktree.rs:1363-1459
+1795990586.281648755	T1	0	1231	1231	gx show crates/worktree/src/worktree.rs:5491-5522
+1795990590.986385512	T1	0	2321	2321	gx search "has_conflict|fn has_conflict|fn is_dirty|fn apply_diff|pub fn diff\(" -k def,ref --no-tests --budget 9000 crates/language crates/project/src/buffer_store.rs crates/workspace
+1795990591.372093761	T1	0	1140	1140	gx show crates/project/src/buffer_store.rs:492-520
+1795990593.796526665	T1	0	2812	2812	gx show crates/language/src/buffer.rs:2409-2472

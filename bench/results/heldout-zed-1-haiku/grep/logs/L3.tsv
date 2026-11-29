@@ -1,0 +1,18 @@
+1795990442.970907676	L3	0	21420	21420	grep -rn "remove_trailing_whitespace_on_save\|ensure_final_newline_on_save\|code_actions_on_format\|format_on_save" --include=*.rs .
+1795990445.865926589	L3	0	6181	6181	sed -n "1740,1880p" crates/project/src/lsp_store.rs
+1795990449.933861847	L3	0	3337	3337	sed -n "1690,1740p;1880,1920p" crates/project/src/lsp_store.rs
+1795990450.174678431	L3	0	2414	2414	sed -n "2430,2490p" crates/editor/src/items.rs
+1795990450.493520090	L3	0	897	897	grep -n "FormatTrigger\|fn format_buffers\|fn format_locally\|fn format_ranges_or_auto_indent\|fn format_via_lsp\|fn format_with_" crates/project/src/lsp_store.rs | head -60
+1795990454.435779380	L3	0	1828	1828	grep -rn "save_without_format\|SaveWithoutFormat\|fn should_format\|format_on_save\|FormatTrigger::Save\|FormatTrigger::Manual" crates/editor/src/items.rs crates/workspace/src/pane.rs crates/workspace/src/workspace.rs crates/editor/src/actions.rs crates/zed/src/zed.rs
+1795990454.954699042	L3	0	1895	1895	sed -n "1613,1660p" crates/project/src/lsp_store.rs
+1795990458.258657716	L3	0	2820	2820	sed -n "2250,2330p" crates/workspace/src/pane.rs
+1795990458.438706724	L3	0	1100	1100	sed -n "975,1000p" crates/editor/src/items.rs
+1795990458.662541204	L3	0	596	596	grep -n "compute_format_target\|fn format(\|fn save(\|fn format_target\|format_on_save\|FormatTarget::" crates/editor/src/items.rs | head -40
+1795990463.062497589	L3	0	868	868	sed -n "1000,1030p" crates/editor/src/items.rs
+1795990463.310803219	L3	0	217	217	sed -n "2492,2500p" crates/editor/src/items.rs
+1795990463.490521081	L3	0	2607	2607	sed -n "760,830p" crates/language/src/language_settings.rs
+1795990469.573143484	L3	0	655	655	sed -n "450,465p" crates/workspace/src/workspace.rs
+1795990469.737236959	L3	0	883	883	sed -n "8500,8515p" crates/workspace/src/workspace.rs
+1795990469.891484968	L3	0	835	835	sed -n "45,66p" crates/project/src/lsp_command.rs
+1795990473.438769474	L3	0	707	707	grep -n "Formatter::CodeAction\|Formatter::Prettier =>\|Formatter::External\|Formatter::LanguageServer(" crates/project/src/lsp_store.rs
+1795990475.143333117	L3	0	1307	1307	sed -n "2190,2215p" crates/project/src/lsp_store.rs

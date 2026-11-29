@@ -1,0 +1,7 @@
+1795990559.333573358	A1	0	341	341	grep -rn "fn process_diagnostics" --include=*.rs .
+1795990562.330717457	A1	0	2289	2289	grep -rn "process_diagnostics\|fn retain_diagnostics\|fn process_diagnostics_for_\|fn diagnostics_\|\.process_diagnostics(" --include=*.rs .
+1795990565.992271142	A1	0	2429	2429	sed -n 955,1010p crates/project/src/lsp_store.rs
+1795990566.174521513	A1	0	2507	2507	grep -rn "fn process_diagnostics\|fn retain_diagnostics\|fn process_" --include=*.rs crates/project crates/language crates/languages crates/extension_host crates/remote crates/remote_server crates/lsp
+1795990566.482571966	A1	0	2643	2643	sed -n 405,420p crates/language/src/language.rs; sed -n 520,530p crates/language/src/language.rs; sed -n 255,300p crates/languages/src/rust.rs
+1795990568.978325131	A1	0	2263	2263	grep -rn "impl LspAdapter for\|impl.*LspAdapter for\|impl dyn LspAdapter\|retain_old_diagnostic" --include=*.rs .
+1795990572.362486374	A1	0	2740	2740	sed -n 267,300p crates/language_extension/src/extension_lsp_adapter.rs; echo ----; sed -n 17017,17060p crates/project/src/lsp_store.rs; echo ----; sed -n 380,395p crates/languages/src/c.rs

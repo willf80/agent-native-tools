@@ -1,0 +1,29 @@
+1795990562.354610211	T1	0	1617	1617	grep -rln "fn reload" --include=*.rs .
+1795990562.815503884	T1	0	2549	2549	grep -rn "fn file_changed\|fn reload_buffers\|fn on_local_event\|fn handle_file_changed\|fn reload_buffer\|fn did_reload\|fn set_text_from_disk\|fn reload(" --include=*.rs .
+1795990565.744340238	T1	0	6689	6689	sed -n 1585,1760p crates/language/src/buffer.rs
+1795990565.902616597	T1	0	805	805	grep -n "fn reload_buffers\|fn handle_buffer_event\|fn file_changed\|fn on_file_changed\|FileHandle\|fn handle_file_\|DiskState\|reload_buffers(" crates/project/src/buffer_store.rs
+1795990568.976732609	T1	0	969	969	grep -rn "ReloadNeeded" --include=*.rs crates
+1795990569.357439002	T1	0	2277	2277	sed -n 355,420p crates/project/src/buffer_store.rs
+1795990569.610898343	T1	0	1176	1176	sed -n 1215,1250p crates/project/src/buffer_store.rs
+1795990572.609805742	T1	0	1154	1154	sed -n 4120,4150p crates/project/src/project.rs
+1795990573.114239219	T1	0	1405	1405	sed -n 3030,3075p crates/language/src/buffer.rs
+1795990573.316139874	T1	0	2323	2323	grep -n "fn reload_buffers" -A 40 crates/project/src/buffer_store.rs | sed -n 1,5p; sed -n 811,860p crates/project/src/buffer_store.rs
+1795990577.510115917	T1	0	471	471	grep -n "fn subscribe_to_worktree\|fn local_worktree_entries_changed\|fn update_buffer_file\|file_updated\|UpdatedEntries\|fn buffer_changed_file" crates/project/src/buffer_store.rs
+1795990577.668925754	T1	0	4391	4391	grep -rn "UpdatedEntries" --include=*.rs crates/worktree crates/project/src | head -40
+1795990580.500146905	T1	0	3565	3565	sed -n 458,560p crates/project/src/buffer_store.rs
+1795990580.638879262	T1	0	2696	2696	sed -n 1460,1520p crates/worktree/src/worktree.rs
+1795990585.570855834	T1	0	3641	3641	sed -n 560,660p crates/project/src/buffer_store.rs
+1795990585.771140322	T1	0	562	562	grep -n "fn process_events\|fn run\b\|fs.watch\|\.watch(\|fn reload_entries_for_paths\|fn process_events_for\|fn scan_dirs\|fn update_entries_for_paths\|set_snapshot(" crates/worktree/src/worktree.rs
+1795990589.195597394	T1	0	3379	3379	sed -n 1375,1445p crates/worktree/src/worktree.rs
+1795990589.345058634	T1	0	2798	2798	sed -n 4640,4680p crates/worktree/src/worktree.rs; echo ----; sed -n 4976,5000p crates/worktree/src/worktree.rs
+1795990592.819194783	T1	0	1282	1282	grep -rn "fn watch\|FS_WATCH_LATENCY: \|const FS_WATCH_LATENCY" --include=*.rs crates/fs crates/worktree/src | head; grep -n "process_events(\|ScanState::Updated {" crates/worktree/src/worktree.rs
+1795990592.952170561	T1	0	1335	1335	sed -n 4513,4540p crates/worktree/src/worktree.rs
+1795990595.910419405	T1	0	2270	2270	sed -n 4728,4775p crates/worktree/src/worktree.rs
+1795990596.034824349	T1	0	2460	2460	sed -n 5490,5530p crates/worktree/src/worktree.rs; echo ----; sed -n 39,60p crates/fs/src/fs_watcher.rs; echo ----; sed -n 1341,1360p crates/fs/src/fs.rs
+1795990600.622558369	T1	0	3273	3273	grep -rn "has_conflict" --include=*.rs crates/language/src crates/project/src crates/workspace/src crates/editor/src | head -20; echo ----; grep -n "fn apply_diff" -A 12 crates/language/src/buffer.rs | head -30; echo ----; grep -n "send_status_update(" crates/worktree/src/worktree.rs
+1795990603.229683066	T1	0	1318	1318	sed -n 2458,2486p crates/language/src/buffer.rs; echo ----; grep -rn "BufferEvent::Reloaded\|BufferEvent::FileHandleChanged\|BufferEvent::ReloadNeeded" --include=*.rs crates/editor/src crates/workspace/src crates/multi_buffer/src | head
+1795990611.133863497	T1	0	122	122	grep -rn "Event::Reloaded" --include=*.rs crates/editor/src crates/workspace/src
+1795990611.297420350	T1	0	72	72	grep -rn "set_conflict" --include=*.rs crates/project/src crates/workspace/src crates/editor/src crates/language/src
+1795990613.868467170	T1	0	1073	1073	sed -n 10300,10330p crates/editor/src/editor.rs
+1795990614.030849870	T1	0	1144	1144	sed -n 2070,2095p crates/multi_buffer/src/multi_buffer.rs
+1795990616.712491795	T1	0	499	499	grep -n "pub fn diff\|self.edit(adjusted_edits\|self.edit(" crates/language/src/buffer.rs | head -12

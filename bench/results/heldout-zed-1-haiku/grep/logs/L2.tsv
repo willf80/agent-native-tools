@@ -1,0 +1,17 @@
+1795990442.963605357	L2	0	68	68	grep -rln "is_user_keymap\|KeybindSource" --include=*.rs crates/gpui crates/keymap* 2>/dev/null | head -50
+1795990443.631047725	L2	0	5983	5983	grep -rn "KeybindSource" --include=*.rs . | head -60
+1795990447.292357754	L2	0	2666	2666	sed -n 930,1000p crates/gpui/src/keymap.rs
+1795990447.602663340	L2	0	8172	8172	grep -n "null\|None\|fn \|disabled\|unbind\|no_action\|NoAction" crates/gpui/src/keymap.rs | head -120
+1795990450.358753269	L2	0	8607	8607	sed -n 1,80p crates/gpui/src/keymap.rs; echo ----; sed -n 150,285p crates/gpui/src/keymap.rs
+1795990450.741720507	L2	0	3318	3318	sed -n 620,690p crates/gpui/src/keymap.rs
+1795990454.570880499	L2	0	3494	3494	grep -rn "add_bindings\|set_meta(\|with_meta(" --include=*.rs crates | grep -v "test\|_test\|tests" | head -40
+1795990455.372009705	L2	0	2462	2462	sed -n 1395,1470p crates/settings/src/keymap_file.rs
+1795990457.838825940	L2	0	3430	3430	sed -n 80,115p crates/gpui/src/keymap/binding.rs; echo ----; grep -rn "KeybindSource::Base\|KeybindSource::User\|KeybindSource::Default\|KeybindSource::Vim" --include=*.rs crates/settings/src/keymap_file.rs crates/zed/src crates/settings/src/settings.rs crates/settings_ui/src 2>/dev/null | grep -v "target_keybind\|assert\|test" | head -30
+1795990460.700337290	L2	0	2255	2255	sed -n 2330,2400p crates/zed/src/zed.rs
+1795990460.893695565	L2	0	3511	3511	grep -n "fn load_asset\|fn load_keymap\|fn load\b\|source\b" crates/settings/src/keymap_file.rs | head -30; echo ----; grep -n "fn add_bindings\|fn load_bindings\|keybind_source\|sort_by\|sort" crates/settings/src/keymap_file.rs | head -20; echo ----; sed -n 2880,2895p crates/gpui/src/app.rs
+1795990464.818761878	L2	0	810	810	grep -n "depth_of\|fn is_superset" crates/gpui/src/keymap/context.rs | head; echo ----; grep -n "sort_by\|fn resolve_bindings_for_input\|fn bindings_for_input\|no_action_meta\|let meta" crates/gpui/src/keymap.rs | head; echo ----; grep -n "fn filter_disabled_ai_bindings" -A3 crates/zed/src/zed.rs | head -5
+1795990466.592404758	L2	0	2679	2679	sed -n 250,300p crates/gpui/src/keymap/context.rs; echo ----; sed -n 320,340p crates/gpui/src/keymap/context.rs
+1795990475.488031481	L2	0	2772	2772	grep -rn "NoAction\|Unbind" --include=*.rs crates/settings/src/keymap_file.rs crates/gpui/src/action.rs crates/gpui/src/keymap/binding.rs | grep -v "test\|assert" | head -30
+1795990477.156148896	L2	0	1508	1508	sed -n 545,560p crates/settings/src/keymap_file.rs; echo ----; sed -n 425,450p crates/gpui/src/action.rs; echo ----; grep -n "NoAction\|Unbind" crates/gpui/src/keymap/binding.rs | head
+1795990479.626282061	L2	0	2265	2265	grep -rln "\"null\"\|: null" assets/keymaps 2>/dev/null | head; ls assets/keymaps 2>/dev/null; echo ----; grep -rn "JetBrains" --include=*.rs crates/settings/src/*.rs | head -5; echo ----; grep -rn "fn asset_path" -A12 --include=*.rs crates | head -30
+1795990482.151298324	L2	0	328	328	grep -n "null" assets/keymaps/macos/jetbrains.json | head -5; echo ----; grep -n "\"Editor\"\|\"Workspace\"" assets/keymaps/default-linux.json | head -3

@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in all three runs, is fewer tool calls, and since its second version, answers as complete as grep's. Results are reported here as they came out.
+**Status (2026-11-29):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out.
 
 ## Hypothesis
 
@@ -137,6 +137,19 @@ The gap did not widen; it closed. Grep did not struggle: the agents narrowed the
 
 Two passes of the same question differ by 10 % at the median. With that noise, the three runs (1.15x, 1.18x, 0.96x) say that `gx` is around 1.0x to 1.2x on tokens. Details in [`bench/results/heldout-zed-1/`](bench/results/heldout-zed-1/).
 
+### 11. The same comparison with a smaller model
+
+Run 10 again with Claude Haiku as the subject, and nothing else changed.
+
+| | grep | gx |
+|---|---|---|
+| Exact answers, of 12 | 9 | 11 |
+| Search-attributable tokens, on the 9 questions exact in both | 202,672 | 212,519 (5 % more) |
+| Tool calls, total | 162 | 139 |
+| Duration, total | 685 s | 677 s |
+
+On tokens the smaller model gains nothing more than the larger one. It reads nearly twice as much as Sonnet with either tool. On completeness it does better with `gx`, by the margin registered in advance as support for the idea, though one of the two answers rests on an arguable mark. Details in [`bench/results/heldout-zed-1-haiku/`](bench/results/heldout-zed-1-haiku/).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -147,9 +160,9 @@ Two passes of the same question differ by 10 % at the median. With that noise, t
 
 ## Next steps
 
-1. Decide what the tool is for, now that the token hypothesis has failed three times: fewer round trips and resolved, type-aware answers are the directions the measurements leave open.
+1. Answers that resolve types: who really calls a function, who overrides a method. The token hypothesis has failed; exactness and fewer round trips are what the measurements leave open.
 2. Make the output dense where matches are scattered, and answer "who overrides this method" directly; both cost `gx` its token advantage on the large repository.
-3. Try a smaller model, for which reading economically may be harder.
+3. Repeat the completeness result with a smaller model over several passes, since it rests on two answers.
 4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
 
 ## Repository layout

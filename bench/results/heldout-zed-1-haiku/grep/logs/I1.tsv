@@ -1,0 +1,6 @@
+1795990444.780744110	I1	0	1138	1138	grep -rn "fn activate_window\|fn show_window\|request_user_attention\|fn request_attention" --include=*.rs .
+1795990449.068237771	I1	0	1555	1555	grep -rn "impl PlatformWindow for\|impl.*PlatformWindow for\|request_attention" --include=*.rs .
+1795990449.655676590	I1	0	1041	1041	sed -n 1330,1342p ./crates/gpui/src/platform.rs; echo ---; sed -n 7270,7285p ./crates/gpui/src/window.rs
+1795990453.530299194	I1	0	1879	1879	grep -n "pub trait PlatformWindow\|trait PlatformWindow" ./crates/gpui/src/platform.rs; echo ---; sed -n 2812,2830p ./crates/agent_ui/src/agent_panel.rs; echo ---; sed -n 3644,3670p ./crates/agent_ui/src/conversation_view.rs
+1795990453.902959775	I1	0	769	769	sed -n 1876,1886p ./crates/gpui_macos/src/window.rs; echo ---; sed -n 866,876p ./crates/gpui_windows/src/window.rs; echo ---; sed -n 1579,1590p ./crates/gpui_linux/src/linux/x11/window.rs; echo ---; sed -n 1913,1917p ./crates/gpui_linux/src/linux/wayland/window.rs
+1795990457.302486875	I1	0	1795	1795	grep -n "window: &mut Window" ./crates/agent_ui/src/agent_panel.rs ./crates/agent_ui/src/conversation_view.rs | head -20; echo ---; grep -n "^impl Window {" ./crates/gpui/src/window.rs

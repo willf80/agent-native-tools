@@ -1,0 +1,10 @@
+1795990562.414886478	T3	0	700	700	grep -rn "LanguageServerRegistryProxy" --include=*.rs .
+1795990565.071860426	T3	0	1935	1935	cat crates/language_extension/src/language_extension.rs
+1795990565.223941050	T3	0	28481	28481	cat crates/language_extension/src/extension_lsp_adapter.rs
+1795990568.778637599	T3	0	2452	2452	grep -rn "register_language_server\b\|register_language_server(\|fn register_lsp_adapter\|fn remove_lsp_adapter\|ExtensionLanguageServerProxy" --include=*.rs .
+1795990569.310388077	T3	0	1325	1325	grep -rn "fn register_lsp_adapter" -A 30 crates/language/src/language_registry.rs
+1795990572.297066266	T3	0	5078	5078	nl -ba crates/extension/src/extension_host_proxy.rs | sed -n "20,85p;250,300p"
+1795990573.059062677	T3	0	1819	1819	nl -ba crates/extension_host/src/extension_host.rs | sed -n "1685,1720p"
+1795990575.944416344	T3	0	2546	2546	grep -rn "get_language_server_command\|fn lsp_adapters_for_language\|all_lsp_adapters" --include=*.rs crates/language/src crates/project/src crates/language/src/language_registry.rs
+1795990578.800043491	T3	0	2061	2061	nl -ba crates/project/src/lsp_store.rs | sed -n "900,925p"; nl -ba crates/language/src/language.rs | sed -n "388,405p"
+1795990586.509404473	T3	0	415	415	grep -n "impl DynLspInstaller\|fn get_language_server_command\|language_server_command(\|path_from_extension\|fn name(&self)\|language_server_id.clone()$\|register_lsp_adapter\|impl LspAdapter for" crates/language_extension/src/extension_lsp_adapter.rs

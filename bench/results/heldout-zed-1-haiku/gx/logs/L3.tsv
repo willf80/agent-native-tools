@@ -1,0 +1,9 @@
+1795990441.647828266	L3	0	398	398	gx search "remove_trailing_whitespace_on_save|ensure_final_newline_on_save|format_on_save|code_actions_on_format" -e "remove_trailing_whitespace_on_save" -e "ensure_final_newline_on_save" -e "format_on_save" -e "code_actions_on_format"
+1795990446.016043345	L3	0	18863	18863	gx search "remove_trailing_whitespace_on_save" + search "ensure_final_newline_on_save" + search "format_on_save" + search "code_actions_on_format"
+1795990453.127114434	L3	0	11436	11436	gx show crates/project/src/lsp_store.rs:1714-1903 + gx search "SaveWithoutFormat|save_without_format|FormatTrigger" --no-tests
+1795990463.228122914	L3	0	4135	4135	gx show crates/editor/src/items.rs:2440-2500 + gx search "FormatTrigger::Save|without_format|WithoutFormat" -e "FormatTrigger::Save" -e "WithoutFormat" --no-tests crates/editor crates/workspace crates/project/src/lsp_store.rs crates/zed_actions crates/zed
+1795990467.471844633	L3	0	2637	2637	gx search -e "SaveWithoutFormat" -e "FormatTrigger::Save" -e "save_without_format" --no-tests --budget 9000
+1795990470.879042322	L3	0	8432	8432	gx show crates/workspace/src/pane.rs:2235-2330 + gx show crates/editor/src/items.rs:947-1020
+1795990480.412459419	L3	0	4451	4451	gx show crates/editor/src/editor.rs:14764-14861 + gx show crates/project/src/lsp_store.rs:2055-2070 + gx show crates/project/src/lsp_store.rs:2128-2140
+1795990495.467247033	L3	0	5504	5504	gx def perform_format + gx search "format_buffer_locally" --no-tests --budget 4000
+1795990502.676780433	L3	0	5117	5117	gx show crates/editor/src/editor.rs:8556-8661

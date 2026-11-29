@@ -1,0 +1,15 @@
+1795990441.647840398	I2	0	6507	6507	gx search "ChannelRole|ParticipantRole|channel_role" --no-tests
+1795990450.722286625	I2	0	470	470	gx def ChannelRole
+1795990453.324076281	I2	0	292	292	gx search -F "enum ChannelRole" --all
+1795990455.443754508	I2	REFUSED	0	0	crates/proto/proto/channel.proto:105-125
+1795990457.332018420	I2	0	421	421	gx show crates/proto/proto/channel.proto:105-125
+1795990459.475385516	I2	0	4251	4251	gx show crates/collab/src/db/ids.rs:124-245
+1795990461.548180937	I2	0	8157	8157	gx search "ChannelRole::(Admin|Member|Guest|Banned|Talker)" --no-tests --budget 30000 -k ref,call,def,use,text,impl
+1795990470.263249652	I2	0	2326	2326	gx show crates/channel/src/channel_store.rs:112-130 crates/channel/src/channel_store.rs:474-512
+1795990472.382314351	I2	0	3903	3903	gx show crates/call/src/call_impl/participant.rs:17-52 crates/collab_ui/src/collab_panel/channel_modal.rs:425-436 crates/collab_ui/src/collab_panel.rs:1188-1226
+1795990476.358876961	I2	0	3244	3244	gx search "ChannelMemberRole|channel_member_to_proto|role_for_user" --no-tests -k def,impl,ref,call,use
+1795990479.690656682	I2	0	1789	1789	gx show crates/collab/src/rpc.rs:3194-3215 crates/project/src/project.rs:3075-3092
+1795990482.076351194	I2	0	2010	2010	gx show crates/call/src/call_impl/room.rs:758-768 crates/call/src/call_impl/room.rs:878-890 crates/call/src/call_impl/room.rs:612-618
+1795990485.627066186	I2	0	6609	6609	gx search -e "ChannelRole::\*" -e "match .*role" -e "role\(\)" --no-tests --budget 12000
+1795990488.520271849	I2	0	732	732	gx show crates/call/src/call_impl/room.rs:1360-1380
+1795990491.334438029	I2	0	549	549	gx show crates/collab_ui/src/collab_panel.rs:1400-1412
