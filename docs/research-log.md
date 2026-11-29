@@ -532,6 +532,16 @@ Full tables: [`bench/results/heldout-zed-1-haiku/`](../bench/results/heldout-zed
 
 **Where this leaves the project.** Four comparisons on questions the tool was not built from, three repositories, two models. The claim the project started from, a 2x saving in tokens, is refuted for this kind of task. What holds up is smaller and different: fewer round trips, and answers at least as complete, perhaps more so for a weaker model. The owner has chosen the next step: answers that resolve types, so that "who calls this" and "who overrides this" are answered exactly and not by name.
 
+## 2026-11-29 — Answers that resolve types: a design note, and what names can and cannot do
+
+[`docs/design/semantic.md`](design/semantic.md). The owner asked for the semantic work after the smaller-model run. The note is a proposal; no spec is written from it yet.
+
+**Measured, on the three repositories.** A little over half of all functions have a name defined only once (61 %, 55 %, 53 % on helix, nushell, zed). By call site, the share that syntax can attribute to one definition falls as the repository grows: 47 %, 39 % and 26 %, counting calls that name their owner. Of the method calls with a shared name, the types written in the source settle about a third, half by attribution and half by exclusion.
+
+**Not measured.** What a compiler front end would cost. rust-analyzer could not be installed in this environment: the toolchain's download host is not reachable and the GitHub API for its repository is not enabled for the session. Building it from source has not been tried.
+
+**Proposal.** Before any Rust: obtain a rust-analyzer index of two repositories; measure the precision and recall of today's `gx callers` against it; then run agents with exact answers served by a few lines of Python, as an oracle. Build only if the oracle shows a gain.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
