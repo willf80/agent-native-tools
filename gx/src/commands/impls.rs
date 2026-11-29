@@ -17,9 +17,9 @@ pub fn cmd_impls(o: &Opts) -> Result<String, String> {
     let mut out = String::new();
     let mut provided: Vec<String> = Vec::new();
     let mut required: Vec<String> = Vec::new();
-    for f in &files {
+    for f in files.iter().filter(|f| f.may_hold(&name)) {
         for s in f
-            .parsed
+            .parsed()
             .syms
             .iter()
             .filter(|s| s.kind == "trait_item" && s.name == name)
@@ -52,9 +52,9 @@ pub fn cmd_impls(o: &Opts) -> Result<String, String> {
         }
     }
     let mut rows: Vec<(bool, String)> = Vec::new();
-    for f in &files {
+    for f in files.iter().filter(|f| f.may_hold(&name)) {
         for s in f
-            .parsed
+            .parsed()
             .syms
             .iter()
             .filter(|s| s.kind == "impl_item" && s.trait_base.as_deref() == Some(&name))

@@ -44,9 +44,14 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
     let files = load_rust(&paths);
     // verdict, path, line, row
     let mut rows: Vec<(u8, String, usize, String)> = Vec::new();
-    for f in &files {
+    // A site names `<name>::`, or `Self::` inside an impl of a type whose
+    // base name is that of `name`: either way the file's text holds that
+    // base name.
+    let base = base_name(&name);
+    for f in files.iter().filter(|f| f.may_hold(&base)) {
         let src = f.src.as_bytes();
-        walk_nodes(f.parsed.tree.root_node(), &mut |n| {
+        let parsed = f.parsed();
+        walk_nodes(parsed.tree.root_node(), &mut |n| {
             let read_self = |t: String| -> String {
                 if t.contains("Self::") && in_impl_of(n, src, &name) {
                     self_path.replace_all(&t, as_enum.as_str()).into_owned()
@@ -55,11 +60,11 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
                 }
             };
             let where_ = |n: Node| {
-                let sym = innermost(&f.parsed.syms, n.start_byte());
+                let sym = innermost(&parsed.syms, n.start_byte());
                 let label = sym
-                    .map(|i| clip(&f.parsed.syms[i].path, 80))
+                    .map(|i| clip(&parsed.syms[i].path, 80))
                     .unwrap_or_else(|| "(top level)".into());
-                let test = sym.map(|i| f.parsed.syms[i].test).unwrap_or(false);
+                let test = sym.map(|i| parsed.syms[i].test).unwrap_or(false);
                 format!("{label}{}", if test { "  (test)" } else { "" })
             };
             match n.kind() {

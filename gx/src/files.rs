@@ -1,11 +1,12 @@
 //! Walking the file tree, reading files, and recognising test files.
 
+use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use regex::Regex;
 
-use crate::symbols::{Parsed, parse};
+use crate::symbols::{Parsed, language_loads, parse};
 
 pub fn display(p: &Path) -> String {
     let s = p.to_string_lossy();
@@ -153,28 +154,59 @@ pub struct RustFile {
     /// The path as walked, usable as an argument to gx.
     pub arg: String,
     pub src: String,
-    pub parsed: Parsed,
     /// Whether the whole file is test code.
     pub file_test: bool,
+    /// The parse, made the first time it is asked for (spec 0003,
+    /// section B): a look-up by name parses only the files that can hold it.
+    parsed: OnceCell<Parsed>,
 }
 
-/// Every Rust file under `paths`, parsed.
+impl RustFile {
+    /// The file's syntax tree and symbols, parsed on first use.
+    pub fn parsed(&self) -> &Parsed {
+        self.parsed.get_or_init(|| {
+            // With the language set (checked in `load_rust`) and neither a
+            // timeout nor a cancellation flag, tree-sitter always returns a
+            // tree.
+            parse(&self.src, self.file_test).expect("tree-sitter returns a tree")
+        })
+    }
+
+    /// Whether the file's text can hold a symbol, call site or pattern
+    /// named `name`: every whitespace-separated piece of `name` occurs in
+    /// it. Names are compared on text taken from the file (at most with its
+    /// whitespace collapsed), so a file that fails this test holds no match.
+    pub fn may_hold(&self, name: &str) -> bool {
+        may_hold(&self.src, name)
+    }
+}
+
+/// See [`RustFile::may_hold`].
+pub fn may_hold(src: &str, name: &str) -> bool {
+    name.split_whitespace().all(|piece| src.contains(piece))
+}
+
+/// Every Rust file under `paths` that can be read as text. Files are
+/// parsed lazily, by [`RustFile::parsed`].
 pub fn load_rust(paths: &[String]) -> Vec<RustFile> {
+    if !language_loads() {
+        // Every parse would fail, and a file that cannot be parsed is not
+        // listed.
+        return Vec::new();
+    }
     let files = walk(paths);
     let test_files = TestFiles::for_paths(paths);
     let mut out = Vec::new();
     for f in files.iter().filter(|f| is_rust(f)) {
         let Some(src) = read(f) else { continue };
         let file_test = test_files.is_test(f);
-        if let Some(parsed) = parse(&src, file_test) {
-            out.push(RustFile {
-                path: display(f),
-                arg: f.to_string_lossy().to_string(),
-                src,
-                parsed,
-                file_test,
-            });
-        }
+        out.push(RustFile {
+            path: display(f),
+            arg: f.to_string_lossy().to_string(),
+            src,
+            file_test,
+            parsed: OnceCell::new(),
+        });
     }
     out
 }

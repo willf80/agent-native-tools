@@ -136,11 +136,16 @@ pub fn matches_query(syms: &[Sym], i: usize, query: &str) -> bool {
 }
 
 /// Every symbol matching `query`, as (file index, symbol index), ordered by
-/// file path, then by line.
+/// file path, then by line. A file whose text cannot hold the last segment
+/// is not parsed.
 pub fn find(files: &[RustFile], query: &str) -> Vec<(usize, usize)> {
+    let last = query.rsplit("::").next().unwrap_or("");
     let mut out = Vec::new();
     for (fi, f) in files.iter().enumerate() {
-        let syms = &f.parsed.syms;
+        if !f.may_hold(last) {
+            continue;
+        }
+        let syms = &f.parsed().syms;
         let mut v: Vec<usize> = (0..syms.len())
             .filter(|&i| matches_query(syms, i, query))
             .collect();

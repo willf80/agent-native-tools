@@ -38,7 +38,8 @@ fn count(n: usize, one: &str) -> String {
 fn named(files: &[RustFile], name: &str) -> usize {
     files
         .iter()
-        .flat_map(|f| &f.parsed.syms)
+        .filter(|f| f.may_hold(name))
+        .flat_map(|f| &f.parsed().syms)
         .filter(|s| is_fn(s) && s.name == name)
         .count()
 }
@@ -57,7 +58,7 @@ fn call_sites(files: &[RustFile], name: &str, why: bool) -> (Vec<FileHits>, usiz
         }
         let starts = line_starts(&f.src);
         let lines: Vec<&str> = f.src.lines().collect();
-        let root = f.parsed.tree.root_node();
+        let root = f.parsed().tree.root_node();
         // Per line: the first call occurrence, and whether a ref was seen.
         let mut per_line: BTreeMap<usize, (Option<(usize, usize)>, bool)> = BTreeMap::new();
         for m in re.find_iter(&f.src) {
@@ -73,7 +74,7 @@ fn call_sites(files: &[RustFile], name: &str, why: bool) -> (Vec<FileHits>, usiz
                 _ => {}
             }
         }
-        let syms = &f.parsed.syms;
+        let syms = &f.parsed().syms;
         let mut hits = Vec::new();
         for (line, (call, has_ref)) in per_line {
             let Some((s, e)) = call else {
@@ -151,7 +152,7 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
     // Definitions.
     let defs: Vec<(usize, usize)> = find(&files, &query)
         .into_iter()
-        .filter(|&(fi, si)| is_fn(&files[fi].parsed.syms[si]))
+        .filter(|&(fi, si)| is_fn(&files[fi].parsed().syms[si]))
         .collect();
     if defs.is_empty() {
         let _ = writeln!(
@@ -161,7 +162,7 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
     }
     for &(fi, si) in defs.iter().take(MAX_LISTED) {
         let f = &files[fi];
-        let s = &f.parsed.syms[si];
+        let s = &f.parsed().syms[si];
         let _ = writeln!(
             out,
             "  defined  {}:{}-{}  {}",

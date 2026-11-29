@@ -108,9 +108,9 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 // A match inside another match of the same query is dropped.
                 let all = found.clone();
                 found.retain(|&(fi, si)| {
-                    let s = &files[fi].parsed.syms[si];
+                    let s = &files[fi].parsed().syms[si];
                     !all.iter().any(|&(fj, sj)| {
-                        let r = &files[fj].parsed.syms[sj];
+                        let r = &files[fj].parsed().syms[sj];
                         fj == fi
                             && sj != si
                             && r.start_byte <= s.start_byte
@@ -129,7 +129,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                     );
                     for (fi, si) in found {
                         let f = &files[fi];
-                        let s = &f.parsed.syms[si];
+                        let s = &f.parsed().syms[si];
                         let _ = writeln!(
                             note,
                             "  {}:{}-{}  {}{}",
@@ -144,7 +144,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 } else {
                     for (fi, si) in found {
                         let f = &files[fi];
-                        let s = &f.parsed.syms[si];
+                        let s = &f.parsed().syms[si];
                         chunks.push(Chunk::Lines {
                             arg: f.arg.clone(),
                             path: f.path.clone(),
