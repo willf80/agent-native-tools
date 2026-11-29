@@ -282,6 +282,20 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
                             .filter_map(|h| enclosing_fn(&gr.fh.syms, h)),
                     );
                 }
+                // Spec 0003, section D: what --no-tests left out of this
+                // section.
+                let left = found
+                    .iter()
+                    .flat_map(|f| &f.hits)
+                    .filter(|h| h.test)
+                    .count();
+                if o.no_tests && left > 0 {
+                    let _ = writeln!(
+                        section,
+                        "not listed: {} in test code (drop --no-tests to list)",
+                        count(left, "call site")
+                    );
+                }
             } else {
                 let _ = writeln!(
                     section,

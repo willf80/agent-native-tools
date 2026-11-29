@@ -1,15 +1,15 @@
 ── src/lib.rs:15-15  trait Source > fn open
-   15      fn open(&self, path: &str) -> Option<Reader>;
+15     fn open(&self, path: &str) -> Option<Reader>;
 ── src/lib.rs:27-38  impl Source for Disk > fn open
-   27      fn open(&self, path: &str) -> Option<Reader> {
-   28          if !self.enabled {
-   29              return None;
-   30          }
-   31          if path.is_empty() {
-   32              return None;
-   33          }
-   34          match Reader::map(path) {
-   35              Ok(r) => Some(r),
-   36              Err(_) => None,
-   37          }
-   38      }
+27     fn open(&self, path: &str) -> Option<Reader> {
+28         if !self.enabled {
+29             return None;
+30         }
+31         if path.is_empty() {
+32             return None;
+33         }
+34         match Reader::map(path) {
+35             Ok(r) => Some(r),
+36             Err(_) => None,
+37         }
+38     }

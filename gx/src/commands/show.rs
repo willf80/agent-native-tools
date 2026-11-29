@@ -47,23 +47,23 @@ fn missing_file(q: &str) -> bool {
     (q.contains('/') || q.ends_with(".rs")) && !Path::new(q).exists()
 }
 
+/// One numbered row (spec 0003, section A): the line number unpadded, then
+/// one space and the text if the line is not empty.
+fn row(ln: usize, text: &str) -> String {
+    if text.is_empty() {
+        format!("{ln}\n")
+    } else {
+        format!("{ln} {text}\n")
+    }
+}
+
 fn lines_of(src: &str) -> Vec<&str> {
     src.lines().collect()
 }
 
 pub fn cmd_show(o: &Opts) -> Result<String, String> {
     let args = classify_args(&o.args, true)?;
-    // With no target, each existing file argument is shown whole.
-    let mut whole: Vec<String> = Vec::new();
     if args.targets.is_empty() {
-        whole = args
-            .paths
-            .iter()
-            .filter(|p| Path::new(p).is_file())
-            .cloned()
-            .collect();
-    }
-    if args.targets.is_empty() && whole.is_empty() {
         return Err(
             "show needs at least one target (file:120-160, 120-160 with one file, \
              name, or Owner::name)"
@@ -74,15 +74,17 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
     let mut texts: HashMap<String, String> = HashMap::new();
     let mut rust: Option<Vec<RustFile>> = None;
     let mut chunks: Vec<Chunk> = Vec::new();
-    for file in &whole {
-        let src = read(Path::new(file)).ok_or(format!("cannot read {file}"))?;
-        chunks.push(Chunk::File {
-            path: display(Path::new(file)),
-            src,
-        });
-    }
     for t in &args.targets {
         match t {
+            // A whole file (spec 0002, section E), at its place in argument
+            // order (spec 0003, section E).
+            Target::File(file) => {
+                let src = read(Path::new(file)).ok_or(format!("cannot read {file}"))?;
+                chunks.push(Chunk::File {
+                    path: display(Path::new(file)),
+                    src,
+                });
+            }
             Target::Range { file, a, b } => {
                 if !texts.contains_key(file) {
                     let src = read(Path::new(file)).ok_or(format!("cannot read {file}"))?;
@@ -170,7 +172,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 let n = lines.len();
                 let mut block = format!("── {path}:1-{n}  lines 1-{n}\n");
                 for (i, l) in lines.iter().enumerate() {
-                    let _ = writeln!(block, "{:>5}  {l}", i + 1);
+                    block.push_str(&row(i + 1, l));
                 }
                 if out.len() + block.len() <= budget {
                     out.push_str(&block);
@@ -203,7 +205,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
         let lines = lines_of(&src);
         let _ = writeln!(out, "── {path}:{a}-{b}  {}", clip(&label, 110));
         for ln in a..=b {
-            let row = format!("{ln:>5}  {}\n", lines.get(ln - 1).unwrap_or(&""));
+            let row = row(ln, lines.get(ln - 1).unwrap_or(&""));
             if out.len() + row.len() > budget {
                 let _ = writeln!(
                     out,

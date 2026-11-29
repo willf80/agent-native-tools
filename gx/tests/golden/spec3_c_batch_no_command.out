@@ -1,0 +1,10 @@
+=== show src/store.rs:36-37
+── src/store.rs:36-37  lines 36-37
+36 pub fn load(store: &mut Store, key: &str) -> usize {
+37     if key.is_empty() {
+=== show src/lib.rs:7-10
+── src/lib.rs:7-10  lines 7-10
+7 pub enum State {
+8     Idle,
+9     Busy,
+10 }

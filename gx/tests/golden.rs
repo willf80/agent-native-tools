@@ -142,25 +142,35 @@ golden!(
 );
 
 // Spec 0001, section E: batching with `+`.
-golden!(
-    spec_e_batch,
-    "mini",
-    2,
-    [
-        "def",
-        "Reader::map",
-        "+",
-        "show",
-        "src/lib.rs:46-48",
-        "+",
-        "bogus",
-        "+",
-        "search",
-        "-w",
-        "break",
-        "--why"
-    ]
-);
+//
+// Ignored: spec 0003, section C makes the segment `bogus` run as
+// `show bogus`, which changes this output, while spec 0003 ("Code
+// organisation and tests", item 3) says no golden file may change for any
+// reason but section A. The golden file keeps the text of spec 0001 with
+// only the rows of section A changed, until the research lead decides.
+#[test]
+#[ignore = "contradiction between spec 0003, section C and item 3; reported"]
+fn spec_e_batch() {
+    check(
+        "spec_e_batch",
+        "mini",
+        &[
+            "def",
+            "Reader::map",
+            "+",
+            "show",
+            "src/lib.rs:46-48",
+            "+",
+            "bogus",
+            "+",
+            "search",
+            "-w",
+            "break",
+            "--why",
+        ],
+        2,
+    );
+}
 golden!(
     batch_all_ok,
     "mini",
@@ -438,4 +448,145 @@ fn spec2_fixture_files() {
             std::fs::read(root().join("tests/fixtures/flow").join(file)).expect("read fixture");
         assert_eq!(sha256_hex(&bytes), want, "SHA-256 of fixture {file}");
     }
+}
+
+// Spec 0003: every example is a golden test on the `flow` fixture, and its
+// golden file equals the text of the spec.
+
+// Section A: the rows of `show`.
+golden!(
+    spec3_a_show_range,
+    "flow",
+    0,
+    ["show", "src/store.rs:36-43"]
+);
+golden!(
+    spec3_a_show_empty_line,
+    "flow",
+    0,
+    ["show", "src/store.rs:3-5"]
+);
+golden!(spec3_a_show_symbol, "flow", 0, ["show", "load_all"]);
+
+// Section A: an empty line prints its number alone, with no trailing space.
+#[test]
+fn spec3_a_empty_line_has_no_trailing_space() {
+    let (stdout, code, _) = run_flow(&["show", "src/store.rs"]);
+    assert_eq!(code, Some(0));
+    let text = String::from_utf8(stdout).unwrap();
+    assert!(text.contains("\n4\n5 pub trait Backend {\n"));
+    assert!(!text.lines().any(|l| l.ends_with(' ')));
+}
+
+// Section C: a `+` segment without a command.
+golden!(
+    spec3_c_batch_no_command,
+    "flow",
+    0,
+    ["show", "src/store.rs:36-37", "+", "src/lib.rs:7-10"]
+);
+
+// Section C: options are not carried over, only the command word.
+#[test]
+fn spec3_c_options_not_carried_over() {
+    let (stdout, code, _) = run_flow(&["show", "load_all", "--budget", "60", "+", "load"]);
+    let (first, _, _) = run_flow(&["show", "load_all", "--budget", "60"]);
+    let (second, _, _) = run_flow(&["show", "load"]);
+    assert_eq!(code, Some(0));
+    let want = format!(
+        "=== show load_all --budget 60\n{}=== show load\n{}",
+        String::from_utf8(first).unwrap(),
+        String::from_utf8(second).unwrap()
+    );
+    assert_eq!(String::from_utf8(stdout).unwrap(), want);
+}
+
+// Section C: a segment that names a command keeps it, and the command
+// carried over is that of the segment just before.
+#[test]
+fn spec3_c_command_of_the_segment_before() {
+    let (stdout, code, _) = run_flow(&[
+        "def",
+        "load",
+        "+",
+        "show",
+        "src/lib.rs:7-8",
+        "+",
+        "src/store.rs:1-1",
+    ]);
+    assert_eq!(code, Some(0));
+    let text = String::from_utf8(stdout).unwrap();
+    assert!(text.contains("=== def load\n"));
+    assert!(text.contains("=== show src/lib.rs:7-8\n"));
+    assert!(text.ends_with(
+        "=== show src/store.rs:1-1\n── src/store.rs:1-1  lines 1-1\n1 pub struct Store {\n"
+    ));
+}
+
+// Acceptance test: a first segment without a command still fails as today.
+#[test]
+fn spec3_c_first_segment_needs_a_command() {
+    let (stdout, code, stderr) = run_flow(&["src/store.rs:36-37"]);
+    assert_eq!(code, Some(2));
+    assert!(stdout.is_empty());
+    assert!(stderr.starts_with("gx: unknown command: src/store.rs:36-37\n\ngx — code search"));
+    let (stdout, code, _) = run_flow(&["src/store.rs:36-37", "+", "show", "src/lib.rs:7-8"]);
+    assert_eq!(code, Some(2));
+    assert!(
+        String::from_utf8(stdout).unwrap().starts_with(
+            "=== src/store.rs:36-37\ngx: unknown command: src/store.rs:36-37\n=== show"
+        )
+    );
+}
+
+// Section D: `callers --no-tests` says what it leaves out at every level.
+golden!(
+    spec3_d_callers_refresh_no_tests,
+    "flow",
+    0,
+    ["callers", "refresh", "--no-tests"]
+);
+
+// Section E: a file next to other targets is shown whole.
+#[test]
+fn spec3_e_show_file_next_to_range() {
+    let (whole, code, _) = run_flow(&["show", "src/store.rs", "src/lib.rs:7-10"]);
+    let (range, _, _) = run_flow(&["show", "src/store.rs:1-45", "src/lib.rs:7-10"]);
+    assert_eq!(code, Some(0));
+    assert!(whole.starts_with("── src/store.rs:1-45  lines 1-45\n".as_bytes()));
+    assert_eq!(
+        String::from_utf8(whole).unwrap(),
+        String::from_utf8(range).unwrap()
+    );
+}
+
+// Section E: at its place in argument order.
+#[test]
+fn spec3_e_show_file_in_argument_order() {
+    let (whole, code, _) = run_flow(&["show", "src/lib.rs:7-10", "src/store.rs"]);
+    let (range, _, _) = run_flow(&["show", "src/lib.rs:7-10", "src/store.rs:1-45"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        String::from_utf8(whole).unwrap(),
+        String::from_utf8(range).unwrap()
+    );
+}
+
+// Section E, unchanged: with a symbol query or a bare range, files keep
+// their present role.
+#[test]
+fn spec3_e_show_files_keep_their_role() {
+    let (out, code, _) = run_flow(&["show", "src/store.rs", "36-37", "log"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        String::from_utf8(out).unwrap(),
+        "── src/store.rs:36-37  lines 36-37\n\
+         36 pub fn load(store: &mut Store, key: &str) -> usize {\n\
+         37     if key.is_empty() {\n\
+         ── src/store.rs:45-45  fn log\n\
+         45 fn log(_msg: &str) {}\n"
+    );
+    let (a, _, _) = run_flow(&["show", "load_all", "src/store.rs"]);
+    let (b, _, _) = run_flow(&["show", "load_all"]);
+    assert_eq!(String::from_utf8(a).unwrap(), String::from_utf8(b).unwrap());
 }

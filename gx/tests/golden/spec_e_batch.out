@@ -4,9 +4,9 @@ def Reader::map — 1 definition
       pub fn map(path: &str) -> Result<Reader, String>
 === show src/lib.rs:46-48
 ── src/lib.rs:46-48  lines 46-48
-   46      if reader.is_empty() {
-   47          1
-   48      } else if matches!(mode, Mode::Fast) {
+46     if reader.is_empty() {
+47         1
+48     } else if matches!(mode, Mode::Fast) {
 === bogus
 gx: unknown command: bogus
 === search -w break --why

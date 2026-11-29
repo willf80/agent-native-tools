@@ -57,6 +57,11 @@ OPTIONS
   --budget <bytes>   output budget (default 6000; show: 12000; def: none)
 ";
 
+/// The words `run` accepts as the name of a command.
+const COMMANDS: &[&str] = &[
+    "search", "s", "callers", "def", "impls", "matches", "outline", "show", "help", "-h", "--help",
+];
+
 /// Runs one command. In a batch, an unknown command is reported without
 /// the help text.
 fn run(args: Vec<String>, batch: bool) -> Result<String, String> {
@@ -91,10 +96,20 @@ fn main() -> ExitCode {
     }
     // A batch: segments separated by a standalone `+`, each run as its own
     // invocation; errors go to standard output and the next segment runs.
+    // A segment whose first word is not a command runs with the command
+    // word of the segment before it (spec 0003, section C).
     let mut code = 0u8;
+    let mut prev: Option<String> = None;
     for seg in args.split(|a| a == "+") {
+        let mut seg = seg.to_vec();
+        if let (Some(first), Some(cmd)) = (seg.first(), &prev) {
+            if !COMMANDS.contains(&first.as_str()) {
+                seg.insert(0, cmd.clone());
+            }
+        }
+        prev = seg.first().cloned();
         println!("=== {}", seg.join(" "));
-        match run(seg.to_vec(), true) {
+        match run(seg, true) {
             Ok(s) => print!("{s}"),
             Err(e) => {
                 println!("gx: {e}");

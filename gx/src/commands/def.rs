@@ -29,7 +29,7 @@ pub fn cmd_def(o: &Opts) -> Result<String, String> {
         .iter()
         .filter_map(|t| match t {
             Target::Query(q) => Some(q),
-            Target::Range { .. } => None,
+            Target::Range { .. } | Target::File(_) => None,
         })
         .collect();
     if queries.is_empty() {
