@@ -25,6 +25,7 @@ You are writing a question set for a benchmark that measures how well AI coding 
 3. Spread the questions over different crates and subsystems. No two questions about the same piece of code.
 4. Each question must have one answer that the code at this commit settles without debate.
 5. The questions are self-contained: an agent sees one question and nothing else.
+6. (Added for the third set, on a repository of 1.9 million lines.) This repository is large, and many names in it are common words used in hundreds of places. Do not avoid such areas: questions whose natural search terms return a great many matches are welcome, as long as the answer itself is precise.
 
 **Rules for the reference answers and key points.**
 

@@ -1,0 +1,341 @@
+[
+  {
+    "id": "L1",
+    "family": "localisation",
+    "question_fr": "Un projet contient un fichier `.zed/settings.json` dont la section `terminal` définit à la fois `env`, `font_size` et `copy_on_select`. Quels réglages du terminal peuvent réellement être surchargés au niveau d'un projet, et lesquels y sont ignorés ? Expliquez où le code le décide : dans quel type un fichier de réglages de projet est analysé, et à quel endroit les réglages effectifs du terminal sont assemblés à partir des valeurs utilisateur et des valeurs du projet.",
+    "question_en": "A project contains a `.zed/settings.json` whose `terminal` section sets `env`, `font_size` and `copy_on_select`. Which terminal settings can really be overridden at project level, and which are ignored there? Explain where the code decides this: what type a project-level settings file is parsed into, and where the effective terminal settings are assembled from user-level and project-level values.",
+    "reference_answer": "Only six terminal keys can be overridden per project: `shell`, `working_directory`, `env`, `detect_venv`, `path_hyperlink_regexes` and `path_hyperlink_timeout_ms`. So the project's `env` takes effect, while `font_size` and `copy_on_select` from the project file never reach the terminal.\n\n1. The six keys are exactly the fields of `ProjectTerminalSettingsContent` (crates/settings_content/src/terminal.rs:10-109: shell at 15, working_directory at 19, env at 24, detect_venv at 30, path_hyperlink_regexes at 104, path_hyperlink_timeout_ms at 108). The full user-level type `TerminalSettingsContent` (terminal.rs:113-115) embeds that struct as a `#[serde(flatten)]` field named `project` and adds every other key (font_size at 120, font_family at 125, ...).\n2. A project settings file is parsed by `SettingsStore::set_local_settings` as `ProjectSettingsContent` (crates/settings/src/settings_store.rs:1111-1115) and stored as `SettingsContent { project: new_settings, ..Default::default() }` (settings_store.rs:1126-1143). `ProjectSettingsContent.terminal` has type `Option<ProjectTerminalSettingsContent>` (crates/settings_content/src/project.rs:62), so a project file has nowhere to put `font_size`; it can never fill the top-level `SettingsContent.terminal` (crates/settings_content/src/settings_content.rs:308). Local settings are merged over the user-level merged settings in `recompute_values` (settings_store.rs:1479-1486).\n3. `TerminalSettings::from_settings` (crates/terminal/src/terminal_settings.rs:81-141) takes `user_content = content.terminal` (line 83), clones its `project` part and merges `content.project.terminal` over it (lines 85-86). Only `shell`, `working_directory` (88-89), `env` (103), `detect_venv` (117), `path_hyperlink_regexes` (127-136) and `path_hyperlink_timeout_ms` (137) are read from that merged `project_content`; every other field (font_size at 90, cursor_shape at 104, copy_on_select at 108, blinking, ...) is read from `user_content` alone. The comment at line 84 says so: 'we allow a subset of \"terminal\" settings in the project files'.",
+    "key_points": [
+      "Only `shell`, `working_directory`, `env`, `detect_venv`, `path_hyperlink_regexes` and `path_hyperlink_timeout_ms` are overridable per project (the fields of `ProjectTerminalSettingsContent`, crates/settings_content/src/terminal.rs:10-109); so the project's `env` is honoured while `font_size` and `copy_on_select` are not.",
+      "Project-level settings files are parsed as `ProjectSettingsContent` in `SettingsStore::set_local_settings` (crates/settings/src/settings_store.rs:1111-1115), whose `terminal` field is `Option<ProjectTerminalSettingsContent>` (crates/settings_content/src/project.rs:62), not the full `TerminalSettingsContent`.",
+      "`TerminalSettings::from_settings` (crates/terminal/src/terminal_settings.rs:81-141) merges `content.project.terminal` onto the `project` part of the user-level `content.terminal` (lines 83-86) and reads only the six project keys from the merged value.",
+      "All other terminal fields (font_size, copy_on_select, cursor_shape, ...) are read in that same function from `user_content`, i.e. the top-level `terminal` content that only user/default-level settings can fill."
+    ],
+    "evidence": [
+      "crates/settings_content/src/terminal.rs:10-30",
+      "crates/settings_content/src/terminal.rs:104-115",
+      "crates/settings_content/src/project.rs:62",
+      "crates/settings_content/src/settings_content.rs:308",
+      "crates/settings/src/settings_store.rs:1111-1143",
+      "crates/settings/src/settings_store.rs:1479-1486",
+      "crates/terminal/src/terminal_settings.rs:81-141"
+    ]
+  },
+  {
+    "id": "L2",
+    "family": "localisation",
+    "question_fr": "Dans GPUI, plusieurs raccourcis clavier peuvent correspondre à la même frappe. (1) Le focus étant dans un éditeur, un raccourci du keymap par défaut limité au contexte `Editor` et un raccourci du keymap de l'utilisateur limité au contexte `Workspace` correspondent tous deux à la même touche : lequel est classé en premier, et où cet ordre est-il calculé ? (2) Quand une entrée de keymap associe une touche à `null`, quels autres raccourcis de cette touche désactive-t-elle ? En particulier, un `null` provenant d'un keymap de base (par exemple celui de JetBrains) peut-il désactiver un raccourci du keymap de l'utilisateur ? Indiquez où la distinction utilisateur / base / défaut sur laquelle repose cette règle est attachée aux raccourcis.",
+    "question_en": "In GPUI, several key bindings can match the same keystroke. (1) With focus inside an editor, a default-keymap binding scoped to the `Editor` context and a user-keymap binding scoped to the `Workspace` context both match the same key: which one is ranked first, and where is that order computed? (2) When a keymap entry maps a key to `null`, which other bindings of that key does it disable? In particular, can a `null` coming from a base keymap (for example the JetBrains one) disable a binding from the user's own keymap? Say where the user / base / default distinction this rule relies on is attached to bindings.",
+    "reference_answer": "(1) The default `Editor` binding is ranked first. `Keymap::bindings_for_input` (crates/gpui/src/keymap.rs:165-182) delegates to `Keymap::resolve_bindings_for_input` (keymap.rs:192-270). For every binding whose keystrokes match, `binding_enabled` (keymap.rs:274-280) returns a depth: `KeyBindingContextPredicate::depth_of` (crates/gpui/src/keymap/context.rs:258-266) gives the deepest level of the context stack at which the predicate matches, and a binding without context gets `contexts.len()` (the deepest). The matches are then sorted by depth descending, and only then by keymap index descending (keymap.rs:216-218). Being added later (user bindings are bound last: `reload_keymaps` in crates/zed/src/zed.rs:2340-2347 calls `load_default_keymap` first, which itself binds default, base, vim and override keymaps at 2359-2391, then binds the user bindings) only breaks ties between bindings at the same depth. `Editor` is deeper in the stack than `Workspace`, so the default binding outranks the user's.\n\n(2) `null` is loaded as a `NoAction` binding (crates/settings/src/keymap_file.rs:555). In the loop over the sorted matches (keymap.rs:229-238) a `NoAction` binding records its source rank in `no_action_meta` (the minimum seen so far), and every binding that comes after it in the ranking is skipped only if its own meta is `>=` that value (line 236). Bindings ranked before the `null` (deeper context, or same depth and added later) are already accepted and are not affected. The meta is the `KeybindSource` discriminant (keymap_file.rs:1408-1415: User = 0, Vim = 1, Base = 2, Default = 3, Unknown = 4; `meta()` at 1433-1441). It is attached by `KeymapFile::load_asset(path, Some(source), cx)` (keymap_file.rs:180-193, `set_meta` at 189) for the built-in keymaps (zed.rs:2365-2390) and by `key_binding.set_meta(KeybindSource::User.meta())` for user bindings (zed.rs:2344-2346); a binding without meta counts as 0, i.e. user (keymap.rs:230). Hence a `null` from a base keymap (meta 2) hides lower-ranked Base and Default bindings (meta 2 and 3) but cannot disable a user binding (meta 0), nor a vim one (meta 1).",
+    "key_points": [
+      "The ranking is computed in `Keymap::resolve_bindings_for_input` (crates/gpui/src/keymap.rs:192-270, called by `bindings_for_input` at 165): matching bindings are sorted by context depth descending, then by insertion index descending (lines 216-218).",
+      "Depth comes from `binding_enabled` (keymap.rs:274-280) and `KeyBindingContextPredicate::depth_of` (crates/gpui/src/keymap/context.rs:258-266): the deepest context-stack level where the predicate matches; a binding with no context gets `contexts.len()`.",
+      "So the default-keymap `Editor` binding is ranked before the user's `Workspace` binding: depth is compared before insertion order, and 'user bindings win' (they are bound last in `reload_keymaps`, crates/zed/src/zed.rs:2340-2347) only applies among bindings at the same depth.",
+      "A `null` entry is a `NoAction` binding; in the loop at keymap.rs:229-238 it suppresses only bindings ranked after it whose source meta is greater than or equal to its own (`meta >= no_action_meta`, line 236).",
+      "The meta is the `KeybindSource` discriminant (crates/settings/src/keymap_file.rs:1408-1415: User 0, Vim 1, Base 2, Default 3), attached by `KeymapFile::load_asset(.., Some(source), ..)` (keymap_file.rs:180-193) and by `set_meta(KeybindSource::User.meta())` in zed.rs:2344-2346; therefore a base-keymap `null` hides Base and Default bindings but cannot disable a user binding."
+    ],
+    "evidence": [
+      "crates/gpui/src/keymap.rs:165-182",
+      "crates/gpui/src/keymap.rs:192-238",
+      "crates/gpui/src/keymap.rs:274-280",
+      "crates/gpui/src/keymap/context.rs:258-266",
+      "crates/settings/src/keymap_file.rs:180-193",
+      "crates/settings/src/keymap_file.rs:555",
+      "crates/settings/src/keymap_file.rs:1408-1441",
+      "crates/zed/src/zed.rs:2340-2347",
+      "crates/zed/src/zed.rs:2359-2391"
+    ]
+  },
+  {
+    "id": "L3",
+    "family": "localisation",
+    "question_fr": "Un utilisateur a réglé `format_on_save` sur `off`, mais a laissé `remove_trailing_whitespace_on_save` et `ensure_final_newline_on_save` activés ; il a aussi des entrées dans `code_actions_on_format` et un formateur configuré. Lors d'un enregistrement ordinaire d'un fichier local, lesquelles de ces quatre opérations ont encore lieu (suppression des espaces en fin de ligne, ajout du saut de ligne final, actions de code au formatage, formateur) ? Où le code décide-t-il de chacune ? Et qu'est-ce qui change quand l'utilisateur invoque à la place la commande « enregistrer sans formater » ?",
+    "question_en": "A user has `format_on_save` set to `off`, but has left `remove_trailing_whitespace_on_save` and `ensure_final_newline_on_save` enabled; they also have entries in `code_actions_on_format` and a configured formatter. On an ordinary save of a local file, which of these four things still happen (trailing-whitespace removal, final-newline insertion, code actions on format, the formatter)? Where does the code decide each of them? And what changes when the user invokes the 'save without formatting' command instead?",
+    "reference_answer": "On an ordinary save with `format_on_save: off`, trailing whitespace is still removed and the final newline is still ensured; the code actions on format and the formatter do not run.\n\n- The editor's `Item::save` (crates/editor/src/items.rs:985-1008) picks `FormatTrigger::Save` (unless `options.force_format`) and, when `options.format` is true (line 992), calls `compute_format_target` and then `perform_format`. `compute_format_target` (items.rs:2440-2466) returns a whole-buffer target for `FormatOnSave::Off` exactly as for `On` (lines 2460-2463), so the format pipeline is entered even though formatting is off.\n- For a local project this ends in `LocalLspStore::format_buffer_locally` (crates/project/src/lsp_store.rs:1714). There, trailing-whitespace removal (lines 1772-1783) and final-newline insertion (1785-1793) are guarded only by their own settings, with no look at `format_on_save`. `should_run_code_actions_on_format` is false precisely for `(FormatTrigger::Save, FormatOnSave::Off)` (1821-1825), and the formatter list is the empty slice for that same pair (1845-1846), whereas a manual trigger or any other `format_on_save` value uses `settings.formatter` (1847-1853).\n- 'Save without formatting' goes through `SaveIntent::SaveWithoutFormat` (crates/workspace/src/workspace.rs:8507-8512). `Pane::save_item` computes `should_format = save_intent != SaveIntent::SaveWithoutFormat` (crates/workspace/src/pane.rs:2306) and passes it as `SaveOptions.format` (pane.rs:2441-2446). With `format: false` the editor skips the whole `if options.format` block (items.rs:992-1008), so `format_buffer_locally` is never reached: none of the four steps runs, including the trailing-whitespace and final-newline clean-up.",
+    "key_points": [
+      "Trailing-whitespace removal and final-newline insertion still run with `format_on_save: off`: in `LocalLspStore::format_buffer_locally` (crates/project/src/lsp_store.rs:1772-1793) they depend only on `remove_trailing_whitespace_on_save` / `ensure_final_newline_on_save`.",
+      "Code actions on format do not run: `should_run_code_actions_on_format` is false for `(FormatTrigger::Save, FormatOnSave::Off)` (lsp_store.rs:1821-1825).",
+      "The formatter does not run: the formatter list is `&[]` for `(FormatTrigger::Save, FormatOnSave::Off)` (lsp_store.rs:1845-1846).",
+      "The format pipeline is still entered on such a save: the editor's `save` (crates/editor/src/items.rs:985-1008) uses `FormatTrigger::Save`, and `compute_format_target` returns a whole-buffer target for `FormatOnSave::Off` (items.rs:2460-2463).",
+      "'Save without formatting' maps to `SaveIntent::SaveWithoutFormat`, which sets `SaveOptions.format` to false (crates/workspace/src/pane.rs:2306 and 2441-2446); the editor then skips the `if options.format` block (items.rs:992), so none of the four steps runs, not even the whitespace/newline clean-up."
+    ],
+    "evidence": [
+      "crates/editor/src/items.rs:985-1008",
+      "crates/editor/src/items.rs:2440-2466",
+      "crates/project/src/lsp_store.rs:1714",
+      "crates/project/src/lsp_store.rs:1772-1793",
+      "crates/project/src/lsp_store.rs:1821-1825",
+      "crates/project/src/lsp_store.rs:1845-1854",
+      "crates/workspace/src/pane.rs:2306-2307",
+      "crates/workspace/src/pane.rs:2441-2446",
+      "crates/workspace/src/workspace.rs:8507-8512"
+    ]
+  },
+  {
+    "id": "I1",
+    "family": "impact",
+    "question_fr": "GPUI permet au code applicatif de demander au système d'exploitation d'attirer l'attention de l'utilisateur sur une fenêtre (l'interface de l'agent s'en sert quand un agent attend l'utilisateur). Supposons qu'un mainteneur modifie la signature de la méthode du trait de fenêtre de plateforme qui réalise cela, par exemple en lui ajoutant un paramètre, tout en gardant un corps par défaut dans le trait et sans changer la méthode publique de `Window`. Quelles implémentations de fenêtre cessent de compiler ? Lesquelles continuent de compiler parce qu'elles ne redéfinissent pas la méthode ? D'où la méthode du trait est-elle appelée, et les sites d'appel de l'interface de l'agent doivent-ils changer ?",
+    "question_en": "GPUI lets application code ask the operating system to draw the user's attention to a window (the agent UI uses this when an agent is waiting for the user). Suppose a maintainer changes the signature of the platform-window trait method that implements this, for example by adding a parameter, while keeping a default body in the trait and leaving the public method on `Window` unchanged. Which window implementations stop compiling? Which keep compiling because they do not override the method? Where is the trait method called from, and do the agent UI call sites have to change?",
+    "reference_answer": "The method is `PlatformWindow::request_attention(&self) {}` (crates/gpui/src/platform.rs:1337-1338), a provided method with an empty default body. The trait has eight implementors.\n\nStop compiling (they override the method, so their signature no longer matches the trait; each one breaks on the platform or feature for which that crate is built):\n- `X11Window`, crates/gpui_linux/src/linux/x11/window.rs:1581-1587 (sets the urgency hint);\n- `WaylandWindow`, crates/gpui_linux/src/linux/wayland/window.rs:1915 - an explicit override with an empty body, which breaks all the same;\n- `MacWindow`, crates/gpui_macos/src/window.rs:1879 (NSApplication requestUserAttention);\n- `WindowsWindow`, crates/gpui_windows/src/window.rs:869 (FlashWindowEx).\n\nKeep compiling (no override, they inherit the default no-op and would silently ignore the new parameter): `TestWindow` (impl at crates/gpui/src/platform/test/window.rs:381), `WebWindow` (crates/gpui_web/src/window.rs:721), `IosWindow` (crates/gpui_ios/src/ios/window.rs:841) and `HeadlessWindow` (crates/gpui_linux/src/linux/headless/window.rs:60); none of these files mentions `request_attention`.\n\nThe trait method has a single caller: `Window::request_attention` (crates/gpui/src/window.rs:7280-7282), which calls `self.platform_window.request_attention()` and therefore must be edited to supply the new argument. The application call sites all go through that `Window` method: crates/agent_ui/src/conversation_view.rs:3652 and 3668, crates/agent_ui/src/agent_panel.rs:2820 and 2826. Since the `Window` method keeps its signature, they compile unchanged.",
+    "key_points": [
+      "The method is `PlatformWindow::request_attention`, declared with an empty default body at crates/gpui/src/platform.rs:1338.",
+      "Four implementations override it and stop compiling: `X11Window` (crates/gpui_linux/src/linux/x11/window.rs:1581), `WaylandWindow` (crates/gpui_linux/src/linux/wayland/window.rs:1915, an empty-body override that still breaks), `MacWindow` (crates/gpui_macos/src/window.rs:1879) and `WindowsWindow` (crates/gpui_windows/src/window.rs:869).",
+      "Four implementations do not override it and keep compiling with the default no-op: `TestWindow` (crates/gpui/src/platform/test/window.rs), `WebWindow` (crates/gpui_web/src/window.rs), `IosWindow` (crates/gpui_ios/src/ios/window.rs) and `HeadlessWindow` (crates/gpui_linux/src/linux/headless/window.rs).",
+      "The only caller of the trait method is `Window::request_attention` (crates/gpui/src/window.rs:7280-7282), which must be updated to pass the new argument.",
+      "The agent UI call sites (crates/agent_ui/src/conversation_view.rs:3652, 3668 and crates/agent_ui/src/agent_panel.rs:2820, 2826) call the `Window` method, not the trait method, so they compile unchanged as long as `Window::request_attention` keeps its signature."
+    ],
+    "evidence": [
+      "crates/gpui/src/platform.rs:1337-1338",
+      "crates/gpui_linux/src/linux/x11/window.rs:1581-1587",
+      "crates/gpui_linux/src/linux/wayland/window.rs:1915",
+      "crates/gpui_macos/src/window.rs:1879",
+      "crates/gpui_windows/src/window.rs:869",
+      "crates/gpui/src/platform/test/window.rs:381",
+      "crates/gpui_web/src/window.rs:721",
+      "crates/gpui_ios/src/ios/window.rs:841",
+      "crates/gpui_linux/src/linux/headless/window.rs:60",
+      "crates/gpui/src/window.rs:7280-7282",
+      "crates/agent_ui/src/conversation_view.rs:3652",
+      "crates/agent_ui/src/conversation_view.rs:3668",
+      "crates/agent_ui/src/agent_panel.rs:2820",
+      "crates/agent_ui/src/agent_panel.rs:2826"
+    ]
+  },
+  {
+    "id": "I2",
+    "family": "impact",
+    "question_fr": "Les rôles qu'un utilisateur peut avoir dans un canal ou un appel (administrateur, membre, invité, etc.) sont transportés sur le réseau par une énumération protobuf à partir de laquelle une énumération Rust est générée. Supposons qu'un mainteneur ajoute un sixième rôle à cette énumération protobuf et ne change rien d'autre. Dans le code hors tests, quels endroits cessent de compiler, et quels endroits continuent de compiler en traitant silencieusement le nouveau rôle d'une manière par défaut (dites laquelle) ? Considérez les crates côté client et le serveur collab.",
+    "question_en": "The roles a user can hold in a channel or call (admin, member, guest, and so on) travel over the wire as a protobuf enum from which a Rust enum is generated. Suppose a maintainer adds a sixth role to that protobuf enum and changes nothing else. In non-test code, which places stop compiling, and which places keep compiling while silently treating the new role in some default way (say which)? Consider the client-side crates and the collab server.",
+    "reference_answer": "The enum is `ChannelRole` in crates/proto/proto/channel.proto:112-118 (Admin, Member, Guest, Banned, Talker), generated as `proto::ChannelRole`.\n\nStop compiling - exhaustive `match` on `proto::ChannelRole` with no wildcard arm:\n- `impl From<proto::ChannelRole> for ChannelRole` in the collab server, crates/collab/src/db/ids.rs:214-224;\n- `ChannelMembership::sort_key`, crates/channel/src/channel_store.rs:114-122 (role_order);\n- `Room::can_use_microphone` and `Room::can_share_projects`, crates/call/src/call_impl/room.rs:1362-1369 and 1371-1377 (both glob-import `proto::ChannelRole::*` and list all five variants).\n\nKeep compiling, with a silent default:\n- `ChannelStore::channel_capability`, crates/channel/src/channel_store.rs:494-499: wildcard arm, so the new role gets `Capability::ReadOnly`;\n- `Project::set_role`, crates/project/src/project.rs:3075-3081: `==` tests against Member/Admin, anything else becomes `Capability::ReadOnly`;\n- `LocalParticipant::can_write` and `RemoteParticipant::can_write`, crates/call/src/call_impl/participant.rs:19-24 and 45-50: `matches!` on Admin | Member, so false for the new role;\n- UI: crates/collab_ui/src/collab_panel/channel_modal.rs:430-434 has a `_ => None` arm (no role label), and crates/collab_ui/src/collab_panel.rs only uses `==` comparisons (for example 1202-1208, where the new role falls into the final `else`); `Room` code at crates/call/src/call_impl/room.rs:617 likewise only compares with `Guest`.\n\nUnaffected on the server because they match on other enums: the reverse conversion `impl From<ChannelRole> for proto::ChannelRole` (ids.rs:226-236), the permission helpers `should_override`, `can_see_channel`, `can_use_microphone`, `can_edit_projects`, `can_read_projects`, `requires_cla` (ids.rs:149-211) and the matches in crates/collab/src/db/queries/rooms.rs:166-170 and crates/collab/src/db/queries/channels.rs:740-788 all match on the server's own database enum `ChannelRole` (ids.rs:122-145); `channel_member_to_proto` (crates/collab/src/services/user_service.rs:191-197) matches on `internal_api::ChannelMemberRole`. They only break once those enums get the new variant too.",
+    "key_points": [
+      "Breaks: `impl From<proto::ChannelRole> for ChannelRole` in crates/collab/src/db/ids.rs:214-224 (exhaustive match on the proto enum, no wildcard).",
+      "Breaks: `ChannelMembership::sort_key` in crates/channel/src/channel_store.rs:114-122 (exhaustive match computing `role_order`).",
+      "Breaks: `Room::can_use_microphone` and `Room::can_share_projects` in crates/call/src/call_impl/room.rs:1362-1377 (exhaustive matches over glob-imported variants).",
+      "Keeps compiling and treats the new role as read-only / non-writer: `ChannelStore::channel_capability` (crates/channel/src/channel_store.rs:494-499, wildcard arm gives ReadOnly), `Project::set_role` (crates/project/src/project.rs:3075-3081, `==` tests give ReadOnly) and `LocalParticipant`/`RemoteParticipant::can_write` (crates/call/src/call_impl/participant.rs:19-24, 45-50, `matches!` gives false).",
+      "Keeps compiling in the UI: crates/collab_ui/src/collab_panel/channel_modal.rs:430-434 has a `_ => None` arm (no label) and crates/collab_ui/src/collab_panel.rs uses only `==` comparisons on the role.",
+      "Server-side matches over the server's own database role enum (permission helpers and `From<ChannelRole> for proto::ChannelRole` in crates/collab/src/db/ids.rs:149-236, crates/collab/src/db/queries/rooms.rs:166-170, crates/collab/src/db/queries/channels.rs:740-788) and over `internal_api::ChannelMemberRole` (crates/collab/src/services/user_service.rs:191-197) are not affected, since they do not match on the proto enum."
+    ],
+    "evidence": [
+      "crates/proto/proto/channel.proto:112-118",
+      "crates/collab/src/db/ids.rs:122-145",
+      "crates/collab/src/db/ids.rs:149-211",
+      "crates/collab/src/db/ids.rs:214-236",
+      "crates/channel/src/channel_store.rs:114-122",
+      "crates/channel/src/channel_store.rs:494-499",
+      "crates/call/src/call_impl/room.rs:617",
+      "crates/call/src/call_impl/room.rs:1362-1377",
+      "crates/call/src/call_impl/participant.rs:19-24",
+      "crates/call/src/call_impl/participant.rs:45-50",
+      "crates/project/src/project.rs:3075-3081",
+      "crates/collab_ui/src/collab_panel/channel_modal.rs:430-434",
+      "crates/collab_ui/src/collab_panel.rs:1202-1208",
+      "crates/collab/src/db/queries/rooms.rs:166-170",
+      "crates/collab/src/db/queries/channels.rs:740-788",
+      "crates/collab/src/services/user_service.rs:191-197"
+    ]
+  },
+  {
+    "id": "I3",
+    "family": "impact",
+    "question_fr": "Dans le crate git, une petite structure regroupe les options booléennes qui accompagnent une demande de commit (amender, signer, etc.). Supposons qu'un mainteneur y ajoute un champ booléen supplémentaire, par exemple `gpg_sign`, sans rien toucher d'autre. Quels endroits cessent de compiler ? Quels endroits continuent de compiler ? En particulier, le nouveau drapeau atteindrait-il la ligne de commande de git, et survivrait-il quand le dépôt se trouve sur un hôte distant ou chez l'hôte d'une session de collaboration ?",
+    "question_en": "In the git crate, a small struct groups the boolean options that accompany a commit request (amend, sign-off, and so on). Suppose a maintainer adds one more boolean field to it, say `gpg_sign`, and touches nothing else. Which places stop compiling? Which keep compiling? In particular, would the new flag reach the git command line, and would it survive when the repository lives on a remote host or on the host of a collaboration session?",
+    "reference_answer": "The struct is `CommitOptions` (crates/git/src/repository.rs:452-458): `amend`, `signoff`, `allow_empty`, `no_verify`, deriving `Clone, Copy, Default`.\n\nStop compiling - struct literals that list every field without `..`:\n- `GitPanel::commit_options`, crates/git_ui/src/git_panel.rs:4330-4337;\n- `GitStore::handle_commit`, crates/project/src/git_store.rs:3945-3950, which rebuilds the options from the protobuf request on the host side.\n\nKeep compiling:\n- every `CommitOptions::default()` in the git crate's tests (repository.rs:5761, 5778, 5794, 5871, 6076, 6401, 6586, 6684) and the literal at repository.rs:5813-5816, which ends with `..Default::default()`; the derived `Default` still works for a bool;\n- the trait method `GitRepository::commit` and its two implementations, which take the struct by value and read fields one by one: `RealGitRepository::commit` (repository.rs:2802-2845) adds `--amend`, `--signoff`, `--allow-empty`, `--no-verify` from the four existing fields (2821-2835), so the new flag compiles but produces no git argument; `FakeGitRepository::commit` (crates/fs/src/fake_git_repo.rs:1284-1294) reads only `allow_empty` and `amend`;\n- `Repository::commit` (crates/project/src/git_store.rs:8767-8819): the local arm passes `options` through (8784-8792), but the remote arm builds `proto::commit::CommitOptions { amend, signoff, allow_empty, no_verify }` field by field (8793-8811, literal at 8804-8809). That is a different, generated struct (message `Commit.CommitOptions` in crates/proto/proto/git.proto:428-433), so the code still compiles and the new flag is silently dropped for remote and collab repositories.\n\nSo nothing forwards the flag by itself: not to the git command line, not across the wire. Carrying it to a remote host needs a new field in git.proto, at which point the literal at git_store.rs:8804 (no `..`) would stop compiling as well and `handle_commit` (3945) would have to read it.",
+    "key_points": [
+      "Breaks: the struct literal in `GitPanel::commit_options` (crates/git_ui/src/git_panel.rs:4330-4337), which lists all fields of `CommitOptions` (crates/git/src/repository.rs:452-458) without `..`.",
+      "Breaks: the struct literal in `GitStore::handle_commit` (crates/project/src/git_store.rs:3945-3950), which rebuilds `CommitOptions` from the protobuf request.",
+      "Keeps compiling: `CommitOptions::default()` call sites and the literal with `..Default::default()` at crates/git/src/repository.rs:5813-5816 (the struct derives `Default`).",
+      "Keeps compiling but ignores the flag: `RealGitRepository::commit` (crates/git/src/repository.rs:2802-2845) only turns the four existing fields into git arguments (2821-2835), so the new flag never reaches the git command line; `FakeGitRepository::commit` (crates/fs/src/fake_git_repo.rs:1284-1294) likewise reads only `allow_empty` and `amend`.",
+      "Keeps compiling but drops the flag for remote/collab repositories: the remote arm of `Repository::commit` (crates/project/src/git_store.rs:8793-8811) builds `proto::commit::CommitOptions` field by field from the four existing fields (message defined in crates/proto/proto/git.proto:428-433), so the new flag is not sent."
+    ],
+    "evidence": [
+      "crates/git/src/repository.rs:452-458",
+      "crates/git/src/repository.rs:967-974",
+      "crates/git/src/repository.rs:2802-2845",
+      "crates/git/src/repository.rs:5813-5816",
+      "crates/git/src/repository.rs:5761",
+      "crates/fs/src/fake_git_repo.rs:1284-1294",
+      "crates/git_ui/src/git_panel.rs:4330-4337",
+      "crates/project/src/git_store.rs:3918-3950",
+      "crates/project/src/git_store.rs:8767-8819",
+      "crates/proto/proto/git.proto:417-434"
+    ]
+  },
+  {
+    "id": "T1",
+    "family": "tracing",
+    "question_fr": "Un fichier est ouvert dans un éditeur et n'a aucune modification non enregistrée. Un autre programme réécrit ce fichier sur le disque. Retracez, étape par étape, comment ce changement voyage depuis la surveillance du système de fichiers du worktree local jusqu'au moment où le texte du buffer est remplacé par le nouveau contenu : nommez les fonctions et les événements en jeu dans chaque crate. Que se passe-t-il de différent, à l'étape décisive, si le buffer contient des modifications non enregistrées ?",
+    "question_en": "A file is open in an editor and has no unsaved changes. Another program rewrites the file on disk. Trace, step by step, how this change travels from the local worktree's file-system watching to the moment the buffer's text is replaced by the new contents: name the functions and events involved in each crate. What happens differently, at the decisive step, if the buffer has unsaved edits?",
+    "reference_answer": "1. Worktree, background side. `LocalWorktree::start_background_scanner` (crates/worktree/src/worktree.rs:1363) opens the watcher with `fs.watch(&abs_path, FS_WATCH_LATENCY)` (1386) and runs `BackgroundScanner::run` with the event stream (run at 4513). In its loop the scanner hands batches of `PathEvent`s to `process_events` (4764-4770, function at 4976), which rescans the affected paths (`reload_entries_for_paths`, 5310) and calls `send_status_update` (5349; function at 5491-5521). That builds the entry diff with `build_diff` and sends `ScanState::Updated { snapshot, changes, .. }` on `status_updates_tx`.\n2. Worktree, foreground side. The task spawned in `start_background_scanner` (1425-1442) receives the state and calls `LocalWorktree::set_snapshot` (1461), which emits `worktree::Event::UpdatedEntries(entry_changes)` when the change set is not empty (1512-1514).\n3. Project, buffer store. `BufferStore::subscribe_to_worktree` (crates/project/src/buffer_store.rs:458-471) listens for `UpdatedEntries` on local worktrees and calls `local_worktree_entries_changed` (473-490), which calls `local_worktree_entry_changed` for each path (492-651). That finds the buffer by entry id or path, builds a new `File` whose `disk_state` is `DiskState::Present { mtime, size }` from the snapshot entry (572-596), and calls `buffer.file_updated(Arc::new(new_file), cx)` (642).\n4. Language, the decisive step. `Buffer::file_updated` (crates/language/src/buffer.rs:1720-1750) compares the old and new disk state; if they differ and the buffer was not dirty and the new state is `Present`, it emits `BufferEvent::ReloadNeeded` (1730-1736). It then stores the new file and emits `FileHandleChanged`.\n5. Project. `Project::on_buffer_event` (crates/project/src/project.rs:4117; subscribed in `register_buffer`, 3570-3573) handles `BufferEvent::ReloadNeeded` by calling `self.reload_buffers(.., true, cx)` unless the project is joined via collab (4133-4138). `Project::reload_buffers` (4443-4452) forwards to `BufferStore::reload_buffers` (buffer_store.rs:1597-1610), whose local variant (811-833) calls `Buffer::reload` on each buffer.\n6. Language, the reload. `Buffer::reload` -> `reload_impl` (buffer.rs:1593-1697) loads the bytes through the local file, decodes them, computes a diff against the current text and, if the buffer version has not moved, applies it with `apply_diff`, then calls `did_reload` (1701-1716), which updates the saved version and mtime and emits `BufferEvent::Reloaded`.\n\nWith unsaved edits: in step 4 `was_dirty` is true, so `ReloadNeeded` is not emitted and nothing reloads the buffer. The file handle is still replaced, and `Buffer::has_conflict` (buffer.rs:2482-2500) now reports a conflict, because the disk mtime is newer than `saved_mtime` while the buffer has unsaved edits.",
+    "key_points": [
+      "Worktree scanner: `LocalWorktree::start_background_scanner` (crates/worktree/src/worktree.rs:1363) watches with `fs.watch` (1386); `BackgroundScanner::process_events` (4976) ends in `send_status_update` (5491-5521), which sends `ScanState::Updated { snapshot, changes, .. }`.",
+      "The foreground task in `start_background_scanner` (worktree.rs:1425-1442) calls `LocalWorktree::set_snapshot` (1461), which emits `worktree::Event::UpdatedEntries` (1512-1514).",
+      "`BufferStore::subscribe_to_worktree` (crates/project/src/buffer_store.rs:458-471) reacts via `local_worktree_entries_changed` / `local_worktree_entry_changed` (473-651), which builds a new `File` with `DiskState::Present { mtime, size }` and calls `Buffer::file_updated` (line 642).",
+      "`Buffer::file_updated` (crates/language/src/buffer.rs:1720-1750) emits `BufferEvent::ReloadNeeded` only when the disk state changed, the buffer was not dirty and the new state is `Present` (1730-1736).",
+      "`Project::on_buffer_event` (crates/project/src/project.rs:4133-4138) answers `ReloadNeeded` with `reload_buffers` (unless the project is via collab), which goes through `BufferStore::reload_buffers` (buffer_store.rs:1597-1610, local variant 811-833) to `Buffer::reload` / `reload_impl` (buffer.rs:1593-1697); that reads the file, applies a diff and calls `did_reload` (1701-1716), emitting `BufferEvent::Reloaded`.",
+      "If the buffer has unsaved edits, `file_updated` does not emit `ReloadNeeded`, so no reload happens; the new file handle is stored and `Buffer::has_conflict` (buffer.rs:2482-2500) reports a conflict (disk mtime newer than saved mtime with unsaved edits)."
+    ],
+    "evidence": [
+      "crates/worktree/src/worktree.rs:1363-1442",
+      "crates/worktree/src/worktree.rs:1461-1514",
+      "crates/worktree/src/worktree.rs:4513",
+      "crates/worktree/src/worktree.rs:4764-4770",
+      "crates/worktree/src/worktree.rs:4976",
+      "crates/worktree/src/worktree.rs:5310",
+      "crates/worktree/src/worktree.rs:5349",
+      "crates/worktree/src/worktree.rs:5491-5521",
+      "crates/project/src/buffer_store.rs:458-490",
+      "crates/project/src/buffer_store.rs:492-651",
+      "crates/project/src/buffer_store.rs:811-833",
+      "crates/project/src/buffer_store.rs:1597-1610",
+      "crates/language/src/buffer.rs:1593-1716",
+      "crates/language/src/buffer.rs:1720-1750",
+      "crates/language/src/buffer.rs:2482-2500",
+      "crates/project/src/project.rs:3570-3573",
+      "crates/project/src/project.rs:4117-4138",
+      "crates/project/src/project.rs:4443-4452"
+    ]
+  },
+  {
+    "id": "T2",
+    "family": "tracing",
+    "question_fr": "Pendant un appel, l'utilisateur B suit l'utilisateur A. A fait défiler un éditeur d'un projet partagé, sans déplacer son curseur. Retracez comment cette position de défilement arrive jusqu'à l'éditeur de B : quel code transforme l'événement de l'éditeur en message et avec quelle limitation de fréquence, comment le serveur choisit les connexions destinataires, et comment l'espace de travail de B applique la mise à jour. Pourquoi le défilement ainsi appliqué chez B ne lui fait-il pas quitter le suivi ?",
+    "question_en": "During a call, user B follows user A. A scrolls an editor of a shared project without moving the cursor. Trace how that scroll position reaches B's editor: which code turns the editor event into a message and with what rate limiting, how the server chooses the recipient connections, and how B's workspace applies the update. Why does the scroll applied on B's side not make B stop following?",
+    "reference_answer": "1. Leader, capturing the event. When an item is added to a pane, `ItemHandle::added_to_pane` (crates/workspace/src/item.rs:761) subscribes to the item's events (838-882). For a followable item whose focus handle contains the focus, it calls `add_event_to_update_proto` on the event, accumulating into a shared `pending_update`, and pokes a channel (861-881). The editor's implementation (crates/editor/src/items.rs:271-333) handles `EditorEvent::ScrollPositionChanged` when it is not an autoscroll by storing the scroll anchor and offset into `scroll_top_anchor`, `scroll_x`, `scroll_y` of a `proto::update_view::Editor` (308-315). The event itself is emitted by the scroll manager (crates/editor/src/scroll.rs:398).\n2. Leader, sending. A task spawned in the same function (item.rs:806-834) drains the channel, takes the pending update and calls `Workspace::update_followers(is_project_item, proto::update_followers::Variant::UpdateView(proto::UpdateView { id, variant, leader_id }))`, then sleeps `LEADER_UPDATE_THROTTLE`, 200 ms (item.rs:37 and 831), so updates are coalesced to at most one per 200 ms. `Workspace::update_followers` (crates/workspace/src/workspace.rs:7599-7618) sets `project_id` to the project's remote id when the update is project-only (editors are project items, items.rs:350-352) and returns early if the project is not shared; `WorkspaceStore::update_followers` (workspace.rs:10620-10635) sends `proto::UpdateFollowers { room_id, project_id, variant }` through the client.\n3. Server. `update_followers` in crates/collab/src/rpc.rs:2703-2732 picks the recipients: the connections of that project (`project_connection_ids`) when `project_id` is set, otherwise all connections of the room (`room_connection_ids`). It skips the sender and, for an `UpdateView`, the peer named in its `leader_id` field, and forwards the message unchanged with `forward_send` (2725-2728).\n4. Follower, receiving. `WorkspaceStore::handle_update_followers` (workspace.rs:10673-10703; registered at 10614) takes the sender as `leader_id`, and for each workspace drops the update if it carries a project id different from that workspace's project (10689-10691); otherwise `Workspace::handle_update_followers` (7278-7288) pushes it on `leader_updates_tx`. A single task created with the workspace (2016-2023) processes the queue in order through `Workspace::process_leader_update` (7290).\n5. Follower, applying. In the `UpdateView` arm (workspace.rs:7335-7355) the workspace looks up the item in `follower_states[leader].items_by_leader_view_id` and calls `apply_update_proto`. The editor's `apply_update_proto` (items.rs:336-348) runs `update_editor_from_message` (388-485), which deserialises the anchor, waits for the buffer to have the referenced operations, and, since the message carries no selections, calls `set_scroll_anchor_remote` (473-481; defined in crates/editor/src/scroll.rs:769). `leader_updated` is then called (workspace.rs:7357-7359).\n6. Why B keeps following. The remote scroll emits `ScrollPositionChanged` with `local: false`; `Editor::to_follow_event` (items.rs:256-269) returns `FollowEvent::Unfollow` only for edits and for *local* selection or scroll changes, and the workspace only unfollows on that value (item.rs:855-859).",
+    "key_points": [
+      "On the leader, the per-item event subscription set up in `ItemHandle::added_to_pane` (crates/workspace/src/item.rs:761, 838-882) calls `add_event_to_update_proto`; the editor's implementation (crates/editor/src/items.rs:271-333) records a non-autoscroll `EditorEvent::ScrollPositionChanged` as `scroll_top_anchor` / `scroll_x` / `scroll_y` (308-315).",
+      "A task in the same function (item.rs:806-834) sends the pending update as `proto::update_followers::Variant::UpdateView` via `Workspace::update_followers` and waits `LEADER_UPDATE_THROTTLE` = 200 ms between sends (item.rs:37, 831).",
+      "`Workspace::update_followers` (crates/workspace/src/workspace.rs:7599-7618) attaches the project's remote id for project items (and gives up if the project is not shared); `WorkspaceStore::update_followers` (10620-10635) sends `proto::UpdateFollowers { room_id, project_id, variant }`.",
+      "The collab server's `update_followers` (crates/collab/src/rpc.rs:2703-2732) targets the project's connections when `project_id` is set, otherwise the room's connections, skips the sender and the `leader_id` of an `UpdateView`, and relays with `forward_send`.",
+      "On the follower, `WorkspaceStore::handle_update_followers` (workspace.rs:10673-10703) filters by project id and calls `Workspace::handle_update_followers` (7278-7288), which queues the update; the queue is drained in order by `process_leader_update` (2016-2023, 7290), whose `UpdateView` arm (7335-7355) calls the item's `apply_update_proto`.",
+      "The editor's `apply_update_proto` (items.rs:336-348) runs `update_editor_from_message` (388-485), which calls `set_scroll_anchor_remote` (473-481); B does not unfollow because `Editor::to_follow_event` (items.rs:256-269) returns `FollowEvent::Unfollow` only for local scroll/selection changes and edits."
+    ],
+    "evidence": [
+      "crates/workspace/src/item.rs:37",
+      "crates/workspace/src/item.rs:761",
+      "crates/workspace/src/item.rs:797-834",
+      "crates/workspace/src/item.rs:838-882",
+      "crates/editor/src/items.rs:256-269",
+      "crates/editor/src/items.rs:271-333",
+      "crates/editor/src/items.rs:336-352",
+      "crates/editor/src/items.rs:388-485",
+      "crates/editor/src/scroll.rs:398",
+      "crates/editor/src/scroll.rs:769",
+      "crates/workspace/src/workspace.rs:2016-2023",
+      "crates/workspace/src/workspace.rs:7278-7361",
+      "crates/workspace/src/workspace.rs:7599-7618",
+      "crates/workspace/src/workspace.rs:10612-10635",
+      "crates/workspace/src/workspace.rs:10673-10703",
+      "crates/collab/src/rpc.rs:2703-2732"
+    ]
+  },
+  {
+    "id": "T3",
+    "family": "tracing",
+    "question_fr": "Le manifeste d'une extension installée déclare un serveur de langage pour un langage donné. Retracez comment cette déclaration devient un adaptateur de serveur de langage connu du registre des langages, en nommant l'objet intermédiaire qui évite à l'hôte d'extensions de dépendre directement du registre et l'endroit où cet intermédiaire est branché. Puis, quand ce serveur est démarré pour un buffer, comment la ligne de commande à lancer est-elle obtenue auprès de l'extension ? Que se passe-t-il si l'extension déclare un serveur portant le même nom qu'un serveur intégré ?",
+    "question_en": "The manifest of an installed extension declares a language server for some language. Trace how that declaration becomes a language-server adapter known to the language registry, naming the intermediate object that keeps the extension host from depending on the registry directly and the place where that intermediary is wired up. Then, when that server is started for a buffer, how is the command line to launch obtained from the extension? What happens if the extension declares a server with the same name as a built-in one?",
+    "reference_answer": "1. Extension host. After loading the wasm extensions, `ExtensionStore::extensions_updated` (crates/extension_host/src/extension_host.rs:1263) loops over each loaded extension's `manifest.language_servers` and, for every language returned by the entry's `languages()` (crates/extension/src/extension_manifest.rs:275-282), calls `this.proxy.register_language_server(extension, language_server_id, language)` (extension_host.rs:1697-1708). `extension` is the `WasmExtension` as an `Arc<dyn Extension>`.\n2. The intermediary. `this.proxy` is the `ExtensionHostProxy` (crates/extension/src/extension_host_proxy.rs). Its `ExtensionLanguageServerProxy` implementation (281-293) forwards to whatever was installed with `register_language_server_proxy` (75-77) and does nothing if no proxy is registered. The trait itself is declared at 258-279.\n3. Wiring. `language_extension::init` (crates/language_extension/src/language_extension.rs:21-33) builds a `LanguageServerRegistryProxy` holding the `LanguageRegistry` and registers it as grammar, language and language-server proxy. It is called from the app start-up (crates/zed/src/main.rs:577) and from the remote server's headless project (crates/remote_server/src/headless_project.rs:276).\n4. Registration. `LanguageServerRegistryProxy::register_language_server` (crates/language_extension/src/extension_lsp_adapter.rs:54-69) wraps the extension in an `ExtensionLspAdapter` and calls `LanguageRegistry::register_lsp_adapter(language, adapter)` (crates/language/src/language_registry.rs:326). That function refuses the registration, with a warning, when the adapter is an extension adapter (`is_extension()` is true, extension_lsp_adapter.rs:500-502) and an adapter with the same name already exists that is not from an extension (language_registry.rs:329-338): a built-in server wins over an extension server of the same name.\n5. Start-up. When the LSP store starts the server it calls `get_language_server_command` on the cached adapter (in `get_language_server_binary`, crates/project/src/lsp_store.rs:916-920; `CachedLspAdapter::get_language_server_command`, crates/language/src/language.rs:392-407). `ExtensionLspAdapter` overrides this in its `DynLspInstaller` implementation (extension_lsp_adapter.rs:168-176) and calls `self.extension.language_server_command(server id, language name, worktree delegate, status source)` (181-190).\n6. Into wasm. `WasmExtension::language_server_command` (crates/extension_host/src/wasm_host.rs:87-112, in `impl extension::Extension for WasmExtension` at 78) pushes the worktree resource and invokes the guest's `call_language_server_command`. Back in the adapter, the returned command is turned into a `LanguageServerBinary`: the path is resolved with `self.extension.path_from_extension` (extension_lsp_adapter.rs:216), and the arguments and environment are copied (218-246).",
+    "key_points": [
+      "`ExtensionStore::extensions_updated` (crates/extension_host/src/extension_host.rs:1263, loop at 1697-1708) calls `proxy.register_language_server(extension, server_id, language)` for every language of every `manifest.language_servers` entry of each loaded wasm extension.",
+      "The intermediary is `ExtensionHostProxy` (crates/extension/src/extension_host_proxy.rs:281-293), which forwards to the registered `ExtensionLanguageServerProxy`; that proxy is a `LanguageServerRegistryProxy` installed by `language_extension::init` (crates/language_extension/src/language_extension.rs:21-33), called from crates/zed/src/main.rs:577 and crates/remote_server/src/headless_project.rs:276.",
+      "`LanguageServerRegistryProxy::register_language_server` (crates/language_extension/src/extension_lsp_adapter.rs:54-69) wraps the extension in an `ExtensionLspAdapter` and calls `LanguageRegistry::register_lsp_adapter` (crates/language/src/language_registry.rs:326).",
+      "`register_lsp_adapter` skips the registration (with a warning) when an extension adapter has the same name as an existing non-extension adapter (language_registry.rs:329-338), so the built-in server wins.",
+      "At start-up the LSP store calls `get_language_server_command` (crates/project/src/lsp_store.rs:916-920), which `ExtensionLspAdapter` overrides (extension_lsp_adapter.rs:168-190) to call `self.extension.language_server_command(..)`.",
+      "`WasmExtension::language_server_command` (crates/extension_host/src/wasm_host.rs:87-112) calls the wasm guest's `call_language_server_command`; the adapter converts the result into a `LanguageServerBinary`, resolving the path with `path_from_extension` (extension_lsp_adapter.rs:216)."
+    ],
+    "evidence": [
+      "crates/extension_host/src/extension_host.rs:1263",
+      "crates/extension_host/src/extension_host.rs:1697-1708",
+      "crates/extension/src/extension_manifest.rs:275-282",
+      "crates/extension/src/extension_host_proxy.rs:75-77",
+      "crates/extension/src/extension_host_proxy.rs:258-293",
+      "crates/language_extension/src/language_extension.rs:21-33",
+      "crates/zed/src/main.rs:577",
+      "crates/remote_server/src/headless_project.rs:276",
+      "crates/language_extension/src/extension_lsp_adapter.rs:54-69",
+      "crates/language_extension/src/extension_lsp_adapter.rs:168-246",
+      "crates/language_extension/src/extension_lsp_adapter.rs:500-502",
+      "crates/language/src/language_registry.rs:326-338",
+      "crates/language/src/language.rs:392-407",
+      "crates/project/src/lsp_store.rs:916-920",
+      "crates/extension_host/src/wasm_host.rs:78",
+      "crates/extension_host/src/wasm_host.rs:87-112"
+    ]
+  },
+  {
+    "id": "A1",
+    "family": "absence",
+    "question_fr": "Quand un serveur de langage publie des diagnostics pour un fichier, le projet offre à l'adaptateur de ce serveur un point d'extension pour réécrire le contenu publié avant qu'il soit fusionné dans les diagnostics du projet. Quels adaptateurs implémentent réellement cette réécriture ? Existe-t-il un adaptateur, en dehors d'un unique adaptateur intégré, qui modifie le contenu à cette étape, y compris l'adaptateur utilisé pour les serveurs fournis par des extensions et celui utilisé pour les serveurs qui tournent sur un hôte distant ? Nommez le point d'extension, l'endroit où il est invoqué, et les points d'extension voisins sur les diagnostics qu'il ne faut pas confondre avec lui.",
+    "question_en": "When a language server publishes diagnostics for a file, the project gives that server's adapter a hook to rewrite the published payload before it is merged into the project's diagnostics. Which adapters actually implement that rewriting? Is there any adapter, other than one single built-in adapter, that modifies the payload at this step, including the adapter used for extension-provided servers and the one used for servers running on a remote host? Name the hook, where it is invoked, and the neighbouring diagnostics hooks that must not be confused with it.",
+    "reference_answer": "No. Exactly one adapter implements the hook: `RustLspAdapter`.\n\nThe hook is `LspAdapter::process_diagnostics(&self, &mut lsp::PublishDiagnosticsParams, LanguageServerId)`, a provided trait method with an empty body (crates/language/src/language.rs:526), forwarded by `CachedLspAdapter::process_diagnostics` (language.rs:413-419). It is invoked once, in the `PublishDiagnostics` notification handler installed by `LocalLspStore::setup_lsp_messages` (crates/project/src/lsp_store.rs:964-982, call at 980), immediately before `merge_lsp_diagnostics`.\n\nThe only override is `RustLspAdapter::process_diagnostics` (crates/languages/src/rust.rs:263-283), which rewrites diagnostic messages and related-information messages with a regex (it removes a newline before a closing backtick).\n\nWhat was checked: searching all of `crates/` for `process_diagnostics` gives only language.rs:413, 418 and 526, rust.rs:263 (plus a test call at rust.rs:1493) and the call at lsp_store.rs:980. There are 22 `impl LspAdapter for` blocks: 19 in crates/languages (tailwindcss, go, typescript, tailwind, bash, six in python.rs, vtsls, yaml, eslint, two in json.rs, css, c, rust), plus `ExtensionLspAdapter` (crates/language_extension/src/extension_lsp_adapter.rs:267), `SshLspAdapter` for remote servers (crates/project/src/lsp_store.rs:17017) and the test-only `FakeLspAdapter` (crates/language/src/language.rs:1688). None but the Rust one defines `process_diagnostics`, so the extension adapter and the remote adapter inherit the no-op.\n\nLook-alikes that are not counter-examples: `retain_old_diagnostic` and `underline_diagnostic`, overridden only by the C/clangd adapter (crates/languages/src/c.rs:385-391), decide whether an old diagnostic is kept and whether a diagnostic is underlined (the first is used in the same handler, lsp_store.rs:993-998), but do not rewrite the payload; `diagnostic_message_to_markdown`, overridden by the Go adapter (crates/languages/src/go.rs:470), vtsls (crates/languages/src/vtsls.rs:314) and Rust (rust.rs:285), only affects how a message is rendered.",
+    "key_points": [
+      "The hook is `LspAdapter::process_diagnostics`, a trait method with an empty default body (crates/language/src/language.rs:526), wrapped by `CachedLspAdapter::process_diagnostics` (language.rs:413-419).",
+      "It is invoked in the `PublishDiagnostics` notification handler set up by `LocalLspStore::setup_lsp_messages` (crates/project/src/lsp_store.rs:964-982, call at line 980), just before `merge_lsp_diagnostics`.",
+      "The only override is `RustLspAdapter::process_diagnostics` (crates/languages/src/rust.rs:263-283); no other adapter modifies the payload at this step.",
+      "Neither `ExtensionLspAdapter` (crates/language_extension/src/extension_lsp_adapter.rs:267) nor `SshLspAdapter` (crates/project/src/lsp_store.rs:17017) nor any other built-in adapter in crates/languages overrides it; they all inherit the no-op default.",
+      "Look-alikes that are different hooks: `retain_old_diagnostic` / `underline_diagnostic` overridden by the C (clangd) adapter (crates/languages/src/c.rs:385-391), and `diagnostic_message_to_markdown` overridden by the Go, vtsls and Rust adapters (crates/languages/src/go.rs:470, crates/languages/src/vtsls.rs:314, crates/languages/src/rust.rs:285)."
+    ],
+    "evidence": [
+      "crates/language/src/language.rs:413-419",
+      "crates/language/src/language.rs:526",
+      "crates/project/src/lsp_store.rs:964-998",
+      "crates/languages/src/rust.rs:263-283",
+      "crates/languages/src/rust.rs:285",
+      "crates/languages/src/rust.rs:1493",
+      "crates/languages/src/c.rs:385-391",
+      "crates/languages/src/go.rs:470",
+      "crates/languages/src/vtsls.rs:314",
+      "crates/language_extension/src/extension_lsp_adapter.rs:267",
+      "crates/project/src/lsp_store.rs:17017",
+      "crates/language/src/language.rs:1688"
+    ]
+  },
+  {
+    "id": "A2",
+    "family": "absence",
+    "question_fr": "L'agent de Zed possède des règles de sécurité intégrées qui bloquent les commandes de terminal catastrophiques (par exemple la suppression récursive de `/` ou du répertoire personnel), quels que soient les réglages de permissions d'outils de l'utilisateur. La définition de ces règles et une fonction de vérification existent dans plus d'un crate. Quelle copie est réellement consultée quand l'agent décide si un appel d'outil est autorisé, et la fonction de vérification de l'autre copie est-elle appelée quelque part (code de production ou tests) ? Dites aussi si ces règles intégrées s'appliquent à un outil autre que l'outil terminal.",
+    "question_en": "Zed's agent has built-in security rules that block catastrophic terminal commands (for example recursively deleting `/` or the home directory) whatever the user's tool-permission settings say. The rule definitions and a checking function exist in more than one crate. Which copy is actually consulted when the agent decides whether a tool call is allowed, and is the other copy's checking function called anywhere (production code or tests)? Also say whether these built-in rules apply to any tool other than the terminal tool.",
+    "reference_answer": "The copy that is enforced is the one in the `agent` crate. `ToolPermissionDecision::from_input` (crates/agent/src/tool_permissions.rs:253-263) starts by calling the module-private `check_hardcoded_security_rules(tool_name, inputs, shell_kind)` (line 261; function at 70-107), which uses the static `HARDCODED_SECURITY_RULES` defined in the same file (25-66, struct `HardcodedSecurityRules` at 21-23) and returns `ToolPermissionDecision::Deny` before any user setting is looked at.\n\nThe other copy lives in `agent_settings`: `HARDCODED_SECURITY_DENIAL_MESSAGE` (crates/agent_settings/src/agent_settings.rs:555), `HardcodedSecurityRules` (560-562), `HARDCODED_SECURITY_RULES` (564-603) and the public function `check_hardcoded_security_rules(tool_name, terminal_tool_name, input, extracted_commands)` (611-637). That function is never called, neither in production code nor in tests.\n\nWhat was checked: a search of the whole repository for `check_hardcoded_security_rules` returns only the two definitions (agent_settings.rs:611, agent/src/tool_permissions.rs:70) and one call (agent/src/tool_permissions.rs:261). That call resolves to the local private function: the file imports only `AgentSettings, CompiledRegex, ToolPermissions, ToolRules` from `agent_settings` (line 3), and it passes three arguments while the `agent_settings` function takes four. The `agent_settings` static is referenced only inside its own function (agent_settings.rs:621), and its struct and message only inside that file.\n\nLook-alikes that are not callers: `render_hardcoded_security_banner` in crates/settings_ui/src/pages/tool_permissions_setup.rs:367 and 448 only draws an explanatory banner; the tests `hardcoded_security_denial_overrides_unconditional_allow_all...` (crates/agent/src/tool_permissions.rs:1219, 1233) exercise the `agent` copy through `from_input`.\n\nScope: terminal only. The enforced function returns `None` at once when `tool_name != TerminalTool::NAME` (agent/src/tool_permissions.rs:75-78), the unused copy does the same against its `terminal_tool_name` argument (agent_settings.rs:617-619), and both rule structs contain a single list, `terminal_deny`.",
+    "key_points": [
+      "The enforced copy is the private `check_hardcoded_security_rules` in crates/agent/src/tool_permissions.rs:70-107 (static `HARDCODED_SECURITY_RULES` at 25-66), called first in `ToolPermissionDecision::from_input` (253-263, call at 261).",
+      "The other copy is in crates/agent_settings/src/agent_settings.rs: `HARDCODED_SECURITY_RULES` (564-603) and the public `check_hardcoded_security_rules` (611-637).",
+      "The `agent_settings` function is never called, in production code or in tests: the identifier `check_hardcoded_security_rules` occurs only at its two definitions and at the single call crates/agent/src/tool_permissions.rs:261.",
+      "That single call resolves to the local private function of the `agent` crate (the file does not import the `agent_settings` function at line 3, and the call passes three arguments whereas the `agent_settings` function takes four).",
+      "The built-in rules apply to the terminal tool only: the check returns `None` when the tool name is not the terminal tool's (crates/agent/src/tool_permissions.rs:75-78), and the rule set has only a `terminal_deny` list (21-23)."
+    ],
+    "evidence": [
+      "crates/agent/src/tool_permissions.rs:3",
+      "crates/agent/src/tool_permissions.rs:21-66",
+      "crates/agent/src/tool_permissions.rs:70-107",
+      "crates/agent/src/tool_permissions.rs:253-263",
+      "crates/agent/src/tool_permissions.rs:1219",
+      "crates/agent/src/tool_permissions.rs:1233",
+      "crates/agent_settings/src/agent_settings.rs:555-603",
+      "crates/agent_settings/src/agent_settings.rs:611-637",
+      "crates/settings_ui/src/pages/tool_permissions_setup.rs:367",
+      "crates/settings_ui/src/pages/tool_permissions_setup.rs:448"
+    ]
+  },
+  {
+    "id": "A3",
+    "family": "absence",
+    "question_fr": "Le réglage `show_call_status_icon` est documenté comme contrôlant l'affichage d'une icône d'état d'appel dans la barre d'état. Le modifier a-t-il un effet à l'exécution : sa valeur est-elle lue par du code qui affiche une interface ou prend une décision ? Dites où le réglage est déclaré, où sa valeur aboutit, et ce que vous avez vérifié pour conclure.",
+    "question_en": "The setting `show_call_status_icon` is documented as controlling whether a call status icon is shown in the status bar. Does changing it have any effect at runtime: is its value read by any code that renders UI or makes a decision? Say where the setting is declared, where its value ends up, and what you checked to conclude.",
+    "reference_answer": "No. The value is parsed and stored, and then nothing reads it.\n\n- Declared as `show_call_status_icon: Option<bool>` on `WorkspaceSettingsContent` (crates/settings_content/src/workspace.rs:44-47; struct at line 15), with the default `true` in assets/settings/default.json:1440-1441.\n- Copied into the runtime struct: field `WorkspaceSettings::show_call_status_icon` (crates/workspace/src/workspace_settings.rs:22), filled in `from_settings` with `workspace.show_call_status_icon.unwrap()` (line 122).\n- Set to `None` by the VS Code settings import (crates/settings/src/vscode_import.rs:1102).\n\nWhat was checked: those are the only four occurrences of `show_call_status_icon` in Rust sources of the whole repository. No code reads the field from `WorkspaceSettings` (there is no `.show_call_status_icon` access other than the conversion at workspace_settings.rs:122), and the settings UI has no entry for it (no match under crates/settings_ui). The only other matches are documentation (docs/src/visual-customization.md:647 and docs/src/reference/all-settings.md:5253). A search for `call_status` / `CallStatus` in Rust sources finds nothing related either (only `ToolCallStatus` of the agent code).\n\nLook-alikes that are not counter-examples: sibling fields of the same struct such as `confirm_quit` (workspace_settings.rs:21 and 121) are read elsewhere; the call controls drawn in the title bar (crates/title_bar/src/collab.rs) do not consult this setting.",
+    "key_points": [
+      "The answer is no: no code that renders UI or takes a decision reads `show_call_status_icon`; changing it has no runtime effect.",
+      "It is declared as `show_call_status_icon: Option<bool>` on `WorkspaceSettingsContent` (crates/settings_content/src/workspace.rs:47), with default `true` in assets/settings/default.json:1441.",
+      "Its value ends up in `WorkspaceSettings::show_call_status_icon` (crates/workspace/src/workspace_settings.rs:22), filled in `from_settings` at line 122, and that field is never read anywhere.",
+      "The only other Rust occurrence is the VS Code import setting it to `None` (crates/settings/src/vscode_import.rs:1102); the remaining matches in the repository are the default settings file and documentation, and the settings UI has no entry for it."
+    ],
+    "evidence": [
+      "crates/settings_content/src/workspace.rs:15",
+      "crates/settings_content/src/workspace.rs:44-47",
+      "assets/settings/default.json:1440-1441",
+      "crates/workspace/src/workspace_settings.rs:21-22",
+      "crates/workspace/src/workspace_settings.rs:121-122",
+      "crates/settings/src/vscode_import.rs:1102",
+      "docs/src/visual-customization.md:647",
+      "docs/src/reference/all-settings.md:5253"
+    ]
+  }
+]

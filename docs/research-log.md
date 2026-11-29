@@ -415,6 +415,45 @@ If it holds, it changes what the tool should optimise. With an 80,000-token cont
 
 **Next.** The run on a larger setting. `gx` could not have been tested fairly there before: at 2.5 s a look-up on 524,000 lines, it would have been unusable on several million.
 
+## 2026-11-29 — Pre-registration: grep against gx (spec 0003) on a repository of 1.9 million lines
+
+Written and pushed before any subject was launched.
+
+**Question.** Does the gap between `gx` and grep widen where grep is expected to struggle: a repository where common names match in hundreds of places and output overflows?
+
+**Target.** zed, pinned at `a36d4850f3c087bfef8a3552e2e15d72d97efdf4`: 1,887,361 lines of Rust in 2,073 files and 255 crates, 3.6 times nushell. Before today `gx` had not been run on it; the research lead ran six commands to time it.
+
+**Questions.** [`bench/questions/heldout-zed-1.json`](../bench/questions/heldout-zed-1.json), SHA-256 `c4e7c8b4…d0b0`: 12 questions, 62 key points. Same author prompt as the second set, with one rule added: areas where the natural search terms return a great many matches are welcome. That rule leans the set towards the setting under test, on purpose. The research lead checked that the 298 file references exist and are in range, and re-derived three reference answers (I3, A1, A3) with plain text search. The author flagged its own doubts on I1, I2, L1, L2 and L3.
+
+**Tool under test.** `gx` as merged from spec 0003, binary SHA-256 `9e9a3ef7…85be`, frozen. Known before the run: with no index, a look-up of a common name takes 2.5 to 2.9 s on this repository (`search`, `callers`, `def`, `show` of `open_buffer`), where a recursive grep takes 0.03 s. That grep returns 75,697 bytes, over the wrapper's limit of 30,000.
+
+**Conditions, fixed cost, grading.** As in held-out run 2: Claude Sonnet, one fresh agent per question and condition, the same two prompt templates, blind grading by a separate agent. All agents are launched in the foreground, in blocks, each block with one calibration agent per condition.
+
+**A second pass on four questions.** L1, I1, T1 and A1 are run twice in each condition, to get a first estimate of how much a run varies when nothing changes. The second passes are graded with the rest. They are not part of the primary measure, which uses the first pass only.
+
+**Primary measure and threshold.** Unchanged: search-attributable tokens over the questions graded exact in both conditions, at least 6 of them, ratio at least 2.0, and at least as many exact answers for `gx`.
+
+**Secondary measure, registered for the first time.** The cost that counts calls, as defined in [`bench/cost-model.md`](../bench/cost-model.md), at a cache-read price of 0.05 (the subject's model), and at 0.1 for reference.
+
+**Predictions.**
+
+| Metric | Prediction |
+|---|---|
+| Exact answers | 6 to 10 of 12 in each condition, within 2 of each other |
+| Primary ratio | 1.1x to 1.5x: threshold missed |
+| Cost that counts calls, at 0.05 | 1.2x to 1.7x |
+| Tool calls, total | 20 % to 40 % fewer with gx |
+| Truncated output | at least 4 grep commands reach the limit; no gx command does |
+| Duration, total | 10 % to 40 % longer with gx |
+| `callers` | used by at least 5 of the 12 gx subjects |
+| `show` of a whole file | by at least 2 |
+| `+` batching | by at least 10 |
+| Between two passes of the same question and condition | search-attributable tokens differ by 10 % to 30 % (median of the 8 pairs) |
+
+**What would count against the hypothesis.** A primary ratio no higher than nushell's 1.18x: size alone would then not widen the gap.
+
+**After the run** these questions stop being held out.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
