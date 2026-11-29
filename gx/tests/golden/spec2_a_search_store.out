@@ -1,0 +1,21 @@
+/store/ — 12 lines in 2 files [def 1, ref 10, use 1] (in test/example code: 0) · searched 3 files
+src/lib.rs
+  mod store  [3-3]
+        3  def     pub mod store;
+  (top level)
+        5  use     use store::{load, Backend, Store};
+  fn refresh  [28-38]
+       28  ref     pub fn refresh(store: &mut Store, state: &State, force: bool) -> usize {
+       33  ref     store.load_all()
+       36  ref     load(store, "main")
+  fn tick  [40-47]
+       40  ref     pub fn tick(store: &mut Store, state: &State) -> usize {
+       42  ref     if refresh(store, state, false) > 0 {
+       46  ref     refresh(store, state, true)
+  fn sizes  [49-51]
+       49  ref     pub fn sizes(store: &Store) -> Vec<usize> {
+       50  ref     store.keys.iter().map(parse).collect()
+src/store.rs
+  fn load  [36-43]
+       36  ref     pub fn load(store: &mut Store, key: &str) -> usize {
+       41  ref     store.keys.push(key.to_string());

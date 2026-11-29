@@ -8,12 +8,14 @@
 //!      and files declared by `#[cfg(test)] mod x;`) and reported apart.
 //!   4. Output respects a byte budget and says what was left out, instead of
 //!      being cut mid-way.
-//!   5. Structural questions get one call: `def`, `impls`, `matches`,
-//!      `outline`, `show`, `search --why`; several commands batch with `+`.
+//!   5. Structural questions get one call: `callers`, `def`, `impls`,
+//!      `matches`, `outline`, `show`, `search --why`; several commands batch
+//!      with `+`.
 
 mod classify;
 mod commands;
 mod files;
+mod idents;
 mod opts;
 mod query;
 mod render;
@@ -21,31 +23,38 @@ mod symbols;
 
 use std::process::ExitCode;
 
-use commands::{def, impls, matches, outline, search, show};
+use commands::{callers, def, impls, matches, outline, search, show};
 use opts::parse_args;
 
 const HELP: &str = "\
 gx — code search for AI agents (Rust sources)
 
-USAGE
-  gx search <regex> [path...]     classified, grouped, budgeted search
-      -e <regex>     extra pattern (repeatable; one section per pattern)
-      -k <kinds>     keep only these kinds: def,impl,call,ref,use,comment,string,text
-      -i  -w  -F     ignore case / whole word / fixed string
-      --all          also list comment and string matches (counted only by default)
-      --no-tests     count test code but do not list it
-      --tests-only   list only test code
-      --why          above each hit in a function: enclosing if/else/match/loop
-                     lines (cond), earlier return/break/continue statements (guard)
-  gx def <name>... [path...]      definitions, with signature; name = fn | Type::fn
-  gx impls <Trait> [path...]      trait methods + every impl and what it overrides
-  gx matches <Enum> [path...]     match / if-let / matches! sites on an enum, and
-                                  whether adding a variant breaks them
-  gx outline <file>...            symbols of a file with line ranges
-  gx show <target>... [path...]   numbered source; target = file:120-160 | name |
-                                  Type::name; `gx show <file> 120-160 name` works too
-  gx <cmd> ... + <cmd> ...        several commands in one call, each under === <cmd>
-  --budget <bytes>                output budget (default 6000; show: 12000; def: none)
+ASK A QUESTION                                    COMMAND
+  Who calls a function, and when?                 gx callers <name> [--depth 1-4]
+  Where is a name defined, with what signature?   gx def <name>...
+  What is the code of a symbol, a range, a file?  gx show <name> | <file>:120-160 | <file>
+  Where does a text appear, and as what?          gx search <regex>
+  Which types implement a trait?                  gx impls <Trait>
+  What breaks if an enum gets a new variant?      gx matches <Enum>
+  What is in a file?                              gx outline <file>...
+  Several questions in one round trip             gx <cmd> ... + <cmd> ...
+
+  <name> is a function, a type, or Type::function. Every command takes trailing
+  paths to narrow where it looks. callers also shows who calls the callers.
+
+READING THE OUTPUT
+  Lines are numbered and tagged: def impl call ref use comment string text.
+  cond = an enclosing if/else/match/loop line; guard = an earlier statement
+  that can return, break or continue. Hits are grouped by file and enclosing
+  symbol, test code last. A search with at most 10 hit lines is printed in
+  full, with its cond and guard lines. Headers say how many files were
+  searched; \"not listed\" and \"budget reached\" lines say what was left out.
+
+OPTIONS
+  search   -e <regex> (repeatable)   -i  -w  -F   -k <tags,comma-separated>
+           --all   --why   --brief (never expand a small result)
+           --no-tests   --tests-only
+  --budget <bytes>   output budget (default 6000; show: 12000; def: none)
 ";
 
 /// Runs one command. In a batch, an unknown command is reported without
@@ -54,6 +63,7 @@ fn run(args: Vec<String>, batch: bool) -> Result<String, String> {
     let o = parse_args(args)?;
     match o.cmd.as_str() {
         "search" | "s" => search::cmd_search(&o),
+        "callers" => callers::cmd_callers(&o),
         "def" => def::cmd_def(&o),
         "impls" => impls::cmd_impls(&o),
         "matches" => matches::cmd_matches(&o),

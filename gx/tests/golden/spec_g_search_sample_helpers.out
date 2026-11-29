@@ -2,4 +2,4 @@
 src/helpers.rs  (test/example file)
   fn sample  [3-5]
         3  def     pub fn sample() -> Reader {
-not listed: 1 string (--all, -k <kind> or drop --no-tests to list)
+        4  string  Reader::map("sample.txt").unwrap()

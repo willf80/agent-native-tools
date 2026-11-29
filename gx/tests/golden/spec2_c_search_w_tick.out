@@ -1,0 +1,8 @@
+/tick/ — 2 lines in 1 files [def 1, call 1] (in test/example code: 1) · searched 3 files
+similar identifiers not matched: tick_loads 1
+src/lib.rs
+  fn tick  [40-47]
+       40  def     pub fn tick(store: &mut Store, state: &State) -> usize {
+src/lib.rs  (test code)
+  mod tests > fn tick_loads  [62-65]
+       64  call    assert_eq!(tick(&mut s, &State::Idle), 2);

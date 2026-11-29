@@ -4,10 +4,14 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use regex::Regex;
+
 use crate::files::{RustFile, display, load_rust, read};
 use crate::opts::Opts;
 use crate::query::{Target, classify_args, find};
 use crate::render::clip;
+
+use super::outline::outline_one;
 
 /// Symbol queries that match more than this many symbols are not shown.
 const MAX_SHOWN: usize = 3;
@@ -23,8 +27,24 @@ enum Chunk {
         b: usize,
         label: String,
     },
+    /// A whole file (spec 0002, section E): shown in full if it fits in
+    /// what remains of the budget, else its outline.
+    File { path: String, src: String },
     /// Text printed as is.
     Note(String),
+}
+
+/// Whether a symbol query `q` is in fact a file that does not exist: a
+/// `file:range` whose file does not exist, or, without a range, an argument
+/// containing `/` or ending in `.rs` (spec 0002, section E).
+fn missing_file(q: &str) -> bool {
+    let range = Regex::new(r"^\d+(?:-\d+)?$").unwrap();
+    if let Some((file, r)) = q.rsplit_once(':') {
+        if range.is_match(r) {
+            return !Path::new(file).exists();
+        }
+    }
+    (q.contains('/') || q.ends_with(".rs")) && !Path::new(q).exists()
 }
 
 fn lines_of(src: &str) -> Vec<&str> {
@@ -33,7 +53,17 @@ fn lines_of(src: &str) -> Vec<&str> {
 
 pub fn cmd_show(o: &Opts) -> Result<String, String> {
     let args = classify_args(&o.args, true)?;
+    // With no target, each existing file argument is shown whole.
+    let mut whole: Vec<String> = Vec::new();
     if args.targets.is_empty() {
+        whole = args
+            .paths
+            .iter()
+            .filter(|p| Path::new(p).is_file())
+            .cloned()
+            .collect();
+    }
+    if args.targets.is_empty() && whole.is_empty() {
         return Err(
             "show needs at least one target (file:120-160, 120-160 with one file, \
              name, or Owner::name)"
@@ -44,6 +74,13 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
     let mut texts: HashMap<String, String> = HashMap::new();
     let mut rust: Option<Vec<RustFile>> = None;
     let mut chunks: Vec<Chunk> = Vec::new();
+    for file in &whole {
+        let src = read(Path::new(file)).ok_or(format!("cannot read {file}"))?;
+        chunks.push(Chunk::File {
+            path: display(Path::new(file)),
+            src,
+        });
+    }
     for t in &args.targets {
         match t {
             Target::Range { file, a, b } => {
@@ -61,6 +98,9 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                     b: (*b).min(n),
                     label: format!("lines {a}-{b}"),
                 });
+            }
+            Target::Query(q) if missing_file(q) => {
+                chunks.push(Chunk::Note(format!("── {q}: no such file\n")));
             }
             Target::Query(q) => {
                 let files = rust.get_or_insert_with(|| load_rust(&args.paths));
@@ -123,6 +163,32 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
         let (arg, path, src, a, b, label) = match c {
             Chunk::Note(t) => {
                 out.push_str(&t);
+                continue;
+            }
+            Chunk::File { path, src } => {
+                let lines = lines_of(&src);
+                let n = lines.len();
+                let mut block = format!("── {path}:1-{n}  lines 1-{n}\n");
+                for (i, l) in lines.iter().enumerate() {
+                    let _ = writeln!(block, "{:>5}  {l}", i + 1);
+                }
+                if out.len() + block.len() <= budget {
+                    out.push_str(&block);
+                } else {
+                    let _ = writeln!(
+                        out,
+                        "── {path}: {n} lines, too long for the budget; outline instead"
+                    );
+                    let mut outline = String::new();
+                    outline_one(&path, &mut outline, 6000)?;
+                    if let Some((_, rest)) = outline.split_once('\n') {
+                        out.push_str(rest);
+                    }
+                    let _ = writeln!(
+                        out,
+                        "  show a part: gx show {path}:<from>-<to>  or  gx show <name> {path}"
+                    );
+                }
                 continue;
             }
             Chunk::Lines {

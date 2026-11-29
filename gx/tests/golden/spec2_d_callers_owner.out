@@ -1,0 +1,12 @@
+callers of Store::load_all — 1 call site in 1 file (in test/example code: 0) · searched 2 Rust files
+  defined  src/store.rs:27-33  impl Store > fn load_all
+src/lib.rs
+  fn refresh  [28-38]
+       29  guard   if state.is_busy() {  (returns)
+       32  cond    if force {
+       33  call    store.load_all()
+level 2 — callers of refresh — 2 call sites
+src/lib.rs
+  fn tick  [40-47]
+       42  call    if refresh(store, state, false) > 0 {
+       46  call    refresh(store, state, true)

@@ -6,6 +6,7 @@ use regex::{Regex, RegexBuilder};
 
 use crate::classify::Kind;
 
+#[derive(Clone)]
 pub struct Opts {
     pub cmd: String,
     pub args: Vec<String>,
@@ -19,6 +20,10 @@ pub struct Opts {
     pub tests_only: bool,
     pub budget: Option<usize>,
     pub why: bool,
+    /// `--brief`: never expand a small result set (spec 0002, section A).
+    pub brief: bool,
+    /// `--depth`, for `callers`: 1 to 4.
+    pub depth: Option<usize>,
 }
 
 /// Parses one command's arguments (without the program name).
@@ -38,6 +43,8 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
         tests_only: false,
         budget: None,
         why: false,
+        brief: false,
+        depth: None,
     };
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -55,6 +62,16 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
             "-F" => o.fixed = true,
             "--all" => o.all = true,
             "--why" => o.why = true,
+            "--brief" => o.brief = true,
+            "--depth" => {
+                const BAD: &str = "--depth must be between 1 and 4";
+                let v = it.next().ok_or(BAD)?;
+                let d: usize = v.parse().map_err(|_| BAD)?;
+                if !(1..=4).contains(&d) {
+                    return Err(BAD.into());
+                }
+                o.depth = Some(d);
+            }
             "--no-tests" => o.no_tests = true,
             "--tests-only" => o.tests_only = true,
             "--budget" => {

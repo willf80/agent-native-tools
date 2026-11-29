@@ -1,0 +1,28 @@
+gx — code search for AI agents (Rust sources)
+
+ASK A QUESTION                                    COMMAND
+  Who calls a function, and when?                 gx callers <name> [--depth 1-4]
+  Where is a name defined, with what signature?   gx def <name>...
+  What is the code of a symbol, a range, a file?  gx show <name> | <file>:120-160 | <file>
+  Where does a text appear, and as what?          gx search <regex>
+  Which types implement a trait?                  gx impls <Trait>
+  What breaks if an enum gets a new variant?      gx matches <Enum>
+  What is in a file?                              gx outline <file>...
+  Several questions in one round trip             gx <cmd> ... + <cmd> ...
+
+  <name> is a function, a type, or Type::function. Every command takes trailing
+  paths to narrow where it looks. callers also shows who calls the callers.
+
+READING THE OUTPUT
+  Lines are numbered and tagged: def impl call ref use comment string text.
+  cond = an enclosing if/else/match/loop line; guard = an earlier statement
+  that can return, break or continue. Hits are grouped by file and enclosing
+  symbol, test code last. A search with at most 10 hit lines is printed in
+  full, with its cond and guard lines. Headers say how many files were
+  searched; "not listed" and "budget reached" lines say what was left out.
+
+OPTIONS
+  search   -e <regex> (repeatable)   -i  -w  -F   -k <tags,comma-separated>
+           --all   --why   --brief (never expand a small result)
+           --no-tests   --tests-only
+  --budget <bytes>   output budget (default 6000; show: 12000; def: none)
