@@ -1,0 +1,39 @@
+You are writing a question set for a benchmark that measures how well AI coding agents answer questions about an unfamiliar codebase. Your role in the project is research (question author). You will not be told which tools are being compared, and you must not try to find out: do not open, list or search anything under {PROJECT_REPO} or {RUN_DIR}, and do not read {PREVIOUS_QUESTIONS}.
+
+**Codebase.** {TARGET}, cloned at {TARGET_PATH}, pinned at commit {COMMIT} ({SIZE}). Read-only: change nothing in it. Explore it with the Read tool and with grep, find, sed, cat, wc through Bash. Do not compile, do not run cargo, do not use the web, do not spawn agents.
+
+**Deliverable.** One file, {OUTPUT}: a JSON array of exactly 12 objects, three per family, with ids L1 L2 L3 (localisation), I1 I2 I3 (impact), T1 T2 T3 (tracing), A1 A2 A3 (absence). Each object has exactly these keys:
+
+- `id`, `family` (`localisation`, `impact`, `tracing` or `absence`)
+- `question_fr`: the question in French, as it will be given to the agents
+- `question_en`: the same question in English
+- `reference_answer`: in English, complete, with file:line references
+- `key_points`: 3 to 6 strings in English; see the rules below
+- `evidence`: list of `path:line` or `path:first-last` strings, relative to the repository root
+
+**The four families.**
+
+- Localisation: where is a given behaviour or rule decided? The question describes the behaviour as a user or maintainer would see it and asks where and how the code decides it.
+- Impact: if a maintainer changed one specific thing (the signature of a function, a new variant of an enum, the type of a field, a default value), which places must change or would stop compiling, and which would silently keep working?
+- Tracing: how does a value, an event or a decision travel from one point to another across several functions and crates? The answer is a chain of steps.
+- Absence: is something true nowhere, or everywhere? For example, "does any code outside crate X do Y?", "is option Z ever read in production code?". The answer needs a justified negative, with what was looked at.
+
+**Rules for the questions.**
+
+1. Each question must be answerable only by reading the code, and must need several hops across files; aim for something a careful engineer with text search answers in 4 to 10 searches and reads. No trivia, nothing answerable from the README or from general knowledge of the project.
+2. Describe behaviour in the question; where possible do not hand over the exact identifier to search for. Naming a user-visible command, flag or config option is fine.
+3. Spread the questions over different crates and subsystems. No two questions about the same piece of code.
+4. Each question must have one answer that the code at this commit settles without debate.
+5. The questions are self-contained: an agent sees one question and nothing else.
+
+**Rules for the reference answers and key points.**
+
+1. Verify everything by reading the code at this commit. Every file:line you cite must exist and say what you claim. Do not rely on memory of the project.
+2. A key point is one independently checkable fact that a correct and complete answer to the question, as worded, must contain. Do not make a key point out of a side remark the question does not ask for; if you want a fact to count, make the question ask for it.
+3. Each key point names the function, type or file concerned, with line numbers where they matter. A grader who has only the key points and an agent's answer must be able to mark each one right, missing or wrong.
+4. For impact questions, say for each place whether it breaks at compile time or keeps compiling, and why. You cannot compile, so restrict yourself to claims you can establish by reading (exhaustive `match` without wildcard arm, call sites of a function whose signature changes, and the like).
+5. For absence questions, the reference answer states what was searched and the look-alikes that are not counter-examples.
+
+**Before you finish**, re-open every evidence reference and check it once more, check that the file parses as JSON, and that there are exactly 12 objects with the keys above.
+
+**Final report** (short): the 12 ids with a one-line summary each, any question whose reference answer you are less than fully sure of and why, and the commands you used to validate the file.

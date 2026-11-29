@@ -277,6 +277,55 @@ None of this is a measurement. These are the questions the design was drawn from
 
 **Next.** A new held-out set on a third repository, larger than helix, with the measure announced above: search-attributable tokens over the questions graded exact in both conditions. To be pre-registered before any run.
 
+## 2026-11-29 — Pre-registration: grep against gx (spec 0002) on a second held-out set
+
+Written and pushed before any subject was launched.
+
+**Target.** nushell, pinned at `85a3d9a9ed5c0abd81238cbe08a63d8794d5cb14`: about 524,000 lines of Rust in 2,015 files and 49 crates, close to five times helix. Before today `gx` had never been run on it; the research lead ran three commands on it to time the tool (see below).
+
+**Questions.** [`bench/questions/heldout-nushell-1.json`](../bench/questions/heldout-nushell-1.json), SHA-256 `2c8b148e…d9746`: 12 questions, three per family, with reference answers, 62 key points and evidence. Written by a Claude Fable agent from the prompt in [`bench/prompts/question-author.en.txt`](../bench/prompts/question-author.en.txt): it was told nothing about `gx`, was forbidden to open this repository, and was told that a key point must be something the question, as worded, asks for. That last rule is new; in the first set some key points were side remarks, and two grades were lost on them.
+
+The research lead checked that all 385 file references in the file exist and are in range, and re-derived six reference answers (I1, I2, I3, A1, A2, A3) with plain text search. The other six were not re-derived. The author flagged one step of T2 as resting on a single reading.
+
+**Tool under test.** `gx` as merged from spec 0002, binary SHA-256 `069d812a…c3d6`, frozen for the run. Known and left as they are: `gx` has no index, so on this repository `search` takes about 0.3 s and `callers` about 2.7 s, against 0.02 s for a recursive grep; and the two gaps recorded in the review of spec 0002.
+
+**Conditions.** As in the first held-out run: Claude Sonnet, one fresh agent per question and condition, one pass; the grep condition with `bench/prompts/condition-grep-v2.fr.txt`, the gx condition with `bench/prompts/condition-gx-v2.fr.txt` carrying the new help text. The gx prompt is 1,464 bytes longer.
+
+**Batches.** Two batches of 14 agents, launched the same way, each with six questions in both conditions and one calibration agent per condition: batch 1 is L1, L2, I1, I2, T1, A1; batch 2 is L3, I3, T2, T3, A2, A3. A subject that is blocked by the session's permission classifier, or that fails to record an answer, is launched once more, in a later batch with its own calibration, and not again.
+
+**Fixed cost.** As before: search-attributable tokens are agent tokens minus the grep calibration of the same batch, for both conditions.
+
+**Grading.** Blind, by a separate Claude Fable agent, from a pack built by [`bench/tools/grading_pack.py`](../bench/tools/grading_pack.py): answers shuffled under neutral labels, tool names masked. `exact` when every key point is right, `partial` when at least half are, `wrong` otherwise.
+
+**Analysis.** [`bench/tools/analyze.py`](../bench/tools/analyze.py), committed with this entry. Run on the first held-out run it gives back the published figures.
+
+**Primary measure, changed as announced.** Search-attributable tokens summed over the questions graded `exact` in both conditions, grep divided by gx, reported with the number of such questions. By this measure the first held-out run, with the tool of spec 0001, gave 1.15x on 6 questions.
+
+**Threshold for "2x".** That ratio at least 2.0, on at least 6 questions, with at least as many `exact` answers for gx as for grep among the questions answered in both conditions. With fewer than 6 questions in the set, the result is reported as inconclusive on cost, whatever the ratio.
+
+**What spec 0002 is expected to change, and how it will be judged.** The spec was written to close the gap in completeness, not to cut tokens. Its test is therefore the number of exact answers: in the first run gx had 6 exact where grep had 10.
+
+**Predictions.**
+
+| Metric | Prediction |
+|---|---|
+| Exact answers, grep | 7 to 10 of 12 |
+| Exact answers, gx | 7 to 10 of 12, within 2 of grep either way |
+| Primary ratio | 1.0x to 1.4x: threshold missed |
+| Ratio over all paired questions | 1.0x to 1.4x |
+| Tool calls, total | 10 % to 30 % fewer with gx |
+| Bytes read, total | between 0.9x and 1.3x |
+| Duration, total | 1.1x to 1.4x shorter with gx, despite slower commands |
+| Truncated output | at least one grep command reaches the 30,000-byte limit; no gx command does |
+| `callers` | used by at least 4 of the 12 gx subjects |
+| `show` by name | used by at least 4 |
+| `+` batching | used by at least 9 |
+| `--brief` | used by none |
+
+The research lead expects the cost threshold to be missed again, and expects the gap in exact answers to close. If gx again has 3 or more exact answers fewer than grep, the direction of spec 0002 has failed.
+
+**After the run** these questions stop being held out.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
