@@ -14,6 +14,8 @@ pub enum Target {
     Range { file: String, a: usize, b: usize },
     /// A symbol query: segments separated by `::`.
     Query(String),
+    /// A whole file, as typed (spec 0003, section E; `show` only).
+    File(String),
 }
 
 pub struct Args {
@@ -39,6 +41,7 @@ pub fn classify_args(args: &[String], ranges: bool) -> Result<Args, String> {
         Range(String, usize, usize),
         Bare(usize, usize),
         Query(String),
+        Path(String),
     }
     let mut raw: Vec<Raw> = Vec::new();
     let mut paths: Vec<String> = Vec::new();
@@ -65,14 +68,30 @@ pub fn classify_args(args: &[String], ranges: bool) -> Result<Args, String> {
         }
         if Path::new(arg).exists() {
             paths.push(arg.clone());
+            raw.push(Raw::Path(arg.clone()));
             continue;
         }
         raw.push(Raw::Query(arg.clone()));
     }
     let files: Vec<&String> = paths.iter().filter(|p| Path::new(p).is_file()).collect();
+    // Spec 0003, section E: in `show` with no symbol query, a file that no
+    // bare range applies to is a whole-file target, at its place. A bare
+    // range applies to the single file argument, so with any bare range no
+    // file is shown whole.
+    let whole = ranges
+        && !raw
+            .iter()
+            .any(|r| matches!(r, Raw::Query(_) | Raw::Bare(..)));
     let mut targets = Vec::new();
     for r in raw {
         targets.push(match r {
+            Raw::Path(p) => {
+                if whole && Path::new(&p).is_file() {
+                    Target::File(p)
+                } else {
+                    continue;
+                }
+            }
             Raw::Range(file, a, b) => Target::Range { file, a, b },
             Raw::Bare(a, b) => {
                 if files.len() != 1 {
@@ -136,11 +155,16 @@ pub fn matches_query(syms: &[Sym], i: usize, query: &str) -> bool {
 }
 
 /// Every symbol matching `query`, as (file index, symbol index), ordered by
-/// file path, then by line.
+/// file path, then by line. A file whose text cannot hold the last segment
+/// is not parsed.
 pub fn find(files: &[RustFile], query: &str) -> Vec<(usize, usize)> {
+    let last = query.rsplit("::").next().unwrap_or("");
     let mut out = Vec::new();
     for (fi, f) in files.iter().enumerate() {
-        let syms = &f.parsed.syms;
+        if !f.may_hold(last) {
+            continue;
+        }
+        let syms = &f.parsed().syms;
         let mut v: Vec<usize> = (0..syms.len())
             .filter(|&i| matches_query(syms, i, query))
             .collect();

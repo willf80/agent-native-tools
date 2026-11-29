@@ -1,5 +1,5 @@
 ── src/reader.rs:6-9  impl Reader > fn map
-    6      pub fn map(path: &str) -> Result<Reader, String> {
-    7          let data = std::fs::read(path).map_err(|e| e.to_string())?;
-    8          Ok(Reader { data })
-    9      }
+6     pub fn map(path: &str) -> Result<Reader, String> {
+7         let data = std::fs::read(path).map_err(|e| e.to_string())?;
+8         Ok(Reader { data })
+9     }

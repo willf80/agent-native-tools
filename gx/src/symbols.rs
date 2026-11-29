@@ -207,6 +207,13 @@ pub struct Parsed {
     pub syms: Vec<Sym>,
 }
 
+/// Whether the Rust grammar can be loaded into a parser.
+pub fn language_loads() -> bool {
+    Parser::new()
+        .set_language(&tree_sitter_rust::LANGUAGE.into())
+        .is_ok()
+}
+
 pub fn parse(src: &str, file_test: bool) -> Option<Parsed> {
     let mut parser = Parser::new();
     parser

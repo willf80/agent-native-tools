@@ -1,0 +1,9 @@
+── src/store.rs:36-43  lines 36-43
+36 pub fn load(store: &mut Store, key: &str) -> usize {
+37     if key.is_empty() {
+38         log("load: empty key");
+39         return 0;
+40     }
+41     store.keys.push(key.to_string());
+42     1
+43 }

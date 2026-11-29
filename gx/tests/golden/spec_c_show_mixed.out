@@ -1,10 +1,10 @@
 ── src/reader.rs:6-9  impl Reader > fn map
-    6      pub fn map(path: &str) -> Result<Reader, String> {
-    7          let data = std::fs::read(path).map_err(|e| e.to_string())?;
-    8          Ok(Reader { data })
-    9      }
+6     pub fn map(path: &str) -> Result<Reader, String> {
+7         let data = std::fs::read(path).map_err(|e| e.to_string())?;
+8         Ok(Reader { data })
+9     }
 ── src/lib.rs:46-48  lines 46-48
-   46      if reader.is_empty() {
-   47          1
-   48      } else if matches!(mode, Mode::Fast) {
+46     if reader.is_empty() {
+47         1
+48     } else if matches!(mode, Mode::Fast) {
 ── nope: no such symbol · searched 3 Rust files

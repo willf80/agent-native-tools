@@ -1,0 +1,8 @@
+── src/store.rs:27-33  impl Store > fn load_all
+27     pub fn load_all(&mut self) -> usize {
+28         let mut n = 0;
+29         for key in self.keys.clone() {
+30             n += load(self, &key);
+31         }
+32         n
+33     }

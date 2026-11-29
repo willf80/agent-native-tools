@@ -4,11 +4,11 @@ def Reader::map — 1 definition
       pub fn map(path: &str) -> Result<Reader, String>
 === show src/lib.rs:46-48
 ── src/lib.rs:46-48  lines 46-48
-   46      if reader.is_empty() {
-   47          1
-   48      } else if matches!(mode, Mode::Fast) {
-=== bogus
-gx: unknown command: bogus
+46     if reader.is_empty() {
+47         1
+48     } else if matches!(mode, Mode::Fast) {
+=== show bogus
+── bogus: no such symbol · searched 3 Rust files
 === search -w break --why
 /break/ — 1 lines in 1 files [ref 1] (in test/example code: 0) · searched 4 files
 src/reader.rs

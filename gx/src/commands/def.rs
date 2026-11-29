@@ -29,7 +29,7 @@ pub fn cmd_def(o: &Opts) -> Result<String, String> {
         .iter()
         .filter_map(|t| match t {
             Target::Query(q) => Some(q),
-            Target::Range { .. } => None,
+            Target::Range { .. } | Target::File(_) => None,
         })
         .collect();
     if queries.is_empty() {
@@ -55,7 +55,7 @@ pub fn cmd_def(o: &Opts) -> Result<String, String> {
         );
         for (fi, si) in found {
             let f = &files[fi];
-            let s = &f.parsed.syms[si];
+            let s = &f.parsed().syms[si];
             let _ = writeln!(
                 out,
                 "  {}:{}-{}  {}{}",

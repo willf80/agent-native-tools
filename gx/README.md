@@ -39,7 +39,8 @@ gx search <regex> [path...]     classified, grouped, budgeted search
 gx callers <name> [path...]     call sites of a function with their cond and guard
                                 lines, then who calls the callers
     --depth <1-4>               levels of callers (default 2)
-    --no-tests                  count call sites in test code but do not list them
+    --no-tests                  count call sites in test code but do not list them,
+                                saying at each level how many were left out
 gx def <name>... [path...]      each definition: file:range, symbol path, signature
 gx impls <Trait> [path...]      the trait's methods, then every impl with what it
                                 overrides and what it inherits by default
@@ -47,7 +48,8 @@ gx matches <Enum> [path...]     match / if-let / matches! sites on an enum:
                                 BREAKS, SILENT or CHECK if a variant is added
 gx outline <file>...            symbols of a file with their line ranges
 gx show <target>... [path...]   numbered source, targets in the order given
-gx show <file>...               whole files (an outline if a file does not fit the budget)
+gx show <file>...               whole files (an outline if a file does not fit the budget);
+                                with no name, a file can stand next to other targets
 --budget <bytes>                output budget (default 6000; 12000 for show; def has none)
 ```
 
@@ -64,7 +66,22 @@ Each argument is, in this order:
 
 `show` shows up to 3 matches of a name, leaving out a match nested in another; with more it lists the candidates instead. A name that matches nothing says how many Rust files were searched.
 
-With no target at all, `show` shows each file argument whole, as `<file>:1-<last line>` would. A file too long for what remains of the budget is not cut: its outline is printed instead, with how to show a part of it. A `file:range` whose file does not exist, or an argument that contains `/` or ends in `.rs` and names nothing that exists, prints `── <argument>: no such file`.
+When `show` has no name to look up, each file argument that no bare range applies to is shown whole, at its place among the targets, as `<file>:1-<last line>` would be: `gx show src/store.rs src/lib.rs:7-10` prints what `gx show src/store.rs:1-45 src/lib.rs:7-10` prints. With a name, files only narrow where it is looked up. A file too long for what remains of the budget is not cut: its outline is printed instead, with how to show a part of it. A `file:range` whose file does not exist, or an argument that contains `/` or ends in `.rs` and names nothing that exists, prints `── <argument>: no such file`.
+
+Each row of `show` is the line number, one space and the line as it is in the file; an empty line prints its number alone.
+
+```
+$ gx show src/store.rs:36-43              # in tests/fixtures/flow
+── src/store.rs:36-43  lines 36-43
+36 pub fn load(store: &mut Store, key: &str) -> usize {
+37     if key.is_empty() {
+38         log("load: empty key");
+39         return 0;
+40     }
+41     store.keys.push(key.to_string());
+42     1
+43 }
+```
 
 ```
 $ gx def Reader::map open
@@ -140,7 +157,7 @@ src/lib.rs
        33  call    store.load_all()
 ```
 
-A call site is a line holding a whole-word occurrence of the name (the part after the last `::`) tagged `call`, other than a macro name. Receivers are not resolved: when several functions share the name, the header says so, and a caller whose name is shared is not followed (`level 2 — open is not followed: 3 functions are named open`). Each further level lists who calls the production functions found at the level before, each name once; functions in test code are not followed. Lines where the name is only used as a value are counted (`other uses of <name> that are not calls`). Output stops at the first level-1 group or further-level section that does not fit the budget, and says what was not shown.
+A call site is a line holding a whole-word occurrence of the name (the part after the last `::`) tagged `call`, other than a macro name. Receivers are not resolved: when several functions share the name, the header says so, and a caller whose name is shared is not followed (`level 2 — open is not followed: 3 functions are named open`). Each further level lists who calls the production functions found at the level before, each name once; functions in test code are not followed. Lines where the name is only used as a value are counted (`other uses of <name> that are not calls`). Output stops at the first level-1 group or further-level section that does not fit the budget, and says what was not shown. With `--no-tests`, a level that leaves out call sites in test code ends with `not listed: <n> call site(s) in test code (drop --no-tests to list)`.
 
 ### Batching
 
@@ -152,7 +169,7 @@ $ gx def Reader::map + show src/lib.rs:46-48 + search -w break --why
 ...
 ```
 
-Each segment runs as its own invocation, under a `=== <arguments>` line. A failing segment prints `gx: <error>` in its place and the next one still runs; the exit code is the highest of the segments'.
+Each segment runs as its own invocation, under a `=== <arguments>` line. A segment whose first word is not a command runs with the command word of the segment before it (not its options), and the `===` line shows it: `gx show src/store.rs:36-37 + src/lib.rs:7-10` runs `show` twice. The first segment must name its command, and a later segment must too to look up a name that is also a command (`show`, `def`, …). A failing segment prints `gx: <error>` in its place and the next one still runs; the exit code is the highest of the segments'.
 
 ## Example
 
