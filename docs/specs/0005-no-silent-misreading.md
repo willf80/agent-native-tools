@@ -1,0 +1,442 @@
+# 0005 — No silent misreading
+
+- Status: ready
+- Author: research lead (claude-fable-5-2)
+- Date: 2026-11-30
+
+## Problem
+
+`gx` sometimes reads what an agent typed otherwise than it was meant, and then answers as if nothing had happened: an empty answer, or a partial one that looks whole. An agent cannot tell such an answer from a true one. It will conclude that a name is not used, or that it has seen every use, and be wrong with a tool it was told to trust.
+
+Spec 0004 covered the options agents give to grep. Measuring it showed what is left, and all of it is of this kind.
+
+## Evidence
+
+From [`bench/analysis/perimeter/`](../../bench/analysis/perimeter/), which the implementer may read (it reads no benchmark question).
+
+**Patterns.** Each of the 350 distinct grep invocations of the grep condition was given unchanged to `gx search --plain`. The same lines came back in 46 % of cases; fewer in 42 %; a refusal in 12 %. The cause is the pattern syntax:
+
+| Written in a pattern | To grep, without `-E` (329) | To grep, with `-E` (28) | To `gx search` (217) |
+|---|---|---|---|
+| backslash-bar meaning "or" | 187 | 0 | 2 |
+| a bare bar meaning "or" | 0 | 23 | 109 |
+| a bare `(` | 45, a parenthesis | 3, a group | 14, a group in 13 |
+| `\(` | 1 | 1 | 18, a parenthesis |
+
+Agents write grep's basic syntax to grep and extended syntax to `gx`. So extended syntax stays what `gx` reads first. But the habit leaks (2 patterns of 217 with `\|`, both answered `0 lines` with no warning; one bare `(` refused), and a tool that replaces grep will also be handed grep's command lines.
+
+**Paths.** Every command ignores a path that does not exist: `gx search call_status nosuchdir` answers `0 lines in 0 files … searched 0 files` with exit status 0. In the runs, 6 searches of 189 fell into it from another side: `gx search "a|b" -e "c"`. With `-e`, the first argument is taken for a path; it does not exist; `gx` searched for `c` alone and said nothing.
+
+**Batches.** In 8 parts of 561 the word `gx` was repeated after `+` (`gx show f.rs:1-9 + gx search x`) and taken for a name to show or define.
+
+**Line count.** A pattern that matches the empty string reports one line too many in a file that ends with a newline (`gx search "" f --plain` prints 511 lines for a file of 510).
+
+**Tried before built.** The rules of section A, applied from outside the tool by `dropin.py --proto`, bring the first figure from 46 % to 99.1 % (347 of 350); the three left are section E.
+
+## Principle
+
+When what was typed can be read in more than one way, `gx` reads it the way that gives an answer, and says in one line which way that was. It never returns an empty or a partial answer because of a reading the agent could not see. The line that says so begins with `note: `.
+
+## Fixture
+
+A new fixture, `gx/tests/fixtures/reading/`. Three files, each ending with one newline; the acceptance tests check their SHA-256.
+
+`log.txt` (`d13b762b0a913052a99594d7c82ae370f1596b70ec2d7dd95d6f477f492ece29`):
+
+```
+open(path) failed
+open path failed
+retry { count: 3 }
+a|b is a pipe
+alpha
+beta
+impl Window {
+total: 3
+```
+
+`shapes.rs` (`700d32fa6e8dd3a7cbdd5fb2bbe433bf21dab7aae4d1b2177626a0fa43eaa240`):
+
+```
+pub trait Shape {
+    fn area(&self) -> f64;
+}
+
+pub struct Square(pub f64);
+
+impl Shape for Square {
+    fn area(&self) -> f64 {
+        self.0 * self.0
+    }
+}
+```
+
+`old/notes.txt` (`3eeb0cea8bf176427633a47a62ee8c813844d574d48554a0d715e12dcbbaeda6`):
+
+```
+omega
+```
+
+Every example below is run with `gx/tests/fixtures/reading/` as the working directory.
+
+## Interface
+
+### A. How a pattern is read
+
+This section is about `gx search`. Each pattern (the one given as an argument, and each one given with `-e`) is a search of its own, as today, and is read on its own. With `-F` nothing of this section applies.
+
+**Three readings.**
+
+- *Extended*: the pattern as it is given to the `regex` crate today.
+- *Basic*: grep's syntax when `-E` is not given. The pattern is rewritten by the rules below and the result is given to the `regex` crate.
+- *Fixed*: the pattern as a fixed string, as with `-F`.
+
+A reading is *valid* when the `regex` crate accepts it. The fixed reading is always valid.
+
+**Rewriting a basic pattern.** Read the pattern from left to right:
+
+1. A bracket expression is copied unchanged. It begins at a `[`; a `^` directly after that `[`, and a `]` directly after that, belong to it; inside it, `[:` to `:]`, `[=` to `=]` and `[.` to `.]` are passed over as a whole; it ends at the next `]`. If it does not end, the basic reading is not valid.
+2. `\` followed by one of `| ( ) { } + ?` becomes that character alone.
+3. `\` followed by any other character is copied unchanged, both characters. A `\` that ends the pattern makes the basic reading not valid.
+4. One of `| ( ) { } + ?` that rule 2 did not consume becomes `\` followed by that character.
+5. A `*` that is the first character of the pattern, or that directly follows `\(` or `\|`, becomes `\*`.
+6. Any other character is copied unchanged.
+
+Basic pattern on the left, what it is rewritten to on the right:
+
+```
+alpha\|beta          alpha|beta
+open(                open\(
+^impl Window {       ^impl Window \{
+\(a\|b\)c\{2\}      (a|b)c{2}
+a+b?                 a\+b\?
+[(|]x                [(|]x
+*a                   \*a
+```
+
+**Which reading is used.** The candidates, in this order:
+
+1. extended, if it is valid;
+2. basic, if it is valid, and either the extended reading is not valid or the pattern contains `\|`;
+3. fixed, if the extended reading is not valid or the pattern contains one of `\ ^ $ + ( ) [ ] { }`. (With only `. * ? |` the fixed string cannot be found where the regular expression is not.)
+
+The reading used is the first candidate that matches at least one line of the searched files. If none does, the first candidate is used and the answer is empty. "Matches a line" is about the pattern alone: before `-v`, `--not`, `-k`, `--no-tests`, `--tests-only` and the budget. `-i` and `-w` apply to every reading. Later candidates are tried only when the earlier ones match nothing, so a search that finds something as written costs nothing more. Standard input is read once.
+
+The header shows the pattern as it was typed, whatever the reading.
+
+**Notes.** Printed directly after the header line of the search, before the `matched identifiers:` line if there is one. One line, chosen as follows.
+
+When the extended reading is valid:
+
+- extended is used and finds lines, and the pattern contains `\|`: `note: \| is a plain bar here; "or" is written |`
+- extended is used and finds lines, and the pattern has no `\|`: no note
+- basic is used (it finds lines): `note: nothing matches with \| as a plain bar; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)`
+- fixed is used (it finds lines): `note: nothing matches as a regular expression; read as a fixed string`
+- no candidate finds a line: `note: also tried <readings>: nothing`; no note if extended was the only candidate
+
+When the extended reading is not valid:
+
+- basic is used (it finds lines): `note: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)`
+- fixed is used (it finds lines): `note: not a valid regular expression; read as a fixed string`
+- no candidate finds a line: `note: not a valid regular expression; tried <readings>: nothing`
+
+`<readings>` names the candidates other than extended, in order: `as grep's basic syntax and as a fixed string`, `as grep's basic syntax`, or `as a fixed string`.
+
+A pattern is therefore never a usage error: `gx: bad regex` no longer exists for `search`.
+
+**`--not`.** Its pattern is read as extended if that is valid, else as basic if that is valid, else as fixed; there is no second try when it drops nothing. When the reading is not the extended one, a note follows the pattern's own note: `note: --not <pattern as typed>: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)`, or the same with `read as a fixed string`.
+
+**`--plain`.** Notes are not part of the output. Each is written to standard error, with `gx: ` before it.
+
+Example: `gx search 'alpha\|beta'`
+
+```
+/alpha\|beta/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 3 files
+note: nothing matches with \| as a plain bar; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+matched identifiers: alpha 1 · beta 1
+log.txt
+  (top level)
+        5  text    alpha
+        6  text    beta
+```
+
+Example: `gx search 'a\|b'`
+
+```
+/a\|b/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: \| is a plain bar here; "or" is written |
+log.txt
+  (top level)
+        4  text    a|b is a pipe
+```
+
+Example: `gx search 'open('`
+
+```
+/open(/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        1  text    open(path) failed
+```
+
+Example: `gx search 'open(path)'`
+
+```
+/open(path)/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: nothing matches as a regular expression; read as a fixed string
+log.txt
+  (top level)
+        1  text    open(path) failed
+```
+
+Example: `gx search '^impl Window {'`
+
+```
+/^impl Window {/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        7  text    impl Window {
+```
+
+Example: `gx search 'gamma\|delta'`
+
+```
+/gamma\|delta/ — 0 lines in 0 files [] (in test/example code: 0) · searched 3 files
+note: also tried as grep's basic syntax and as a fixed string: nothing
+```
+
+Example: `gx search 'gamma('`
+
+```
+/gamma(/ — 0 lines in 0 files [] (in test/example code: 0) · searched 3 files
+note: not a valid regular expression; tried as grep's basic syntax and as a fixed string: nothing
+```
+
+Example: `gx search gamma`
+
+```
+/gamma/ — 0 lines in 0 files [] (in test/example code: 0) · searched 3 files
+```
+
+Example: `gx search -e 'open(' -e total`
+
+```
+/open(/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        1  text    open(path) failed
+/total/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+log.txt
+  (top level)
+        8  text    total: 3
+```
+
+Example: `gx search open --not 'path)'`
+
+```
+/open/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files · 1 lines dropped by --not
+note: --not path): not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        2  text    open path failed
+```
+
+Example: `gx search 'alpha\|beta' --plain` prints the two lines below on standard output, and on standard error `gx: note: nothing matches with \| as a plain bar; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)`.
+
+```
+log.txt:5:alpha
+log.txt:6:beta
+```
+
+### B. A path that does not exist
+
+For `search`, `files`, `callers`, `impls` and `matches`: each path named on the command line that does not exist gets a line `note: no such file or directory: <path as typed>`, in the order typed. The other paths are searched as before. The notes come directly after the header line (the line that says how many files were searched; for `files`, the first line), after the notes of section A, before anything else. If none of the named paths exists, the output is the same and the exit status is 2; in a `+` batch that part counts as an error for the exit status of the batch. With `--plain` the notes go to standard error with `gx: ` before them.
+
+`def`, `show` and `outline` are unchanged: for `def` an argument that is not a path is a name, and the other two already say `no such file` or `cannot read`.
+
+Example: `gx search alpha log.txt nosuch`
+
+```
+/alpha/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 1 files
+note: no such file or directory: nosuch
+log.txt
+  (top level)
+        5  text    alpha
+```
+
+Example: `gx files log.txt nosuch`
+
+```
+1 file, 8 lines
+note: no such file or directory: nosuch
+      8  log.txt
+```
+
+Example: `gx impls Shape nosuch shapes.rs`
+
+```
+trait Shape  shapes.rs:1-3
+  required: area
+  provided: (none)
+1 impls of Shape (1 production, 0 test) · searched 1 Rust files
+note: no such file or directory: nosuch
+  shapes.rs:7-11  impl Shape for Square
+      defines: area
+```
+
+Example: `gx search alpha nosuch` prints this and exits with 2.
+
+```
+/alpha/ — 0 lines in 0 files [] (in test/example code: 0) · searched 0 files
+note: no such file or directory: nosuch
+```
+
+### C. A pattern, then `-e`
+
+In `search`, when `-e` is given, an argument that is not an option, is typed before the first `-e`, and is not an existing file or directory is a pattern: it is searched as if it had been given with `-e` at that place. No note: nothing was misread. An argument typed after the first `-e` is a path, and section B applies to it.
+
+Example: `gx search alpha -e total`
+
+```
+/alpha/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+log.txt
+  (top level)
+        5  text    alpha
+/total/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+log.txt
+  (top level)
+        8  text    total: 3
+```
+
+### D. The word `gx` after `+`
+
+In a `+` batch, a part whose first word is `gx` and whose second word is a command is read without its first word. The `===` line shows the part without it.
+
+Example: `gx show shapes.rs:1-3 + gx def Square`
+
+```
+=== show shapes.rs:1-3
+── shapes.rs:1-3  lines 1-3
+1 pub trait Shape {
+2     fn area(&self) -> f64;
+3 }
+=== def Square
+def Square — 2 definitions
+  shapes.rs:5-5  struct Square
+      pub struct Square(pub f64)
+  shapes.rs:7-11  impl Shape for Square
+      impl Shape for Square
+```
+
+### E. Smaller things
+
+- **The last line.** A file's lines are what its newlines end; a final newline does not begin one more line. This holds for every command and every pattern, the empty one included: no hit, context line or `-v` line is ever reported at a line number above the file's line count as `gx files` gives it.
+- **`-I`** is accepted by `search` and does nothing.
+- **`--exclude-dir <glob>`**, wherever `--exclude` is accepted: a directory whose name matches the glob is not entered. A glob that contains `/` is matched against the directory's path relative to the working directory. Same glob syntax as `--exclude`; repeatable; `--exclude-dir=<glob>` is accepted like the other long options.
+- **`gx outline <file>:<A>-<B>`** prints only the items of which at least one line is in A to B, and says so on the first line. For a file that is not Rust the second line is the one of spec 0004.
+
+Example: `gx search '' log.txt --plain`
+
+```
+log.txt:1:open(path) failed
+log.txt:2:open path failed
+log.txt:3:retry { count: 3 }
+log.txt:4:a|b is a pipe
+log.txt:5:alpha
+log.txt:6:beta
+log.txt:7:impl Window {
+log.txt:8:total: 3
+```
+
+Example: `gx outline shapes.rs:4-8`
+
+```
+shapes.rs  (11 lines; items that touch lines 4-8)
+      5-5     struct Square
+      7-11    impl Shape for Square
+      8-10      fn area
+```
+
+Example: `gx files --exclude-dir old`
+
+```
+2 files, 19 lines
+      8  log.txt
+     11  shapes.rs
+```
+
+### F. Help
+
+The help text becomes exactly this. The limit checked by the test is raised to 2,300 bytes.
+
+```
+gx — search and read code, for AI agents
+
+SEARCH (any text file)                            gx search <regex> [path...]
+  <regex> is an extended one: | is "or", \( is a parenthesis. One that is not
+  valid, or finds nothing, is tried as grep's basic syntax (\| is "or"), then
+  as a fixed string; a "note:" line says so.
+  -i  -w  -F  -e <regex>     as in grep; -n -r -E -H -I are accepted, do nothing
+  -A <n>  -B <n>  -C <n>     lines of context after, before, around each hit
+  --include <glob>  --exclude <glob>  --exclude-dir <glob>     (repeatable)
+  --not <regex>     drop hits whose line matches (replaces `| grep -v`)
+  -v                lines that do not match
+  -l                only the files, with their number of hits
+  --plain           grep's own output, path:line:text, for pipelines
+  -                 as a path: search standard input
+  -k <tags>  --all  --why  --brief  --no-tests  --tests-only
+
+READ                                              gx show <file> | <file>:120-160 | <name>
+LIST FILES, with line counts                      gx files [path...]
+
+ASK ABOUT RUST CODE
+  Who calls a function, and when?                 gx callers <name> [--depth 1-4]
+  Where is a name defined, with what signature?   gx def <name>...
+  Which types implement a trait?                  gx impls <Trait>
+  What breaks if an enum gets a new variant?      gx matches <Enum>
+  What is in a file?                              gx outline <file>...
+
+Several commands in one call: gx <cmd> ... + <cmd> ...
+<name> is a function, a type, or Type::function. Paths after a command narrow it.
+
+OUTPUT
+  Lines are numbered and tagged: def impl call ref use comment string text,
+  ctx (context), cond (enclosing if/else/match/loop), guard (earlier return,
+  break or continue). Hits are grouped by file and enclosing symbol. A search
+  with at most 10 hit lines is printed in full. Headers say how many files were
+  searched; "not listed" and "budget reached" lines say what was left out.
+  A "note:" line says that a pattern or a path was not read as typed.
+  --budget <bytes>   default 6000; show: 12000; def and --plain: none
+  Finding nothing is not an error: exit status is 0. Usage errors exit with 2.
+```
+
+## Code organisation and tests
+
+1. Work on branch `impl/0005-no-silent-misreading`.
+2. The three readings and the choice between them are one function, with unit tests on the table of rewritten patterns above and on: `\<word\>`; `[[:space:]]x\|y`; a pattern that ends with `\`; an unclosed `[`; a pattern that is valid in no regular reading (`(a\`).
+3. Every example above is a golden test on the `reading` fixture, named `spec5_<something>`, and its golden file must equal the text given here. The examples that involve standard error or the exit status are tests of their own.
+4. No existing golden file may change except `help.out` and its copies. If one changes, stop and report it.
+5. Add tests, with input you write, for: `-i` and `-w` with a pattern read as basic; `-v` with a pattern read as basic (`gx search -v 'alpha\|beta' log.txt` lists six lines); `-l` with a note; a pattern read as fixed on standard input; `--plain` with a missing path (standard error, exit status); a batch with one part whose paths are all missing; `callers` and `matches` with a missing path; `--exclude-dir` with a glob that contains `/`; `-v` and `-A 1` on a file with and without a final newline, at its last line; `outline` with a range on a file that is not Rust.
+6. Update `gx/README.md`.
+
+## Acceptance tests
+
+- `cargo fmt --check`, `cargo build --release` and `cargo test` pass in `gx/` with no warning and nothing ignored.
+- Every example above produces exactly the output shown.
+- The three fixture files have the SHA-256 values given.
+- `python3 bench/analysis/perimeter/dropin.py gx/target/release/gx` reports at least 345 of 350 invocations with the same lines (the research lead runs it; the repositories are not in this repository).
+- No `gx search` command with a pattern, whatever the pattern, ends with `bad regex`.
+
+## Out of scope
+
+- A `grep` command of `gx` that would take grep's arguments and print grep's output whatever the options, for installing `gx` under grep's name. With this spec `gx search … --plain` gives grep's lines for 99 % of what agents typed; whether more is wanted is a question for after the measurements.
+- `--no-tests` for `matches`, `impls` and `def` (asked once in the runs). The structure commands are respecified in the next spec.
+- `def` of an enum variant (`def BufferEvent::FileHandleChanged` finds nothing). Next spec.
+- Back-references (`\1`): not supported by the `regex` crate; such a pattern is read as a fixed string and the note says so.
+- Structure for languages other than Rust: the next spec.
+
+## Open questions
+
+None. If an example in this spec contradicts a rule in this spec, or a rule of this spec contradicts another, stop and report it; do not pick one.
