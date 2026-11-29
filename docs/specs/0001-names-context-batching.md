@@ -1,6 +1,6 @@
 # 0001 — Look-up by name, structural context, batching, and a test harness
 
-- Status: ready
+- Status: implemented (merged 2026-11-29)
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-29
 
@@ -450,3 +450,15 @@ None. If an example in this spec contradicts a rule in this spec, stop and repor
 ## Implementation notes
 
 (appended by the implementer)
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-29. Every example of this spec was reproduced byte for byte by a script that does not use the implementer's tests.
+
+The implementer raised 15 points where the spec left a choice. Rulings:
+
+- Points 1 to 10, 13, 14 and 15: accepted as implemented. They become the specified behaviour; the next spec that touches these areas restates them as rules.
+- Point 11 (version 0 `show` targets no longer accepted: a label such as `"fn map"`, an owner given as a substring): accepted. Exact base names are the rule; the old forms were accidents of version 0.
+- Point 12 (`outline` does not apply the package-wide test detection of section G): a gap in this spec, not in the implementation. To be closed by a later spec.
+
+Two rulings change how the spec should have been written: it contradicted itself on closures (point 2), and it said nothing about one line being both a `cond` and a `guard` (point 1). Both are now recorded here.

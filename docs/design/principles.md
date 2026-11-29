@@ -61,16 +61,25 @@ Rungs 1 to 3 need no model calls and are where "thousands to millions" is afford
 
 "The perfect tool for every kind of data" is not a state we can reach or verify. What we can do is keep this loop turning and report each turn honestly. The order of ground to cover: Rust code first, then other languages through their tree-sitter grammars, then data that is not code (logs, JSON, tables, prose), which will likely need its own commands rather than the same ones stretched.
 
+## Related work: output compression
+
+[RTK](https://github.com/rtk-ai/rtk) addresses the same cost from the other end. It is a proxy placed between an agent and existing command-line tools: it runs the usual command (`git`, `ls`, a test runner) and filters or compresses the output before it reaches the model. Its own documentation reports token savings of 60 % to 90 % on common operations; we have not measured it.
+
+The two approaches differ in where they act. A compressor works after the fact, on output a tool made for people has already produced, and has to guess what can be dropped. `gx` changes the question that is asked, so the unwanted output is never produced, and it can return things no filter can recover from text, such as the conditions that lead to a line. They are complementary: compression covers the long tail of commands nobody will rewrite; a purpose-built tool is worth its cost only for the operations an agent performs most.
+
+Token count is one of three things `gx` is held to. The others are round trips, which principle 2 addresses, and speed: a whole-repository query takes about 0.3 s on 58,500 lines because every file is parsed on every call, which will not hold on millions of lines without an index.
+
 ## Current standing against the principles
 
-| Principle | gx version 0 | Next |
+| Principle | After spec 0001 | Still missing |
 |---|---|---|
-| 1. Questions | `impls`, `matches`; no way to look up a definition by name | `def` (spec 0001) |
-| 2. One round trip | `show` takes one file; no batching | Multi-file `show`, `+` batching (spec 0001) |
-| 3. By name | `show` needs the file first | Symbol addressing (spec 0001) |
-| 4. Structural context | None | `--why` (spec 0001) |
-| 5. Completeness | Says what the budget cut; does not state the scope searched | Scope on every header (spec 0001) |
-| 6. Budget | Done for `search`; coarser elsewhere | |
-| 7. Guessing | One fixed note on `matches` | |
+| 1. Questions | `def`, `impls`, `matches` | `callers`, `callees` |
+| 2. One round trip | Multi-file `show`, `+` batching | |
+| 3. By name | `def` and `show` take symbol names | |
+| 4. Structural context | `search --why` | A skeleton view of a function |
+| 5. Completeness | Scope searched on every header | |
+| 6. Budget | Done for `search`; coarser elsewhere | A budget for `def` |
+| 7. Guessing | One fixed note on `matches` | Marking name-based matches as unresolved |
 | 8. Dense, stable | Done | |
-| 9. Improvable | One 1,000-line file, no tests | Modules and golden tests (spec 0001) |
+| 9. Improvable | Modules, 26 golden tests on fixtures | Corpus tests (rung 1) |
+| Speed | 0.01 s for a text search, 0.3 s for a query that parses the repository | An index for large repositories |

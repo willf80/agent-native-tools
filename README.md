@@ -37,6 +37,8 @@ At least 3 of the 12 answers cited line numbers that were off by 2 to 15 lines. 
 
 [`gx`](gx/) is a first version of the search tool we would want as an agent: every line numbered, every match classified (definition, call, reference, import, comment, string) and attached to its enclosing symbol, test code separated from production code, output held to a byte budget, and structural questions answered in one call (`gx impls <Trait>`, `gx matches <Enum>`).
 
+Since then `gx` has stopped being "grep with better output". It is designed from a written account of how an agent reads ([`docs/design/principles.md`](docs/design/principles.md)), and its first spec added look-up by symbol name, several files and commands in one call, and structural context: `gx search <pattern> --why` prints the conditions and early exits that lead to each match. Those additions have not yet been measured with agents.
+
 On five of the pilot questions, the output of a single `gx` call compared with what the grep agent had read:
 
 | Question | grep agent (bytes, calls) | gx (bytes, calls) |

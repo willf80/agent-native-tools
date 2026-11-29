@@ -163,6 +163,16 @@ Not predicted: more tool calls in total, and no gain at all on tracing.
 
 **The idea worth watching.** `--why` replaces context by distance (the lines around a match) with context by structure (the path of conditions to it). On the fixture it turns "under what conditions is this line reached" into three or four lines. Whether agents use it, and whether it helps on tracing, is unknown until it is measured on questions that did not inform it.
 
+## 2026-11-29 — Spec 0001 implemented and accepted
+
+**Who did what.** The spec was written by Claude Fable; the Rust was written by a Claude Opus 5.5 subagent on the branch `impl/0001-names-context-batching`, in seven commits, without reading the benchmark questions. This is the first change made under the rules of `AGENTS.md`.
+
+**Acceptance.** Formatting, build and tests pass with no warning (26 golden tests). All 12 examples of the spec were reproduced byte for byte by a script independent of the implementer's tests. On the ripgrep sources, `search` without `--why` differs from version 0 only by the scope suffix on its header.
+
+**What the handoff showed.** The implementer came back with 15 points where the spec left a choice, two of them real defects in the spec: it contradicted itself on closures, and it did not say what happens when one line is both a condition and a guard. The implementer picked a behaviour for each, did not pin it with a test, and reported all of them. The rulings are at the end of the spec. The cost: about 200,000 tokens and 14 minutes for the implementer.
+
+**Not yet known.** Whether any of this helps an agent. `--why` and `def` came from the tracing and localisation questions of the pilot set, so those questions cannot judge them. The next measurement needs a held-out question set.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.
