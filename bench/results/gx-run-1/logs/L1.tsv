@@ -1,0 +1,2 @@
+1795972807.696574448	L1	0	1085	1085	gx search "ExitCode" crates/core
+1795972809.237237551	L1	0	2991	2991	gx show crates/core/main.rs 43-101

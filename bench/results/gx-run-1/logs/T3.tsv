@@ -1,0 +1,8 @@
+1795972807.398014706	T3	0	3076	3076	gx show crates/core/search.rs 400-470
+1795972810.653343796	T3	0	1333	1333	gx search "search_path\(|RustRegex|enum PatternMatcher" crates/core --no-tests
+1795972810.848963389	T3	0	283	283	gx impls Matcher crates/regex
+1795972814.476843921	T3	0	2271	2271	gx search "impl<.*Matcher for &|enum RegexMatcherImpl|fn find_at|fn matcher_rust|fn matcher\(|PCRE2|Auto|engine" crates/matcher/src/lib.rs crates/regex/src/matcher.rs crates/core/flags/hiargs.rs --no-tests
+1795972817.108239716	T3	0	1648	1648	gx show crates/core/flags/hiargs.rs 386-420
+1795972817.276985817	T3	0	878	878	gx show crates/matcher/src/lib.rs 1133-1160
+1795972817.433848579	T3	0	887	887	gx show crates/regex/src/matcher.rs 405-425
+1795972818.929970344	T3	0	533	533	gx show crates/core/search.rs 376-385

@@ -1,0 +1,7 @@
+1795972807.694786917	L2	0	2344	2344	gx search "binary" crates/searcher/src/searcher/mod.rs crates/core/flags/hiargs.rs --no-tests
+1795972810.566101584	L2	0	1433	1433	gx search "binary_detection_explicit|binary_detection_implicit|\\x00|b.\\\\0.|\\.explicit|\\.implicit" crates --no-tests --budget 9000
+1795972813.528768106	L2	0	892	892	gx show crates/core/flags/hiargs.rs 1317-1333
+1795972813.662677157	L2	0	1507	1507	gx show crates/core/search.rs 130-165
+1795972813.803044803	L2	0	1254	1254	gx search "is_explicit|explicit|implicit|binary_detection" crates/core/search.rs --no-tests
+1795972815.854605378	L2	0	435	435	gx search "is_explicit|is_file_from_cli|from_cli|fn new" crates/core/haystack.rs --no-tests
+1795972817.932941080	L2	0	2600	2600	gx show crates/core/haystack.rs 49-79 125-140

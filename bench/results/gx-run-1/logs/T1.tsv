@@ -1,0 +1,11 @@
+1795972808.239615706	T1	0	3524	3524	gx search "mmap|Mmap" crates/searcher crates/core -k def,call,ref
+1795972808.452823627	T1	0	1400	1400	gx search "fn search_path|fn search_file|fn search_reader|is_binary|decompress" crates/core/search.rs
+1795972811.626506658	T1	0	5304	5304	gx show crates/core/search.rs 245-290 376-446
+1795972811.786721844	T1	0	2873	2873	gx show crates/searcher/src/searcher/mmap.rs 60-123
+1795972811.940331579	T1	0	2292	2292	gx show crates/searcher/src/searcher/mod.rs 693-743
+1795972812.116592366	T1	0	1767	1767	gx show crates/core/flags/hiargs.rs 239-270
+1795972815.686493323	T1	0	2068	2068	gx show crates/core/search.rs 331-373
+1795972815.856030977	T1	0	2032	2032	gx search "fn search_path|fn try_decompress|fn new|fn matches|fn get_matcher|fn build" crates/searcher/src/searcher/mod.rs crates/cli/src/decompress.rs
+1795972817.706508111	T1	0	4548	4548	gx show crates/cli/src/decompress.rs 270-320 440-480
+1795972819.860293254	T1	0	1590	1590	gx search "has_magic_rules|decomp_builder" crates/cli/src/decompress.rs crates/core/search.rs crates/core/flags/hiargs.rs
+1795972821.343125491	T1	0	832	832	gx show crates/cli/src/decompress.rs 195-210

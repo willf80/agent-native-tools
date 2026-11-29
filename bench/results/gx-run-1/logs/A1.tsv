@@ -1,0 +1,2 @@
+1795972808.122898071	A1	0	496	496	gx search "regex|grep_regex|grep-regex" crates/searcher --no-tests
+1795972810.393667913	A1	0	704	704	gx show crates/searcher/Cargo.toml 14-40

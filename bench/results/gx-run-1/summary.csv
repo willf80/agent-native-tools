@@ -1,0 +1,13 @@
+id,family,grade,tool_calls,bx_commands,bytes_read,agent_tokens,duration_s,note
+L1,localisation,exact,2,2,4076,76480,12.5,Matches the reference.
+L2,localisation,exact,7,7,10465,80581,25.0,Matches the reference; flags stated correctly. Seven calls to locate the pieces one by one.
+L3,localisation,exact,5,5,6213,78766,19.0,Both implementations found.
+I1,impact,exact,3,3,5067,78226,18.6,All 9 implementations found with their line ranges.
+I2,impact,exact,3,3,3187,76562,13.8,All 4 call sites found and both namesakes set aside.
+I3,impact,exact,1,1,1420,75902,13.5,One call to gx matches. Line numbers all correct.
+T1,tracing,exact,11,11,28230,88355,32.6,Path and absence of mmap correct. Eleven calls and more bytes than the grep agent.
+T2,tracing,exact,4,4,10800,80364,21.7,Full path correct. macOS cut placed at line 73 as in the reference.
+T3,tracing,exact,8,8,10909,80924,24.5,Type &RegexMatcher and the delegation through the impl on &M found by reading the code.
+A1,absence,exact,2,2,1200,75610,14.0,Correct. Relies on gx's test classification without re-reading each source file.
+A2,absence,exact,2,2,1089,75748,13.8,Control question: matches the reference.
+A3,absence,exact,2,2,2221,75660,9.7,Matches the reference including the impl range 315-374.

@@ -1,0 +1,3 @@
+1795972807.217267100	I2	0	1274	1274	gx search "search_path" --budget 12000
+1795972810.790737970	I2	0	1428	1428	gx show crates/core/search.rs 414-446
+1795972810.939704932	I2	0	485	485	gx search "search_path" --all -k comment,string,text

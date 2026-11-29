@@ -1,0 +1,4 @@
+1795972807.318822931	T2	0	2319	2319	gx search "mmap" crates/ --no-tests
+1795972810.020293774	T2	0	5087	5087	gx show crates/searcher/src/searcher/mmap.rs 1-115
+1795972810.187111635	T2	0	1840	1840	gx show crates/core/flags/hiargs.rs 235-270
+1795972811.967329467	T2	0	1554	1554	gx show crates/searcher/src/searcher/mod.rs 693-725

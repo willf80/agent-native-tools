@@ -1,0 +1,3 @@
+1795972807.209572828	I1	0	1844	1844	gx impls Sink
+1795972810.473600052	I1	0	3083	3083	gx search "Sink for|impl.*Sink" -k impl,def,text --all
+1795972812.782635277	I1	0	140	140	gx search "impl.*Sink for" -k comment,string --all

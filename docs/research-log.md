@@ -119,6 +119,36 @@ Written and committed before the run.
 
 **Differences from the baseline protocol.** The subject records its answer with `bench/tools/answer` and ends with a single word, so that answers are archived verbatim; the baseline subjects gave the answer as their final message and it was not archived. This adds one tool call, which is subtracted, and a few seconds of duration, which is not corrected. Grading is again done by the author of the reference answers, not blind.
 
+## 2026-11-29 — gx run 1: result
+
+Full tables: [`bench/results/gx-run-1/`](../bench/results/gx-run-1/).
+
+**Result.** 12 of 12 correct. Median search-attributable tokens 3,044 against 6,362 for the baseline, 2.09x. The pre-registered threshold (3,181) is met.
+
+**Why this is not yet "2x".** The median hides the spread. Summed over the twelve questions the gain is 1.37x. Two questions reach 2x on their own, I3 (5.35x) and A3 (2.13x), and both are questions a `gx` command was built from. Three cost more with `gx` than with grep: L1 (0.69x), T3 (0.86x), T1 (0.98x). The agents made 50 tool calls in total against 42. The threshold should have been set on the total as well as the median; that is a flaw in the pre-registration, not a reason to move the goalposts after the fact, so both figures are reported.
+
+**Predictions against outcome.**
+
+| Metric | Predicted | Observed |
+|---|---|---|
+| Correct answers | 11 or 12, T3 at risk | 12; T3 correct, by reading the code |
+| Bytes read, median | 2,800 to 5,600 | 4,572 |
+| Tool calls, median | 2 to 3 | 3 |
+| Search-attributable tokens, median | 2,500 to 4,200 | 3,044 |
+| Total tokens, median | 3 % to 6 % less | 4.1 % less |
+
+Not predicted: more tool calls in total, and no gain at all on tracing.
+
+**By family.** Impact 2.32x, absence 1.62x, localisation 1.33x, tracing 1.07x. Tracing is 41 % of the baseline's search cost and `gx` does nothing for it: following a flow is reading code, and the agents made many small `show` calls (T1: 11 calls and 28,230 bytes, against 6 calls and 26,040 bytes with grep).
+
+**Other observations.**
+
+- The three line-number errors of the baseline did not recur.
+- Agents did not always pick the cheapest command. On I1 the agent used three calls and 5,067 bytes where one `gx impls Sink` (1,844 bytes) was enough.
+- `gx search` on a single file misses the `#[cfg(test)] mod x;` declaration made in another file, so it reports test code as production. Seen during a smoke test, to be fixed through a spec.
+
+**What follows.** The tool needs something for tracing before a second run is worth its cost, and any claim of 2x needs questions that had no part in the design.
+
 ## Open questions
 
 - Does `gx` change anything when an agent drives it? Same 12 questions, same model, `gx` in place of grep.

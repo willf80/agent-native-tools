@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** early. One pilot benchmark, one baseline run, one prototype tool. The first result went against our hypothesis, and it is reported here as it came out.
+**Status (2026-11-29):** early. One pilot benchmark, one baseline run, one prototype tool, one run of that tool on the questions it was built from. The first result went against our hypothesis, and it is reported here as it came out.
 
 ## Hypothesis
 
@@ -47,22 +47,38 @@ On five of the pilot questions, the output of a single `gx` call compared with w
 | A2 | 4,022 / 2 | 804 / 1 |
 | A3 | 5,545 / 4 | 1,881 / 1 |
 
-**This table is an illustration, not a measurement.** The `gx` commands were chosen by someone who already knew the answers, and `impls` and `matches` were designed after seeing these questions. No agent has been run with `gx` yet.
+That table is an illustration: the commands were chosen by someone who already knew the answers.
+
+### 5. First measurement of `gx` with agents
+
+The same 12 questions, the same model, with `gx` as the agent's only access to the repository. Metrics, threshold and predictions were committed before the run. "Search-attributable tokens" are agent tokens minus the fixed cost of 74,350.
+
+| Metric | grep baseline | gx | Ratio |
+|---|---|---|---|
+| Correct answers | 12 of 12 | 12 of 12 | |
+| Search-attributable tokens, median | 6,362 | 3,044 | 2.09x |
+| Search-attributable tokens, total | 69,606 | 50,978 | 1.37x |
+| Bytes read, median | 11,148 | 4,572 | 2.44x |
+| Tool calls, total | 42 | 50 | 0.84x (more calls) |
+| Agent tokens, median | 80,712 | 77,394 | 1.04x |
+
+The pre-registered threshold, a 2x cut in the median, is met narrowly. We do not count it as a 2x gain: the total moved by 1.37x, only two questions reach 2x on their own and both are ones a `gx` command was designed from, three questions cost more with `gx`, and tracing questions did not improve at all (1.07x). These 12 questions are a development set; `gx` was built after reading them. Details in [`bench/results/gx-run-1/`](bench/results/gx-run-1/).
 
 ## What this does and does not show
 
-- It does not show that agent-native tools are useless. It shows that this benchmark is too easy to tell: accuracy is at the ceiling, and search is a small share of the cost.
-- The baseline is one pass per question, so variance is unknown.
+- It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
+- Each run is one pass per question, so variance is unknown.
 - Answers were graded by the same model that wrote the reference answers, knowing them (not blind). The reference answers were verified by reading the source at the pinned commit, and have not yet been reviewed by a second person. Two of them (I1, I3) make claims about what stops compiling and were not checked by compiling.
-- The raw text of the 12 agent answers was not archived; only the wrapper logs and the grading notes are in this repository.
+- The raw text of the 12 baseline answers was not archived; only the wrapper logs and the grading notes are in this repository. Answers of later runs are archived verbatim.
 - The wrapper wrongly refused one command (a `2>/dev/null` redirection) during question I1, costing that agent one call.
 
 ## Next steps
 
-1. Run the same 12 questions with agents that have `gx`, to replace the illustration with a measurement.
-2. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
-3. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
-4. Run 3 to 5 passes per question and grade blind.
+1. Give `gx` something for tracing a flow, through a spec handed to the Rust implementer.
+2. Write a held-out question set that plays no part in tool design, and measure both conditions on it.
+3. Move to a harder setting, where grep output overflows: a repository of several million lines, and questions that need more hops.
+4. Add a semantic condition (rust-analyzer) for the questions syntax cannot answer, such as which trait implementation runs at a call site.
+5. Run 3 to 5 passes per question and grade blind.
 
 ## Repository layout
 

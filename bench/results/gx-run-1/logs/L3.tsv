@@ -1,0 +1,5 @@
+1795972807.235902973	L3	0	1574	1574	gx search "smart.?case" -i
+1795972809.707212904	L3	0	2256	2256	gx search "is_uppercase|case_smart|smart" crates -i -k def,call,ref,impl,use --no-tests
+1795972812.254324733	L3	0	411	411	gx show crates/regex/src/config.rs is_case_insensitive
+1795972812.405834176	L3	0	934	934	gx show crates/pcre2/src/matcher.rs 60-70 422-432
+1795972812.541446106	L3	0	1038	1038	gx search "any_uppercase" crates/regex/src
