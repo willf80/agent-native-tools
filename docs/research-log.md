@@ -352,6 +352,47 @@ A fourth, smaller: a `+` segment that starts with a target and no command should
 
 **These questions are no longer held out.**
 
+## 2026-11-29 — Reading cheaper: prototypes, and a ceiling
+
+The owner agreed to a spec 0003 built on two ideas from the previous entry: a folded view of functions, and reading focused on a name. Before writing it, both were prototyped in Python and tested offline on the nushell run, now a development set. Neither passed. The spec was not written. Scripts: [`bench/analysis/reading/`](../bench/analysis/reading/).
+
+**The yardstick.** The reference answers cite 1,840 lines of source as evidence. The `gx` subjects asked `show` for 3,321 distinct lines. 1,265 lines are in both: 38 % of the lines read are cited lines, and `show` covered 69 % of what is cited. A view is worth building if it removes a larger share of bytes than of cited lines.
+
+| Prototype | Bytes removed | Cited lines hidden |
+|---|---|---|
+| Fold blocks nested two levels deep in functions over 30 lines | 26 % | 27 % |
+| Keep the lines matching what the subject had searched for, with their statements and conditions | 32 % | 34 % |
+| Fold whole functions that match none of the subject's patterns | 4.0 % of lines | 0.9 % |
+
+The first two are no better than cutting at random: what they hide is cited as often as what they keep. The third is selective and small. For scale, 26.5 % of the lines read lie in functions that no reference answer cites; that is the most a perfect function-level selector could remove.
+
+The yardstick is harsh on folding: a reference cites a whole function where the fact may sit in five of its lines. It cannot prove these views useless. It does show there is no evidence for building them, and an agent that has to reopen a fold pays for the folded view and for the full one.
+
+**A ceiling.** Suppose a reader that asks only for cited lines and nothing else. It would read 55 % of the source the `gx` subjects read, and by the fit of the previous entry its search-attributable tokens would be about 1.5 times lower than grep's. On questions that ask where and how the code does something, with the evidence, about 1.5x is the bound for reading less, with a tool nobody knows how to build. 2x is not within reach on this kind of question by this measure. The agents already read fairly tightly: the median range they ask for is 26 lines.
+
+**What line numbers and indentation cost.** Five fresh agents were each given the same 428 lines of source (four `show` ranges) in a different rendering; the difference in harness tokens is the cost of the rendering. With an empty file the agent used 72,863 tokens.
+
+| Rendering | Bytes | Tokens for the content | Against today |
+|---|---|---|---|
+| As `gx show` prints today (number padded to 5, two spaces) | 18,357 | 6,513 | |
+| Number, one space, code | 16,930 | 6,081 | 6.6 % fewer |
+| The same, with one space per indentation level | 14,167 | 5,983 | 8.1 % fewer |
+| No line numbers | 15,453 | 5,501 | 15.5 % fewer |
+
+Line numbers cost 2.4 tokens a line, and the padded gutter one token a line more than it needs to. That is a lossless saving of 6.6 % on source reading. Indentation is almost free: removing 2,763 bytes of it saved 98 tokens. So bytes mislead where whitespace is concerned, and no change should be judged on bytes alone when it mostly removes spaces.
+
+**What is left that is known to pay.**
+
+1. The compact gutter: 6.6 % of the tokens of source reading, nothing lost. The rows of `search` and `callers` carry the same padding and probably the same waste; not measured.
+2. An index. `gx` was 7 % slower than grep in total on nushell, because it parses 2,015 files on every call.
+3. Small defects seen in the run: a `+` segment without a command, and the two gaps recorded in the review of spec 0002.
+
+**What the measure leaves out.** Search-attributable tokens are close to the size of the final context. They do not count that each tool call sends the context again. Where the context is cached and re-read at a fraction of the price, cost grows with the number of calls, and `gx` makes 30 % fewer. A cost model that counts calls would rate `gx` higher than 1.18x; it has not been written down or pre-registered, so no figure is given here.
+
+**Decision left to the owner.** Which way to go next: ship the improvements known to pay; change the measure to one that counts calls; move to a setting where grep is expected to fail (a much larger repository, or a smaller model); or add resolved, type-aware answers.
+
+## Open questions
+
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
 - At what repository size does grep start to fail: truncated output, wrong answers, many more calls?
 - Does a smaller model benefit more from structured output than a larger one?
