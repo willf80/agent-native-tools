@@ -619,10 +619,18 @@ fn spec4_fixture_files() {
     }
 }
 
+/// Writes `input` to the standard input of a child. A child that exits
+/// before reading its input closes the pipe: that is not a test failure,
+/// and only that error is tolerated.
+fn write_stdin(w: &mut impl std::io::Write, input: &str) {
+    if let Err(e) = w.write_all(input.as_bytes()) {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "write stdin: {e}");
+    }
+}
+
 /// Runs gx in the `text` fixture, with `stdin` as standard input if given:
 /// (standard output, exit code, standard error).
 fn run_text(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
-    use std::io::Write as _;
     use std::process::Stdio;
     let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
         .args(args)
@@ -638,7 +646,7 @@ fn run_text(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String)
         .expect("run gx");
     if let Some(input) = stdin {
         let mut w = child.stdin.take().expect("stdin");
-        w.write_all(input.as_bytes()).expect("write stdin");
+        write_stdin(&mut w, input);
     }
     let out = child.wait_with_output().expect("wait for gx");
     (
@@ -1179,7 +1187,6 @@ fn run_reading(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, Stri
 /// Runs gx in `dir`, a directory under `tests/fixtures`, or an absolute
 /// directory.
 fn run_in(dir: &str, args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
-    use std::io::Write as _;
     use std::process::Stdio;
     let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
         .args(args)
@@ -1195,7 +1202,7 @@ fn run_in(dir: &str, args: &[&str], stdin: Option<&str>) -> (String, Option<i32>
         .expect("run gx");
     if let Some(input) = stdin {
         let mut w = child.stdin.take().expect("stdin");
-        w.write_all(input.as_bytes()).expect("write stdin");
+        write_stdin(&mut w, input);
     }
     let out = child.wait_with_output().expect("wait for gx");
     (
@@ -2129,4 +2136,42 @@ fn spec6_f_heritage_last_identifier() {
          \x20     defines: Run\n"
     );
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+// After review of spec 0006: the long form of `defines:` names the kind
+// of the subject, the first word of its label.
+#[test]
+fn spec6_f_long_defines_names_the_subject() {
+    let dir = std::env::temp_dir().join(format!("gx-spec6-long-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let names: Vec<String> = (1..=13).map(|i| format!("m{i:02}")).collect();
+    let sigs: String = names.iter().map(|n| format!("  {n}(): void;\n")).collect();
+    let bodies: String = names
+        .iter()
+        .map(|n| format!("  {n}(): void {{}}\n"))
+        .collect();
+    std::fs::write(
+        dir.join("a.ts"),
+        format!("interface Big {{\n{sigs}}}\n\nclass Full implements Big {{\n{bodies}}}\n"),
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(["impls", "Big"])
+        .current_dir(&dir)
+        .output()
+        .expect("run gx");
+    let out = String::from_utf8(out.stdout).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(
+        out,
+        format!(
+            "interface Big  a.ts:1-15\n\
+             \x20 required: {}\n\
+             \x20 provided: (none)\n\
+             1 impls of Big (1 production, 0 test) · searched 1 TypeScript files\n\
+             \x20 a.ts:17-31  class Full\n\
+             \x20     defines: 13 methods (all of the interface)\n",
+            names.join(", ")
+        )
+    );
 }

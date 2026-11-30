@@ -23,6 +23,9 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
     let mut provided: Vec<String> = Vec::new();
     let mut required: Vec<String> = Vec::new();
     let mut subject_found = false;
+    // The first word of the last subject's label: `trait`, `interface`,
+    // `class`, `struct` or `record`.
+    let mut subject_word = String::new();
     for f in files.iter().filter(|f| f.may_hold(&name)) {
         for s in f
             .parsed()
@@ -31,6 +34,7 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
             .filter(|s| s.subject && s.name == name)
         {
             subject_found = true;
+            subject_word = s.label.split(' ').next().unwrap_or("").to_string();
             let _ = writeln!(
                 out,
                 "{}  {}:{}-{}",
@@ -87,9 +91,9 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
                     "{} methods{}",
                     methods.len(),
                     if all > 0 && methods.len() >= all {
-                        " (all of the trait)"
+                        format!(" (all of the {subject_word})")
                     } else {
-                        ""
+                        String::new()
                     }
                 )
             } else {
