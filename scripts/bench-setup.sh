@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bench-setup.sh — make this clone able to run the benchmark: build gx and fetch the corpora at
 # the commits the runs used.
-# usage: scripts/bench-setup.sh [corpus ...]     (no argument: all nine; about 700 MB)
+# usage: scripts/bench-setup.sh [corpus ...]     (no argument: all ten; about 800 MB)
 # Corpora go to bench/.work/src/<name>, which git ignores. Then see bench/RUNNING.md.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,7 +15,8 @@ angular|https://github.com/angular/angular|63fa515ec74cb3690c2c48587d627c0c3120d
 jellyfin|https://github.com/jellyfin/jellyfin|ce2884c0efbe3e973d757504a418900fc83671b5|-
 k8s-website|https://github.com/kubernetes/website|1d3e64d31f7f2fa48cfef7be690bc5d0bfd7e44f|content/en/docs
 helm-charts|https://github.com/prometheus-community/helm-charts|b765d34c5afb32f79ab8bba5e846b76c76f8a380|-
-immich|https://github.com/immich-app/immich|b4b0f78a5955200a0cbb0c210abed17579f74695|-'
+immich|https://github.com/immich-app/immich|b4b0f78a5955200a0cbb0c210abed17579f74695|-
+bitwarden-server|https://github.com/bitwarden/server|fd1e5d70b23712950bd5602cbe18299bbb3849b2|-'
 echo "== building gx"
 ( cd "$ROOT/gx" && cargo build --release --quiet )
 echo "   $ROOT/gx/target/release/gx"

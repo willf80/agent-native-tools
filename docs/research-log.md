@@ -787,6 +787,32 @@ The run registered above was made: 78 subjects on Claude Haiku, three blind grad
 
 **Where this leaves the tool.** Four runs on jellyfin with this model now agree in direction. The hypothesis worth testing next is narrow: that `gx`'s answers look complete sooner (a symbol's definition and its hits in one reply) and so its subjects skip a check, such as listing the callers, that grep's subjects stumble on while searching. Nothing is built or changed on that until the owner decides. Result page: [three passes](../bench/results/heldout-jellyfin-1-haiku-passes/README.md).
 
+## 2026-11-30 — Pre-registration: a second C# repository, does `gx` lose answers there too?
+
+**Question.** On jellyfin, over three passes, `gx` had 25 exact answers of 36 where grep had 30. Is that jellyfin and its twelve questions, or does it hold on another C# repository with questions written for it? The owner agreed to this run on 2026-11-30.
+
+**Corpus**, chosen by the lead before any question exists: [bitwarden/server](https://github.com/bitwarden/server) at `fd1e5d70b23712950bd5602cbe18299bbb3849b2`. C#, a server application in a domain unlike jellyfin's: about 275,000 lines under `src` and `bitwarden_license`, 362,000 lines of tests, and 1.6 million lines of generated database migrations under `util`. It was picked for its language, its size and its difference of domain, without running either tool on a question. `gx` has not seen it: the binary is the one of the runs above (spec 0007, SHA-256 `e1899ef1…3ea0`), and answers on it in under a second. Added to `scripts/bench-setup.sh`.
+
+**Questions.** Twelve, by an author on Claude Fable given [`question-author-v2.en.txt`](../bench/prompts/question-author-v2.en.txt), not told which tools are compared and kept away from this repository and from the earlier question sets. File `bench/questions/heldout-bitwarden-1.json`, committed before any subject starts. The lead checks that it is well formed and does not otherwise change it; a correction of a reference answer after the runs is reported as such.
+
+**Design.** As the three passes on jellyfin: Claude Haiku, the v4 prompts, three passes of twelve subjects and one calibration per condition, 78 agents, the owner's machine, grep with the BSD tools of macOS. Run directories `bitwarden-haiku-join-p1` to `-p3`; results in `bench/results/heldout-bitwarden-1-haiku-passes/pass-1` to `pass-3`. Grading blind, one pack per pass, three separate agents on Claude Fable with `grader-v1.en.txt`.
+
+**Measures.** Over the 36 question-passes of each condition: exact answers (primary); tool calls; the cost that counts calls at 0.1 on those exact in both; per question, the passes in which each condition is exact. And, from the graders' blind marks, the number of key points marked *missing* and the number marked *wrong* per condition.
+
+**What would count as what**, fixed now, the same rule as on jellyfin.
+
+- **`gx` loses answers on this corpus too**: at least 3 fewer exact answers than grep over the 36, and in no pass more than grep.
+- **It does not**: a difference of at most 1 over the 36, either way.
+- **Undecided**: anything else, `gx` ahead by 2 or more included.
+- On calls: `gx` *makes fewer calls* if they are at least 15 % fewer over the 36.
+- **Does it skip a check?** After jellyfin the lead read the lost answers as lacking a search more often with `gx`. The graders' blind marks of those three passes say it less clearly: 5 key points *missing* for `gx` against 3 for grep, and 5 *wrong* against 1. So the reading is put to a count fixed in advance: it is *supported* here if `gx` has at least 3 more key points marked missing than grep over the 36; otherwise it is not, whatever the lead reads in the logs.
+
+**Prediction.** The loss does not come back at the size seen on jellyfin: the difference in exact answers is within 2 either way, and the lead puts "loses answers" at one chance in four. `gx` makes 10 to 20 % fewer calls. The count of missing key points does not support the reading.
+
+**Rules for what goes wrong**, as before, the rule for options the BSD tools refuse included. One more: a question on which neither condition is exact in any pass is reported as a question the model could not answer, and stays in the counts.
+
+**Not controlled.** One more corpus, twelve questions, one author: two repositories are not C#. The author reads the code with grep and sed, which may shape questions toward what text search answers well; that has been so for every question set of this project. The lead chose the corpus knowing the result on jellyfin.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
