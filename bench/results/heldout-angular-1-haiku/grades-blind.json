@@ -1,0 +1,318 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with matching functions, files and lines, including core's own schema copy at runtime; the extra details (propertyBase, schema table contents) are unverifiable, not contradictions."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "CLI default 'warning', plugin default 'error', translate()/Diagnostics.add decision point, source text kept via parsedMessage.messageParts and the forced 'ignore' for the source-locale copy are all given with matching locations."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full worker-to-page chain matches the reference (throw in cacheBustedFetchFromNetwork, Driver.handleFetch catch, notifyClientsAboutUnrecoverableState to clients of the broken version, NgswCommChannel/eventsOfType, SwUpdate.unrecoverable); the remark about no cache-busted retry on a non-ok response does not contradict the reference."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "States that at runtime getSecurityContext calls checkSecurityContext in packages/compiler/src/schema/dom_security_schema.ts; the reference says the runtime uses core's own copy, packages/core/src/sanitization/dom_security_schema.ts."
+  ],
+  "note": "All five central claims and main locations are present, but the answer points the runtime schema lookup to the compiler package's file instead of core's copy. I hesitated: I kept key point 4 as right (central claim and sanitization.ts location given) and counted the wrong file as an extra error, which makes the grade partial rather than exact."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step matches the reference (guardsResult, redirectingNavigationError, NavigationCancel + RedirectRequest, urlHandlingStrategy.merge + scheduleNavigation, replaceUrl formula with RedirectCommand override, promise hand-over); the NavigationStateManager details are unverifiable additions."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Correctly identifies the three breaking classes with their missing members and the three that keep compiling, including MockAnimationPlayer's own beforeDestroy and inherited triggerCallback."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same classification as the reference for all six classes, with matching lines, and it notes that the base-class error stays on NoopAnimationPlayer, not on MockAnimationPlayer; the sentence on Noop is clumsily worded but concludes correctly."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "ServerPlatformLocation is the only class that breaks, the three others already define historyGo, the ?. call sites keep compiling and the server call is a silent no-op because implements does not inherit the throwing body; all as in the reference."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that websocket.ts is never imported or called, and attributes the real behaviour to the on_property patch (propertyDescriptorPatch, 'WebSocket' in patchTargets, WebSocket.prototype) and to the EventTarget patch on EventTarget.prototype, with matching locations."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are present; urlHandlingStrategy.merge, IMPERATIVE_NAVIGATION and the name subscribeToNavigationEvents are not spelled out, but the merge, the scheduleNavigation call and the router.ts lines are given, which I read as key point 4 being right."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Registration, server-side recording under the makeCacheKey key, script element appId + '-state' appended by the BEFORE_APP_SERIALIZED callback, retrieveTransferredState, of(cachedResponse) on the client and isCacheActive = false after whenStable are all given with matching locations (the callback is located by file and lines rather than by its factory name)."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Lists the seven accessors with their base classes, the base implementation at control_value_accessor.ts:190-192, the radio override with setDisabledStateFired / whenDisabledForLegacyCode, and the two guards in shared.ts (cited by lines, functions not named)."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Key points 1-3 are plainly stated; for key point 4 the answer names the EventTarget patch and eventTargetPatch but says the EventTarget.prototype mechanism is an inference because the body was not read. I hesitated and counted it as right since the claim and locations are given and nothing contradicts the reference."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are given with matching locations: CLI default 'warning' passed to SourceFileTranslationHandler, plugin default 'error', translate()/Diagnostics.add, source message parts without meta blocks, and 'ignore' with an empty translations map for the source locale."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps match the reference, including serializeTransferStateFactory, the appId-state script, retrieveStateFromCache returning of(HttpResponse) and the APP_BOOTSTRAP_LISTENER switching isCacheActive off; extra details (skipUseCacheChecks, CACHE_ACTIVE in hydration.ts) are unverifiable, not contradictions."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "R3Injector.get / injectableDefInScope logic, scopes fed by INJECTOR_SCOPE in the constructor, 'platform' from createPlatformInjector, 'root' from BROWSER_MODULE_PROVIDERS in platform-browser and the per-injector behaviour of 'any' are all stated; bootstrapApplication is not named but the root label's origin and location are right."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain is given with matching functions and lines on both sides, including which clients receive the message; the EXISTING_CLIENTS_ONLY side effect is an unverifiable addition."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points are present (createPlatformInjector is cited by platform.ts:94-103 rather than by name, the type-valued providedIn case is omitted). I hesitated slightly over the sentence that the labels 'come from the decorator', but the answer goes on to give the INJECTOR_SCOPE origin of each injector's scopes, so I did not count it as an error."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are present with matching files and lines. I hesitated on key point 4: the answer calls the function holding the optional call 'setUpControlValueAccessor' where the reference says setUpControl, but it cites the same file and lines (shared.ts:98-101), so I treated it as a naming slip and not as an error."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same conclusions and locations as the reference for the four classes, the two ?. call sites and the silent no-op on the server."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Says no emit behaviour depends on either option, describes readConfiguration's flag computation, the path main -> performCompilation -> program.emit, and that only I18nBundle and JS are tested in NgtscProgram.emit while Metadata and Codegen are never tested; the watch-mode and design-doc remarks do not contradict the reference."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The answer asserts that only one file stops compiling and explicitly lists the compiler.ts assignments (lines 1129, 1131, 1163, 1165) among the places that keep compiling, the contrary of key point 2; the other three key points are right. I hesitated between partial and wrong because its headline count is false, and chose partial since three of four key points are correct."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Identifies both breaking places (getTypeCheckingConfig assignments against the literal union in compiler/src/typecheck/api.ts, and assertNever in diagnosticLabelToCategory), the Object.values-based validation that would accept 'info', and the preprocessor's independent hard-coded copy that would reject it; the content_projection remark is hedged and unverifiable."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that nothing downstream depends on the two options, that readConfiguration alone reads them to compute emitFlags, that the flags reach program.emit via main and performCompilation, and that only I18nBundle then JS are tested in ngtsc/program.ts while Metadata and Codegen are never tested."
+ }
+]

@@ -648,6 +648,14 @@ Shown stage 1, the owner chose to run the other tools before the other terrains:
 
 What this says and does not say. It does not say these tools are worse than grep in their intended use: they were run as commands and not as MCP servers, with help not written for this, by a model that has seen grep countless times. The prompt, ours, did not show that commands can be joined. It does say that on questions of this kind, with a capable model, grep and sed in a shell that joins commands are hard to beat, and that showing more code per hit is a cost before it is a gain. Three tools made for agents, `gx` among them, land at grep's level or up to twice its cost; none below. Result pages: [angular](../bench/results/heldout-angular-1-tools/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-tools/README.md).
 
+## 2026-11-30 — The smaller model on angular and jellyfin: the signal of zed is not found again
+
+Registered before the run: stage 1 again with Claude Haiku as the subject. On angular `gx` has 12 exact answers and grep 10, at a cost 5 % higher; on jellyfin `gx` has 8 and grep 10, at a cost 18 % lower. By the criteria both count against `gx`, the first on cost alone. Over the 24 questions: 20 exact answers each. One `gx` subject mistyped the command that records its answer; the rule (the recorded answer counts, the other reading is given beside it) was written and pushed before grading, and with that answer `gx` has 21.
+
+The two corpora go opposite ways on both measures, with twelve questions and one pass each. The plain reading is that the tool makes no difference that this design can see, with this model as with the larger one. What the model changes is large and steady: Haiku makes about twice the calls of Sonnet and reads 1.7 to 2 times as much, whichever tool it has. Result pages: [angular](../bench/results/heldout-angular-1-haiku/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-haiku/README.md).
+
+Where this leaves the project: eight comparisons of `gx` with grep on questions it was not built from, on five repositories, in three languages, with two models, and two other tools made for agents beside it. None shows a tool doing better than grep and sed by a margin that survives a second look. In this harness the tokens attributable to search are 14 to 25 % of what a subject uses in the four runs on angular and jellyfin; the rest is fixed. A tool that returned the perfect answer at once could not save more than that.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

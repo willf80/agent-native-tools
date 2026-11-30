@@ -1,0 +1,322 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps are given with matching locations (StartupOptions, CreateApplicationPaths fallbacks, BaseApplicationPaths DataPath, AddJellyfinDbContext default and DI, Initialise DataSource, `path` override); extra details are unverifiable, not contradictory."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "UpdatePlayState, both SessionManager callers, the percentage rules, the three defaults, the short-video rule, the unknown-runtime rule and the minute-based audiobook branch are all stated correctly."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are given with locations. Hesitation: the answer says authorization extends the request's expiry by one minute while the reference says it is shortened to one minute; I read this as a peripheral wording difference on the same line and did not count it as an extra error."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "EnforceKeepUpTo, the OnStarted trigger, the skip conditions and both candidate sources with their sort order and Skip(KeepUpTo - 1) are all correct; the remark on whether the in-progress recording is counted is flagged as inference and does not contradict the reference."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are covered. Hesitation: KP4 omits that the GUID comes from the Device constructor (counted right on GetAuthorizationToken/CreateDevice), and the 'date pushed back one minute' remark differs from the reference's 'expiry shortened to one minute' (not counted, same reading as for the other label)."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The inventory is complete, but the answer says the two abstract base classes remain compilable and that the eight overrides are what stops compiling, the contrary of the reference (the two base classes stop compiling first, the overrides then follow)."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Watcher, filters, grouping, 60 s debounce, GetAffectedBaseItem and ChangedExternally/QueueRefresh are all correct. Hesitation on KP6: the answer stops at the background drain (Task.Run(StartProcessingRefreshQueue)) and never names RefreshItem/ValidateChildren; I counted it right on the lead claim (queue drained in a background task)."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain and the `path` override are correct. Hesitation on KP4: the answer does not say explicitly that the provider is built through DI and so receives IApplicationPaths; I counted it right because the default type, the provider-key attribute lookup and the Initialise call are given at the right location."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The dead PendingRestartNotifier path, the subscriber-less HasPendingRestartChanged event and the system-info polling are correct, but neither look-alike of KP4 (RestartRequiredMessage schema class, ServerRestarting/ServerShuttingDown at shutdown) is mentioned."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate/SetDeviceSpecificData, per-user over server-wide precedence, the > 0 and non-local condition with Math.Min, and the IsInLocalNetwork/CheckIfLanAndNotExcluded logic all match the reference."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Never-read list, unconditional acceptance of non-remote providers, ordering by LocalMetadataReaderOrder and honoured look-alike lists are all given; KP4 lists only three of the six lists (remote, image, subtitle) but its central claim and main location are present."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The function, the two failing test calls, the three compiling calls, the silent upstream defaults (LibraryManager 3487/3495) and the DirectoryName rule with its neutralised root guard all match the reference."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four outside launch sites in the three projects and the in-project sites are listed, and Jellyfin.Api is correctly said to launch nothing. Hesitation on KP6: the look-alikes cited are not the two the key point names (TranscodingJob.Process, ProcessExtensions.WaitForExitAsync); I counted it right on the lead claim about Jellyfin.Api."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, OnStarted trigger, skip conditions and both sources with Skip(KeepUpTo - 1) are correct. Slight hesitation: the closing remark that the new file is counted in the library source is presented as an inference and I did not treat it as contradicting the reference."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Signature and location, compiling and failing call sites, upstream defaults forwarding an empty root, and the DirectoryName rule are all correct and located."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Both compile errors and the references that keep compiling are exact, but the answer never addresses the callers of GetNumberOfThreads being unaffected (last key point)."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The list is correctly said to be never read, the acceptance and ordering rules are right. Hesitation on KP4: only two of the six honoured lists (remote metadata and image fetchers) are named; counted right since the central claim and BaseItemManager location are given."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead notifier path, subscriber-less event and system-info polling are correct. Hesitation on KP4: RestartRequiredMessage is dismissed as a mere message type (in the evidence list) but the ServerRestarting/ServerShuttingDown shutdown messages are not mentioned; I counted it right on the first look-alike."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Both failing statements and the three compiling references are correct, but the callers of GetNumberOfThreads are not discussed and the tests are only said to be excluded from the search, so the last key point is missing."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Location, precedence, Math.Min combination with local pass-through and the locality test all match; the '> 0' condition is only implicit, which I accepted."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step from the watcher to RefreshItem/ValidateChildren is given with matching locations and the 60 s default."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The inventory is complete, but the answer names the eight concrete overrides as the classes that stop compiling immediately, whereas the reference says the two abstract base classes do. Hesitation between 'wrong' and 'missing' for KP2 (the base classes are identified but not said to break); I applied 'wrong' as for the other label."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "UpdatePlayState and its callers, the percentage rules, defaults, short-video rule, unknown-runtime rule and the separate audiobook branch are all correct; line numbers differ slightly."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The four outside launch sites in three projects, the in-project sites, the Jellyfin.Api conclusion and the look-alikes (including WaitForExitAsync and TranscodingJob) match the reference; the awkward 'three plus a fourth' wording in the opening is not a contradiction."
+ }
+]

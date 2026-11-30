@@ -107,3 +107,7 @@ Run on 2026-11-30. Both corpora count against tilth and against Probe by the cri
 - **Criteria**, per corpus, those of stage 1: for `gx` if it has at least as many exact answers as grep and a cost that counts calls at least 1.15 times lower; against if fewer exact answers or a higher cost; otherwise neither. Reported beside them, without a threshold: the exact answers over the 24 questions, and the tokens attributable to search on the questions exact in both.
 - **What is not controlled.** One pass per question. With 12 questions per corpus, a difference of one exact answer is within what a second pass or a second grader could reverse; the earlier run asked for two.
 - **Result directories.** `bench/results/heldout-angular-1-haiku/` and `bench/results/heldout-jellyfin-1-haiku/`.
+
+## Result of the smaller model
+
+Run on 2026-11-30. Both corpora count against `gx` by the criteria, for opposite reasons. On [angular](results/heldout-angular-1-haiku/README.md) it has 12 exact answers where grep has 10 and costs 5 % more, and the criteria count any higher cost against. On [jellyfin](results/heldout-jellyfin-1-haiku/README.md) it costs 18 % less and has 8 exact answers where grep has 10; one of its subjects did not record its answer, and the rule for that was written before grading. Over the 24 questions grep has 20 exact answers and `gx` 20, or 21 with the unrecorded one. The result on zed, two more exact answers with the smaller model, is not found again. The text and mixed terrains remain to be registered and run.

@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out. On TypeScript and C#, on 2026-11-30, `gx` did not do better than grep either, by criteria fixed before the run; and two existing tools made for agents, tilth and Probe, used between 1.4 and 2 times grep's search-related tokens on the same questions, for answers no better.
+**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9 on one repository; run again on two others, that signal was not found (20 exact answers of 24 with each tool). Results are reported here as they came out. On TypeScript and C#, on 2026-11-30, `gx` did not do better than grep either, by criteria fixed before the run; and two existing tools made for agents, tilth and Probe, used between 1.4 and 2 times grep's search-related tokens on the same questions, for answers no better.
 
 Since 2026-11-30 the work has gone back to the base: cover everything agents use grep for, on any text file, before tuning anything (section 12). That is done for grep's own ground (section 12) and for three more languages (section 13); the comparison with grep on a repository that is not Rust is next.
 
@@ -207,6 +207,18 @@ Asked whether such tools exist, we had not looked. They do ([prior art](docs/pri
 
 Neither does better than grep here: answers no better, 1.4 to 1.5 times the search tokens for tilth and about twice for Probe. Their subjects sent one command per call where grep's joined several, and received more text than they needed. Two limits matter: both tools are made to be used as MCP servers and were run as commands, and a model knows grep far better than it knows them. Details: [angular](bench/results/heldout-angular-1-tools/README.md), [jellyfin](bench/results/heldout-jellyfin-1-tools/README.md).
 
+### 17. The smaller model again
+
+The one result in favour of `gx` had come with Claude Haiku on zed (section 11). The 24 questions of section 15 were run again with Haiku, nothing else changed, to see whether the tool helps where the model struggles.
+
+| | angular (TypeScript) | jellyfin (C#) |
+|---|---|---|
+| Exact answers of 12, grep / `gx` | 10 / 12 | 10 / 8 |
+| Tool calls, grep / `gx` | 130 / 139 | 146 / 118 |
+| Cost that counts calls, grep divided by `gx` | 0.95x | 1.18x |
+
+It does not: better answers and a higher cost on one repository, the reverse on the other, and over the 24 questions 20 exact answers each (21 for `gx` if an answer its subject failed to record is counted). The result on zed is not found again. What does change with the model is the cost: Haiku makes twice the calls of Sonnet and reads 1.7 to 2 times as much, with either tool. Details: [angular](bench/results/heldout-angular-1-haiku/README.md), [jellyfin](bench/results/heldout-jellyfin-1-haiku/README.md).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -221,7 +233,7 @@ The owner's order of work since 2026-11-30: cover what agents use these tools fo
 
 1. Cover grep's ground on any text file. Done: [spec 0004](docs/specs/0004-grep-perimeter.md) and [spec 0005](docs/specs/0005-no-silent-misreading.md).
 2. Structure for languages other than Rust. Done for TypeScript, JavaScript and C#: [spec 0006](docs/specs/0006-languages.md).
-3. A comparison with grep on repositories that are not Rust. Done on TypeScript and C#, with two other tools beside `gx` (sections 15 and 16). Still to run: text that is not code (documentation, configuration) and a repository of mixed languages, as the [protocol](bench/protocol-three-terrains.md) lists.
+3. A comparison with grep on repositories that are not Rust. Done on TypeScript and C#, with two other tools beside `gx` and with a smaller model (sections 15 to 17). Still to run: text that is not code (documentation, configuration) and a repository of mixed languages, as the [protocol](bench/protocol-three-terrains.md) lists.
 4. Then optimise. Started with speed ([spec 0007](docs/specs/0007-speed.md)); the memory of `callers` is next. After the comparison: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
 
 ## Repository layout
