@@ -96,3 +96,14 @@ Stage 1 ran on 2026-11-30: both corpora count against `gx` by the criteria above
 ## Result of the other tools
 
 Run on 2026-11-30. Both corpora count against tilth and against Probe by the criteria above: no more exact answers than grep (Probe two fewer on angular), and a cost that counts calls about twice grep's ([angular](results/heldout-angular-1-tools/README.md), [jellyfin](results/heldout-jellyfin-1-tools/README.md)). The prompt did not show that commands can be joined in one call, which grep's subjects do by habit; by the tokens attributable to search alone, which do not depend on calls, tilth costs 1.4 to 1.5 times grep and Probe 1.9 to 2.0 times. The text and mixed terrains remain to be registered and run.
+
+## A smaller model on the corpora of stage 1, registered on 2026-11-30 before any run
+
+- **Why.** With Claude Sonnet, grep was not in difficulty on these questions, and neither `gx`, tilth nor Probe did better. The one result in favour of `gx` so far came with a smaller model, on zed: 11 exact answers of 12 against 9 for grep ([run](results/heldout-zed-1-haiku/README.md)). Shown the tools' result, the owner chose to run this before the text and mixed terrains. The question: does the tool help where the model struggles?
+- **Design.** Stage 1 again with one thing changed: the subjects are Claude Haiku (the `haiku` alias). Same corpora and commits, same twelve questions per corpus, same two prompt files, same wrapper, same frozen `gx` binary (SHA-256 `df3f7bdd…c07c`), one calibration agent per corpus and condition, one pass. tilth and Probe are not run again.
+- **The questions have not informed the tool.** `gx` has not changed since they were written. The defect a subject of stage 1 found in `gx impls` is still in the binary.
+- **Grading.** Blind, by a separate agent on Claude Fable with the instructions of stage 1, on the Haiku answers only, one pack per corpus.
+- **Analysis.** `analyze.py`, unchanged. The cost that counts calls is read at a cache-read price of 0.1, the one of this model.
+- **Criteria**, per corpus, those of stage 1: for `gx` if it has at least as many exact answers as grep and a cost that counts calls at least 1.15 times lower; against if fewer exact answers or a higher cost; otherwise neither. Reported beside them, without a threshold: the exact answers over the 24 questions, and the tokens attributable to search on the questions exact in both.
+- **What is not controlled.** One pass per question. With 12 questions per corpus, a difference of one exact answer is within what a second pass or a second grader could reverse; the earlier run asked for two.
+- **Result directories.** `bench/results/heldout-angular-1-haiku/` and `bench/results/heldout-jellyfin-1-haiku/`.
