@@ -819,3 +819,8 @@ Assertions written in `tests/golden.rs` that this spec changes:
 - `search` now parses every TypeScript, JavaScript and C# file it finds a hit in; on angular's `packages/` (5,523 files) `gx outline` of every file takes about 5 s.
 - Checked against `bench/analysis/languages/proto.py`: `gx outline` gives the same output, byte for byte, on all 5,523 TypeScript and JavaScript files under angular `packages/` (all eight extensions, `node_modules` left out) and all 2,292 `.cs` files of jellyfin, 7,815 files in all (the spec counts 7,808; I did not find which file set it used). `search -w`, `def`, `callers` and `impls` gave the same output on 14 sampled names, except for point 4.
 - Rust output was compared with the `main` build on ripgrep, nushell, helix and zed (`search`, `--why`, `callers`, `def`, `impls`, `matches`, `show`, `outline`). The output is the same, except that on nushell the header says `searched 2016 code files` where it said `searched 2015 Rust files`: the repository holds one JavaScript or TypeScript file.
+
+### After review
+
+- Point 4: the long form of `defines:` is now `N methods (all of the <word>)`, where `<word>` is the first word of the subject's label (`trait`, `interface`, `class`, `struct`, `record`); Rust output is unchanged. Test: `spec6_f_long_defines_names_the_subject` (a TypeScript interface of 13 functions, all defined by one class).
+- The test helpers `run_text` and `run_in` in `gx/tests/golden.rs` no longer panic when the child exits before reading its standard input: a `BrokenPipe` error on that write is tolerated, any other error still fails the test. `cargo test --release` then passed 20 runs out of 20 in a row, and 10 out of 10 with four CPU-bound processes running beside it.
