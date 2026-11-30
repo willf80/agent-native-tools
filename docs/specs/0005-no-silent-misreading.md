@@ -440,3 +440,29 @@ OUTPUT
 ## Open questions
 
 None. If an example in this spec contradicts a rule in this spec, or a rule of this spec contradicts another, stop and report it; do not pick one.
+
+## Implementation notes
+
+Implementer: claude-opus-5-5, branch `impl/0005-no-silent-misreading`.
+
+No example of this spec contradicts a rule of it, and I found no two rules that contradict each other. Every example is a golden test (`spec5_*`) whose file was extracted from this spec's text by a script, not produced by the build; the three fixture files have the SHA-256 values given. Among the existing golden files only `help.out` and its copies `spec2_g_help.out` and `spec4_l_help.out` changed. One existing test that is not a golden file changed: `help_is_under_2200_bytes` is now `help_is_under_2300_bytes` (the help is 2,206 bytes). The three readings and the choice between them are `reading::choose`; the rewriting of a basic pattern is `reading::basic_to_extended`; the reading of `--not` is `reading::read_not`.
+
+Points the spec does not settle, where I chose something. Each needs a ruling:
+
+1. **Notes with several patterns (sections A and B).** Each `-e` pattern has its own section and header, so the `--not` notes and the missing-path notes are printed in every section, after that section's own pattern note. With `--plain` (one output for all patterns) each note is written once to standard error: the notes of the patterns in their order, then those of `--not`, then those of the missing paths, then the `budget reached` line if any.
+2. **`--not` and `-F`, `-i`, `-w`.** "With `-F` nothing of this section applies" is read as being about the search patterns: the `--not` rule (extended, else basic, else fixed, with its note) applies with `-F` too, so that no `--not` pattern is ever an error. As before spec 0005, `-F`, `-i` and `-w` do not apply to `--not`.
+3. **Validity under `-w` and `-i`.** A reading is valid when the `regex` crate accepts the reading alone; `-w` and `-i` are applied after. (`a)|(b` alone is not valid, although `\b(?:a)|(b)\b` would be.) Should the wrapped regex still fail to compile, the reading counts as not valid.
+4. **`--exclude-dir` and the directories named on the command line.** A directory named on the command line is not entered either when a glob matches it (as GNU grep skips such a command-line directory), except a path without a name (`.`, `..`, `/`), which is always entered: `gx files reading --exclude-dir reading` lists 0 files. Such a path exists, so it gets no missing-path note.
+5. **Bracket expressions (rule 1).** A `[:`, `[=` or `[.` inside a bracket expression that has no closing `:]`, `=]` or `.]` is not "passed over": its characters are read as ordinary characters of the expression (`[[:]x]` is copied as it is).
+6. **Rule 5.** "Directly follows `\(` or `\|`" is read on the pattern as rule 2 consumes it: in `a\\(*` the `\\` is one escaped backslash, the `(` is a bare parenthesis, and the `*` stays `*`.
+7. **Section C and `-`.** `-` typed before the first `-e` stays a path (standard input), not a pattern. "Exists" is `Path::exists`: it follows symbolic links, so a broken link is a pattern before the first `-e` and a missing path after it.
+8. **Exit status of section B.** The exit status is 2 when at least one path is named and none exists; `-` is never counted as a missing path. The output is printed as usual.
+9. **`outline <file>:<A>-<B>`.** The suffix is read as a range only when the whole argument is not a file, the part before the last `:` is a file, and A and B are digits. `A > B` touches no item (the first line is printed, no row). `<file>:<A>` with a single line is not a range (the spec names only `A-B`): it reads as a file name, `cannot read <arg>`, as before.
+
+Limits I noticed:
+
+- **Cost of the first candidate.** Deciding whether the extended reading "matches at least one line" is a pass of its own, which stops at the first file holding such a line; the search proper then reads the files again. So a search that finds something as written reads the files up to its first hit once more. Later candidates are tried only when the earlier ones match nothing, as the spec asks. I did not measure the cost against the build of spec 0004.
+- **Patterns valid as extended stay extended.** `^*` is valid for the `regex` crate (it matches every line); grep's basic syntax reads it as a line starting with `*`. Rule 5 covers a `*` at the start of the pattern, not one after `^`.
+- **Backslashes in brackets.** Bracket expressions are copied unchanged, as rule 1 says, but the `regex` crate reads `\` inside them as an escape where grep reads a plain `\`: `[\]` is valid for grep and not for either regular reading here (it ends as a fixed string).
+- **Back-references.** `(a)\1` is valid in no regular reading and is read as a fixed string, with the note, as the out-of-scope section says.
+- **The help still says "Finding nothing is not an error: exit status is 0"**, which holds; the exit status 2 when no named path exists is documented in `gx/README.md` only, since the help text is fixed by section F.
