@@ -19,7 +19,7 @@ run, questions, pack_out, key_out, seed = sys.argv[1:6]
 run = pathlib.Path(run)
 qs = {q["id"]: q for q in json.load(open(questions))}
 
-TOOLS = r"gx|grep|egrep|rg|sed|awk|find|cat|head|tail|wc|xargs|nl|sort|uniq|cut|ls"
+TOOLS = r"gx|tilth|probe|grep|egrep|rg|sed|awk|find|cat|head|tail|wc|xargs|nl|sort|uniq|cut|ls"
 SUB = r"search|callers|def|show|impls|matches|outline"
 mask_sub = re.compile(rf"\bgx\s+(?:{SUB})\b")
 mask_tool = re.compile(rf"(?<![\w./-])(?:{TOOLS})(?![\w./-])")

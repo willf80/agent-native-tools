@@ -77,3 +77,18 @@ The owner's answers, 2026-11-30: the corpora are accepted as proposed; the stage
 - **Analysis.** `analyze.py`, unchanged, plus the whole cost divided by the number of exact answers, computed from the same usage file with the prices of [`cost-model.md`](cost-model.md).
 - **Criteria**, per corpus, as above: for `gx` if it has at least as many exact answers as grep and a cost that counts calls at least 1.15 times lower; against if fewer exact answers or a higher cost; otherwise neither. The primary measure of the earlier runs (tokens attributable to search on the questions exact in both) is reported next to them.
 - **What is not controlled.** One pass per question; the earlier runs put the variation between passes at about 10 %. A subject blocked by the harness's permission system is reported and its question left out of the paired measures.
+
+## Stage 1 result, and a change of order
+
+Stage 1 ran on 2026-11-30: both corpora count against `gx` by the criteria above ([angular](results/heldout-angular-1/README.md), [jellyfin](results/heldout-jellyfin-1/README.md)). Shown the result, the owner chose to run the other tools next, on the same two corpora, before the text and mixed terrains.
+
+## Other tools on the corpora of stage 1, registered on 2026-11-30 before any run
+
+- **Why.** `gx` did not do better than grep. tilth and Probe return the code searched for and not its place; if that pays, it should show on the same questions.
+- **Tools.** tilth 0.15.0 (`cargo install tilth`, binary SHA-256 `b4d3c96104e3c30ebf4a08b2ffdbcce433e028d6974f5b657db285621741dc6f`) and Probe 0.6.0 (`cargo install probe-code`, binary SHA-256 `9c8f9befda3bef247acb7738f7a7060932b3eb2c86178c13adfc2b68aed9e9f5`), as installed on 2026-11-30 with the owner's authorisation. Each is run as a command, through the same logging wrapper as `gx`, with only that command allowed. A shim leaves out what does not search or read: `install`, `--mcp`, `--edit` and `--completions` for tilth, `benchmark` for Probe.
+- **A limit to state now.** Both tools are made to be used as MCP servers, and tilth then avoids showing twice what a session has already seen. Here they are commands, as `gx` is. This measures the tools' answers, not their integration.
+- **Prompt.** [`condition-tool-v1.fr.txt`](prompts/condition-tool-v1.fr.txt): the `gx` prompt v3 with the tool's name, an example and the tool's own help in place of those of `gx`. The help given is what the tool prints: `tilth --help` and `tilth grok --help`; `probe --help`, `probe search --help`, `probe extract --help` and `probe query --help`. The calibration agent of each condition receives the same help, so its cost is not counted against the tool.
+- **Corpora, questions, subjects.** As stage 1: the same twelve questions per corpus, Claude Sonnet, one subject per question and tool, one calibration agent per corpus and tool. Result directories `bench/results/heldout-angular-1-tools/` and `bench/results/heldout-jellyfin-1-tools/`.
+- **Grading.** Blind, by an agent on Claude Fable with the instructions of stage 1, on a pack that holds only the new answers, the two tools mixed under neutral labels.
+- **Comparison.** Each tool against the grep condition of stage 1, with the measures and the criteria of stage 1. The grep and `gx` subjects are not run again; they ran earlier the same day in the same environment.
+- **What is not controlled**, besides stage 1's list: the graders are two runs of the same instructions and may not apply exactly the same standard; the research lead wrote `gx`'s help and did not write the others', which are longer and were not made for this use.
