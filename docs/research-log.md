@@ -749,6 +749,32 @@ By the criteria both corpora count against `gx`: on angular for a cost 3 % highe
 
 **What the machine changed.** The fixed context is about 61,000 tokens instead of 75,000, and at most 20 agents run at once, so the subjects did not start as one batch. Running the benchmark from a clone took one fix: the wrapper called `timeout`, which macOS does not have. Deviations of each run were written and pushed before grading (commit `740ab97`). Result pages: [angular](../bench/results/heldout-angular-1-haiku-join-2/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-haiku-join-2/README.md).
 
+## 2026-11-30 — Pre-registration: three passes on jellyfin, does `gx` lose answers there?
+
+**Question.** On jellyfin, with Claude Haiku, `gx` has had fewer calls and fewer exact answers than grep in three runs of three (8 against 10, 9 against 10, 9 against 11), each of one pass. Is that the tool, its subjects stopping before a read they needed, or what one pass per question gives by chance? The owner agreed to this run on 2026-11-30.
+
+**Design.** The jellyfin half of the run above, three more times: Claude Haiku (the `haiku` alias; the model id of the transcripts is recorded), jellyfin at `ce2884c`, the same twelve questions, the v4 prompts, the same frozen `gx` (SHA-256 `e1899ef1…3ea0`), the same wrapper, the same machine and harness, grep with the BSD tools of macOS. Three passes, each of twelve subjects and one calibration per condition: 78 agents. Run directories `jellyfin-haiku-join-p1` to `-p3`; results in `bench/results/heldout-jellyfin-1-haiku-passes/pass-1` to `pass-3`. The machine runs 20 agents at once: the two conditions of a question start together, and the passes follow one another.
+
+**Which passes count.** The three new ones only. The three earlier runs are where the question comes from; they are shown beside the result and are not added to it.
+
+**Grading.** Blind, one pack per pass with the two conditions mixed, each by a separate agent on Claude Fable with [`grader-v1.en.txt`](../bench/prompts/grader-v1.en.txt). Three graders may not hold the same standard; each one grades both conditions of its pass, so that does not favour a condition.
+
+**Measures.** Over the 36 question-passes of each condition: exact answers (primary); tool calls; the cost that counts calls at a cache-read price of 0.1 on the question-passes exact in both conditions. Per question: the number of passes, of three, in which each condition is exact. `analyze.py` per pass, unchanged, and a script that adds the passes.
+
+**What would count as what**, fixed now.
+
+- **`gx` loses answers on this corpus**: at least 3 fewer exact answers than grep over the 36, and in no pass more than grep.
+- **It does not**: a difference of at most 1 over the 36, either way.
+- **Undecided**: anything else, `gx` ahead by 2 or more included, which is reported as it is.
+- Beside this, on calls: `gx` *makes fewer calls* if they are at least 15 % fewer over the 36.
+- If `gx` loses answers, the reading "its subjects stop too early" needs more than the count. It is looked at per question-pass where grep is exact and `gx` is not: whether the `gx` subject made fewer calls than the grep subject of the same pass, and whether what its answer lacks is in a file it never opened. That part is a reading of logs by the lead, who wrote the tool's specs, and is labelled as such.
+
+**Prediction.** `gx` makes 20 to 30 % fewer calls. Its exact answers are 2 to 4 fewer over the 36; the lead puts the chance of "loses answers" by the rule above at two in five, of "does not" at one in four. The losses fall on I1, I2 or T3 more than elsewhere.
+
+**Rules for what goes wrong**, as before: the recorded answer is the answer; a subject that records nothing usable counts as not exact and its question-pass leaves the paired measures; a blocked subject is reported and left out; deviations are written and committed before grading. The rule of the run above for options the BSD tools refuse is applied again.
+
+**Not controlled.** Twelve questions by one author: three passes say how stable the difference is on these questions, not whether it holds on others. A difference of 3 in 36 is small; the rule can be met by chance, and by how often is not known. The grep subject that put two wrapper commands in one call shows that calls and commands can part; both are reported.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
