@@ -1,0 +1,29 @@
+app.jsx  (5 lines)
+      1-3     function App
+      5-5     function render
+lib.mts  (9 lines)
+      1-6     namespace Geometry
+      2-2       const ORIGIN
+      3-5       function distance
+      8-8     let counter
+      9-9     let limit
+broken.ts  (10 lines)
+      1-3     function first
+      5-7     class Second
+      6-6       method run
+flow.ts  (35 lines)
+      1-3     function Track
+      5-27    class Engine
+      7-7       constructor
+      9-26      method start
+     29-31    function ignite
+     33-35    function build
+Flow.cs  (59 lines)
+      3-50    class Engine
+      5-7       constructor
+      9-29      method Start
+     31-34      method Ignite
+     36-39      method Build
+     41-49      method Stop
+     52-59    class EngineChecks
+     54-58      method Starts

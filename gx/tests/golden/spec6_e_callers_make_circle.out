@@ -1,0 +1,12 @@
+callers of makeCircle — 1 call site in 1 file (in test/example code: 0) · searched 6 code files
+  defined  web/src/shapes.ts:40-46  function makeCircle
+web/src/report.ts
+  class Report > method add  [7-18]
+        8  guard   if (size === 0) {  (returns)
+       11  cond    switch (kind) {
+       12  cond    case Kind.Round:
+       13  call    this.shapes.push(makeCircle(size));
+level 2 — callers of add — 1 call site
+web/src/report.spec.ts  (test/example file)
+  (top level)
+        7  call    report.add(Kind.Round, 2);

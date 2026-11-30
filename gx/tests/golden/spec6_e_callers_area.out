@@ -1,0 +1,13 @@
+callers of Area — 1 call site in 1 file (in test/example code: 0) · searched 4 C# files
+  defined  dotnet/Shapes/Circle.cs:22-25  class Circle > method Area
+  defined  dotnet/Shapes/Circle.cs:30-30  record Square > method Area
+  defined  dotnet/Shapes/IShape.cs:5-5  interface IShape > method Area
+  3 functions are named Area: receivers are not resolved, a call site may reach any of them
+dotnet/Shapes/Report.cs
+  class Report > method Total  [29-38]
+       32  cond    foreach (var shape in _shapes)
+       34  call    sum += shape.Area();
+level 2 — callers of Total — 1 call site
+dotnet/Shapes.Tests/ReportTests.cs  (test/example file)
+  class ReportTests > method RegistersACircle  [6-12]
+       11  call    Assert.Equal(12.566, report.Total(), 3);

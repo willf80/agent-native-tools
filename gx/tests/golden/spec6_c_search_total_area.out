@@ -1,0 +1,15 @@
+/totalArea/ — 6 lines in 3 files [def 1, call 2, ref 1, use 1, comment 1] (in test/example code: 0) · searched 6 files
+web/src/shapes.ts
+  function totalArea  [48-54]
+       48  def     export function totalArea(shapes: Shape[]): number {
+web/src/legacy.js
+  (top level)
+        1  comment // Old entry point: totalArea is called from here too.
+        2  ref     const { totalArea } = require('./shapes');
+  function printTotal  [4-6]
+        5  call    console.log('totalArea', totalArea(shapes));
+web/src/report.ts
+  (top level)
+        1  use     import { Kind, Shape, makeCircle, totalArea } from './shapes';
+  class Report > method print  [20-26]
+       22  call    log(`total ${totalArea(this.shapes)}`);

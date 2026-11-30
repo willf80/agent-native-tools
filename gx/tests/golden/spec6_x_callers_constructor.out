@@ -1,0 +1,14 @@
+callers of Engine — 2 call sites in 2 files (in test/example code: 0) · searched 7 code files
+  defined  Flow.cs:5-7  class Engine > constructor
+  defined  flow.ts:7-7  class Engine > constructor
+  2 functions are named Engine: receivers are not resolved, a call site may reach any of them
+similar identifiers not matched: EngineChecks 1
+Flow.cs
+  class Engine > method Build  [36-39]
+       38  call    return new Engine(3);
+flow.ts
+  function build  [33-35]
+       34  call    return new Engine(3);
+other uses of Engine that are not calls: 3 (gx search -w Engine -k ref)
+level 2 — callers of Build — no call site found
+level 2 — callers of build — no call site found

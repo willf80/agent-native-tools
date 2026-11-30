@@ -1,0 +1,7 @@
+class Base  web/src/shapes.ts:15-21
+  required: area
+  provided: name
+1 impls of Base (1 production, 0 test) · searched 6 code files
+  web/src/shapes.ts:23-36  class Circle
+      defines: area
+      inherits default: name

@@ -1,0 +1,10 @@
+interface IShape  dotnet/Shapes/IShape.cs:3-11
+  required: Area
+  provided: Describe
+2 impls of IShape (2 production, 0 test) · searched 4 C# files
+  dotnet/Shapes/Circle.cs:11-26  class Circle
+      defines: Area
+      inherits default: Describe
+  dotnet/Shapes/Circle.cs:28-31  record Square
+      defines: Area
+      inherits default: Describe

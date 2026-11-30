@@ -1,8 +1,9 @@
-//! `gx impls`: a trait and every impl of it.
+//! `gx impls`: a trait, an interface or a class, and every type that
+//! implements or extends it (spec 0006, section F).
 
 use std::fmt::Write as _;
 
-use crate::files::{load_rust, missing};
+use crate::files::{load_code, missing, word};
 use crate::opts::Opts;
 use crate::render::{clip, missing_notes, note_lines};
 
@@ -17,21 +18,23 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
         paths.push(".".into());
     }
     let budget = o.budget.unwrap_or(6000);
-    let files = load_rust(&paths, &o.filter);
+    let files = load_code(&paths, &o.filter);
     let mut out = String::new();
     let mut provided: Vec<String> = Vec::new();
     let mut required: Vec<String> = Vec::new();
+    let mut subject_found = false;
     for f in files.iter().filter(|f| f.may_hold(&name)) {
         for s in f
             .parsed()
             .syms
             .iter()
-            .filter(|s| s.kind == "trait_item" && s.name == name)
+            .filter(|s| s.subject && s.name == name)
         {
+            subject_found = true;
             let _ = writeln!(
                 out,
-                "trait {name}  {}:{}-{}",
-                f.path, s.start_line, s.end_line
+                "{}  {}:{}-{}",
+                s.label, f.path, s.start_line, s.end_line
             );
             let _ = writeln!(
                 out,
@@ -45,46 +48,52 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
             let _ = writeln!(
                 out,
                 "  provided: {}",
-                if s.methods.is_empty() {
+                if s.provided.is_empty() {
                     "(none)".into()
                 } else {
-                    s.methods.join(", ")
+                    s.provided.join(", ")
                 }
             );
-            provided = s.methods.clone();
+            provided = s.provided.clone();
             required = s.required.clone();
         }
     }
     let mut rows: Vec<(bool, String)> = Vec::new();
     for f in files.iter().filter(|f| f.may_hold(&name)) {
-        for s in f
-            .parsed()
-            .syms
-            .iter()
-            .filter(|s| s.kind == "impl_item" && s.trait_base.as_deref() == Some(&name))
-        {
+        for s in f.parsed().syms.iter().filter(|s| s.bases.contains(&name)) {
+            // Spec 0006, section F: outside Rust, only the functions that
+            // are among the subject's names, when a subject was found.
+            let methods: Vec<String> = if f.lang.syntax.defines_all() || !subject_found {
+                s.defines.clone()
+            } else {
+                s.defines
+                    .iter()
+                    .filter(|m| required.contains(m) || provided.contains(m))
+                    .cloned()
+                    .collect()
+            };
             let inherits: Vec<&str> = provided
                 .iter()
-                .filter(|m| !s.methods.contains(m))
+                .filter(|m| !s.defines.contains(m))
                 .map(|m| m.as_str())
                 .collect();
             let all = provided.len() + required.len();
-            let long_def = s.methods.len() > 12 && s.methods.len() >= inherits.len();
-            let long_inh = inherits.len() > 12 && inherits.len() > s.methods.len();
-            let defines = if s.methods.is_empty() {
+            let long_def = methods.len() > 12 && methods.len() >= inherits.len();
+            let long_inh = inherits.len() > 12 && inherits.len() > methods.len();
+            let defines = if methods.is_empty() {
                 "(none)".to_string()
             } else if long_def {
                 format!(
                     "{} methods{}",
-                    s.methods.len(),
-                    if all > 0 && s.methods.len() >= all {
+                    methods.len(),
+                    if all > 0 && methods.len() >= all {
                         " (all of the trait)"
                     } else {
                         ""
                     }
                 )
             } else {
-                s.methods.join(", ")
+                methods.join(", ")
             };
             let mut row = format!(
                 "  {}:{}-{}  {}{}\n      defines: {defines}",
@@ -114,10 +123,11 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
     let tests = rows.iter().filter(|(t, _)| *t).count();
     let _ = writeln!(
         out,
-        "{} impls of {name} ({} production, {tests} test) · searched {} Rust files",
+        "{} impls of {name} ({} production, {tests} test) · searched {} {} files",
         rows.len(),
         rows.len() - tests,
-        files.len()
+        files.len(),
+        word(&files)
     );
     out.push_str(&note_lines(&missing_notes(&gone)));
     rows.sort_by_key(|(t, _)| *t);

@@ -1,0 +1,13 @@
+/Area/ — 4 lines in 3 files [def 3, call 1] (in test/example code: 0) · searched 4 files
+dotnet/Shapes/Circle.cs
+  class Circle > method Area  [22-25]
+       22  def     public double Area()
+  record Square > method Area  [30-30]
+       30  def     public double Area() => Side * Side;
+dotnet/Shapes/IShape.cs
+  interface IShape > method Area  [5-5]
+        5  def     double Area();
+dotnet/Shapes/Report.cs
+  class Report > method Total  [29-38]
+       32  cond    foreach (var shape in _shapes)
+       34  call    sum += shape.Area();

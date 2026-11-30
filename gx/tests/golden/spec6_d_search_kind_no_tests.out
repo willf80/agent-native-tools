@@ -1,0 +1,11 @@
+/Kind/ — 4 lines in 3 files [def 1, ref 3] (in test/example code: 1) · searched 4 files
+dotnet/Shapes/Circle.cs
+  enum Kind  [5-9]
+        5  def     public enum Kind
+dotnet/Shapes/Report.cs
+  class Report > method Register  [10-27]
+       11  ref     public void Register(Kind kind, double size)
+       13  guard   if (size == 0)  (returns)
+       18  cond    switch (kind)
+       20  ref     case Kind.Round:
+not listed: 1 test (--all, -k <kind> or drop --no-tests to list)

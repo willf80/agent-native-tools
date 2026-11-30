@@ -1,0 +1,8 @@
+── web/src/shapes.ts:40-46  function makeCircle
+40 export const makeCircle = (radius: number): Circle => {
+41   if (radius <= 0) {
+42     throw new Error('bad radius');
+43   }
+44   log('makeCircle');
+45   return new Circle(radius);
+46 };

@@ -1,0 +1,11 @@
+dotnet/Shapes/Circle.cs  (31 lines)
+      5-9     enum Kind
+     11-26    class Circle
+     15-18      constructor
+     20-20      property Diameter
+     22-25      method Area
+     28-31    record Square
+     30-30      method Area
+dotnet/Shapes.Tests/ReportTests.cs  (13 lines)
+      4-13    class ReportTests  (test)
+      6-12      method RegistersACircle

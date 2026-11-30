@@ -1,0 +1,17 @@
+/Ignite/ — 6 lines in 1 files [def 1, call 5] (in test/example code: 1) · searched 1 files
+Flow.cs
+  class Engine > method Start  [9-29]
+       11  guard   if (level > 2)  (returns)
+       15  cond    else if (level > 1)
+       17  call    Ignite(level);
+       19  cond    else
+       21  call    Ignite(0);
+       23  cond    var name = level switch
+       25  call    0 => Ignite(0),
+  class Engine > method Ignite  [31-34]
+       31  def     public static string Ignite(int level)
+  class Engine > method Stop  [41-49]
+       48  call    Ignite(level);
+Flow.cs  (test code)
+  class EngineChecks > method Starts  [54-58]
+       57  call    Engine.Ignite(1);

@@ -1,2 +1,4 @@
 app.ts  (7 lines)
-  no outline: structure is read from Rust files only
+      1-7     class UserService
+      2-4       method getUser
+      6-6       method getUserLegacy
