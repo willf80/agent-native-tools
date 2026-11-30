@@ -656,6 +656,12 @@ The two corpora go opposite ways on both measures, with twelve questions and one
 
 Where this leaves the project: eight comparisons of `gx` with grep on questions it was not built from, on five repositories, in three languages, with two models, and two other tools made for agents beside it. None shows a tool doing better than grep and sed by a margin that survives a second look. In this harness the tokens attributable to search are 14 to 25 % of what a subject uses in the four runs on angular and jellyfin; the rest is fixed. A tool that returned the perfect answer at once could not save more than that.
 
+## 2026-11-30 — Where the cost is: the calls, not the bytes
+
+The owner asked to change the target and to finish the protocol. Before designing anything, the logs of the four runs on angular and jellyfin were split by the cost model. Half of what a Sonnet subject spends above its fixed context, and two thirds for Haiku, is the fixed context read again at each call. Halving what is read gives 1.3x at best; one call per question gives 1.75x to 1.95x with Sonnet and over 3x with Haiku. `gx` was built to print less, which is the small lever; that is consistent with eight runs that moved nothing.
+
+The calls themselves: four in five of Sonnet's hold a new search, so its calls are successive looks, each depending on the one before, and returning more text cannot remove them. Two in five of Haiku's are reads that could have been joined to a look. The number of calls goes with the model (about 5 for Sonnet, about 11 for Haiku) and not with the tool. Three ways to act on calls, their bounds, and an order of work are in [`docs/design/one-call.md`](design/one-call.md). The shares depend on this harness's fixed context of 75,000 tokens.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
