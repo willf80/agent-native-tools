@@ -1,0 +1,11 @@
+1796020138.177499358	L2	0	13621	13621	probe search "RemoteClientBitrateLimit" . --max-tokens 3000
+1796020145.264910866	L2	0	295	295	probe search "IsInLocalNetwork" Jellyfin.Networking --max-tokens 4000
+1796020145.511897678	L2	0	1337	1337	probe search "GetMaxBitrate" Jellyfin.Api/Helpers/MediaInfoHelper.cs --max-tokens 4000
+1796020147.653212932	L2	0	9251	9251	probe search "bool IsInLocalNetwork" . -l cs --max-tokens 4000 --exclude-filenames
+1796020152.304649253	L2	0	1934	1934	probe extract src/Jellyfin.Networking/Manager/NetworkManager.cs:1010-1060 src/Jellyfin.Networking/Manager/NetworkManager.cs:1034-1060
+1796020152.532801748	L2	0	2571	2571	probe extract Jellyfin.Api/Helpers/MediaInfoHelper.cs:200-262 --format plain
+1796020156.919940772	L2	0	3019	3019	probe extract src/Jellyfin.Networking/Manager/NetworkManager.cs:285-345 --format plain
+1796020157.324432223	L2	0	4394	4394	probe search "GetPlaybackInfo RemoteIpAddress maxStreamingBitrate" Jellyfin.Api/Controllers/MediaInfoController.cs --max-tokens 3000 --allow-tests
+1796020161.639895421	L2	0	2705	2705	probe extract src/Jellyfin.Networking/Manager/NetworkManager.cs:345-375 Jellyfin.Api/Controllers/MediaInfoController.cs:185-205 --format plain
+1796020162.019762279	L2	0	173	173	probe search "GetNormalizedRemoteIP" Jellyfin.Api/Extensions --max-tokens 1500
+1796020162.331660257	L2	0	1569	1569	probe search "TrustAllIPv6Interfaces" src/Jellyfin.Networking/Manager/NetworkManager.cs --max-tokens 1500

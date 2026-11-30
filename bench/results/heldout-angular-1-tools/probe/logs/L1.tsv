@@ -1,0 +1,7 @@
+1796019923.235905936	L1	0	8802	8802	probe search "SecurityContext hostBinding sanitizer host property href" packages/compiler/src --max-tokens 3000 -l ts
+1796019932.607810838	L1	0	8313	8313	probe search "calcPossibleSecurityContexts" packages/compiler/src packages/core/src/sanitization --max-tokens 4000 --no-merge
+1796019938.662833355	L1	0	13554	13554	probe search "sanitizeUrlOrResourceUrl getTagName" packages/core/src/sanitization packages/core/src/render3/instructions --max-tokens 3500 --no-merge
+1796019939.223812904	L1	0	880	880	probe search "calcHostBindingSecurityContexts" packages/compiler/src/template/pipeline/src/ingest.ts --max-tokens 3000 --no-merge --exact
+1796019943.971017366	L1	0	182	182	probe search "sanitizer(value, tNode.value, propName)" packages/core/src/render3/instructions --max-tokens 2500 --no-merge --exact
+1796019944.224311031	L1	0	3564	3564	probe extract packages/core/src/sanitization/sanitization.ts:296-310 packages/compiler/src/template/pipeline/src/ingest.ts:140-170
+1796019946.695659496	L1	0	9186	9186	probe search "sanitizer tNode.value propName elementPropertyInternal" packages/core/src/render3/instructions/shared.ts packages/core/src/render3/instructions/dom_property.ts packages/core/src/render3/instructions/property.ts --max-tokens 2500 --no-merge --allow-tests

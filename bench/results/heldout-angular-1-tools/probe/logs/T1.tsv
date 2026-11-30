@@ -1,0 +1,4 @@
+1796019923.499568755	T1	0	14406	14406	probe search "unrecoverable" packages/service-worker --max-tokens 4000
+1796019928.179967963	T1	0	10890	10890	probe extract packages/service-worker/worker/src/driver.ts:1215-1245 packages/service-worker/worker/src/assets.ts:130-200 packages/service-worker/worker/src/assets.ts:370-390 packages/service-worker/worker/src/app-version.ts#handleFetch
+1796019928.795815273	T1	0	5104	5104	probe search "eventsOfType serviceWorker message" packages/service-worker/src/low_level.ts --max-tokens 2500
+1796019932.212758110	T1	0	2826	2826	probe extract packages/service-worker/worker/src/app-version.ts:146-200 packages/service-worker/worker/src/assets.ts:112-131 packages/service-worker/worker/src/error.ts:10-24

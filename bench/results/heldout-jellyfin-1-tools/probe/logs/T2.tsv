@@ -1,0 +1,8 @@
+1796020138.016055086	T2	0	5543	5543	probe search "QuickConnect" --files-only
+1796020140.851968097	T2	0	13488	13488	probe extract Jellyfin.Api/Controllers/QuickConnectController.cs Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs
+1796020143.959815284	T2	0	8894	8894	probe search "AuthenticateWithQuickConnect AuthenticateDirect GetAuthorizedRequest" Jellyfin.Api/Controllers/UserController.cs Emby.Server.Implementations/Session/SessionManager.cs --format json --no-merge --max-results 8
+1796020148.751697811	T2	0	3258	3258	probe search "AuthenticateDirect" Emby.Server.Implementations/Session/SessionManager.cs --format json --no-merge --max-results 3
+1796020149.031427758	T2	0	6952	6952	probe search "_currentRequests _authorizedSecrets AuthorizeRequest GenerateCode TryConnect CheckRequestStatus" Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs --dry-run --no-merge
+1796020164.239577296	T2	0	100	100	probe extract Emby.Server.Implementations/Session/SessionManager.cs#AuthenticateNewSessionInternal Emby.Server.Implementations/Session/SessionManager.cs#GetAuthorizationToken --format json
+1796020166.477542522	T2	0	422	422	probe extract Emby.Server.Implementations/Session/SessionManager.cs:1716 --format json
+1796020168.568003057	T2	0	6819	6819	probe extract Emby.Server.Implementations/Session/SessionManager.cs:1717 Emby.Server.Implementations/Session/SessionManager.cs:1760 Emby.Server.Implementations/Session/SessionManager.cs:1790 -c 25 --format plain

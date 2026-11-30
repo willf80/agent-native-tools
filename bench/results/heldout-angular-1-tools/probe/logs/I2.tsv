@@ -1,0 +1,12 @@
+1796019923.521038402	I2	0	3218	3218	probe search "historyGo" packages --max-tokens 6000 -o plain
+1796019935.881182331	I2	0	1467	1467	probe search "historyGo" packages --exact --allow-tests --dry-run -o plain
+1796019940.341489416	I2	0	3885	3885	probe extract packages/common/src/location/platform_location.ts:64 packages/common/src/location/platform_location.ts:188 packages/common/src/location/location.ts:209 packages/router/src/statemanager/state_manager.ts:290 packages/common/testing/src/mock_platform_location.ts:354 -o plain
+1796019940.818273457	I2	0	23841	23841	probe search "extends PlatformLocation|implements PlatformLocation|PlatformLocation," packages --allow-tests --dry-run -o plain
+1796019958.303562665	I2	0	6450	6450	probe extract packages/platform-server/src/location.ts packages/common/src/location/platform_location.ts:13 packages/common/src/location/platform_location.ts:85 -o plain
+1796019958.445407080	I2	0	249	249	probe search "class \w+ (extends|implements) (PlatformLocation|BrowserPlatformLocation|ServerPlatformLocation|MockPlatformLocation)" packages --exact --dry-run -o plain
+1796019962.940524197	I2	0	2290	2290	probe search "PlatformLocation" packages --exact --dry-run -o plain --max-results 400 -i *spec* -i *test*
+1796019963.229853483	I2	0	4636	4636	probe extract packages/common/src/location/location_strategy.ts:185 packages/common/src/location/hash_location_strategy.ts:105 packages/common/src/location/location_strategy.ts:48 packages/common/src/location/navigation_adapter_for_location.ts -o plain
+1796019968.705467783	I2	0	9930	9930	probe extract packages/platform-server/src/server.ts:41 packages/common/src/location/platform_location.ts:99 packages/common/testing/src/mock_platform_location.ts:113 packages/common/upgrade/src/location_upgrade_module.ts:117 packages/common/upgrade/src/location_shim.ts:62 -o plain
+1796019972.197574649	I2	0	377	377	probe search "implements PlatformLocation" packages --exact --allow-tests --dry-run -o plain
+1796019972.732292736	I2	0	3793	3793	probe search "ServerPlatformLocation" packages/platform-server/src --exact --max-tokens 1500 -o plain
+1796019975.044711017	I2	0	306	306	probe search "extends PlatformLocation" packages --exact --allow-tests --dry-run -o plain

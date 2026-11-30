@@ -1,0 +1,12 @@
+1796020058.252668349	A2	0	706	706	tilth DisabledLocalMetadataReaders
+1796020061.003775593	A2	0	1477	1477	tilth LocalMetadataReaderOrder
+1796020061.409587209	A2	0	93	93	tilth LibraryOptions.cs --section 85-125
+1796020065.170188504	A2	0	751	751	tilth MediaBrowser.Model/Configuration/LibraryOptions.cs --section 85-100
+1796020065.332215206	A2	0	9678	9678	tilth MediaBrowser.Providers/Manager/ProviderManager.cs --section 440-640
+1796020068.977024562	A2	0	1329	1329	tilth MediaBrowser.Providers/Manager/ProviderManager.cs --section 636-670
+1796020069.228440295	A2	0	2616	2616	tilth DisabledSubtitleFetchers
+1796020069.496223810	A2	0	1409	1409	tilth DisabledMediaSegmentProviders
+1796020075.824460844	A2	0	464	464	tilth Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs --section 55-60
+1796020075.953097153	A2	0	1051	1051	tilth MediaBrowser.Providers/Subtitles/SubtitleManager.cs --section 76-95
+1796020076.077876532	A2	0	1719	1719	tilth IsMetadataFetcherEnabled
+1796020079.448904076	A2	0	2099	2099	tilth MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs --section 24-72

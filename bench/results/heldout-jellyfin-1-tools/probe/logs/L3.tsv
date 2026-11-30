@@ -1,0 +1,4 @@
+1796020140.355570125	L3	0	386	386	probe search "series timer keep up to date delete older recordings KeepUpTo" Emby.Server.Implementations/LiveTv --max-tokens 3000
+1796020142.588411434	L3	0	1577	1577	probe search "KeepUpTo" --max-tokens 3000 --dry-run
+1796020145.046320044	L3	0	19281	19281	probe search "KeepUpTo" src/Jellyfin.LiveTv --max-tokens 6000 --no-merge
+1796020147.399886847	L3	0	6705	6705	probe extract src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:640-740 src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:300-370 -o plain

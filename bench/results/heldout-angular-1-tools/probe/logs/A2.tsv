@@ -1,0 +1,9 @@
+1796019922.382714504	A2	0	18261	18261	probe search "setDisabledState" packages/forms/src --max-tokens 6000
+1796019925.715900078	A2	0	37508	30000	probe extract packages/forms/src/directives/control_value_accessor.ts packages/forms/src/directives/radio_control_value_accessor.ts packages/forms/src/directives/select_control_value_accessor.ts packages/forms/src/directives/select_multiple_control_value_accessor.ts packages/forms/src/directives/default_value_accessor.ts --format plain
+1796019929.391367419	A2	0	2939	2939	probe search "implements ControlValueAccessor|extends BuiltInControlValueAccessor|extends BaseControlValueAccessor|ControlValueAccessor =" packages/forms --files-only --max-results 40
+1796019929.946853130	A2	0	6447	6447	probe extract packages/forms/src/directives/checkbox_value_accessor.ts packages/forms/src/directives/number_value_accessor.ts packages/forms/src/directives/range_value_accessor.ts --format plain
+1796019933.868024499	A2	0	20099	20099	probe search "setDisabledState|ControlValueAccessor" packages/forms/signals --max-tokens 5000 --no-merge
+1796019935.013008459	A2	0	15581	15581	probe search "SelectMultipleControlValueAccessor setDisabledState writeValue registerOnChange" packages/forms/src/directives/select_multiple_control_value_accessor.ts --max-tokens 3500 --no-merge
+1796019939.924805602	A2	0	4582	4582	probe search "setDisabledState" packages/forms --dry-run --no-merge --max-results 60
+1796019941.920917201	A2	0	296	296	probe search "export class SelectMultipleControlValueAccessor extends BuiltInControlValueAccessor" packages/forms/src/directives/select_multiple_control_value_accessor.ts --exact --dry-run --no-merge
+1796019944.867793398	A2	0	5003	5003	probe extract packages/forms/src/directives/select_multiple_control_value_accessor.ts:90 --format plain

@@ -1,0 +1,14 @@
+1796020058.149916782	L2	0	3532	3532	tilth RemoteClientBitrateLimit
+1796020058.895010896	L2	0	4441	4441	tilth IsInLocalNetwork
+1796020061.233457334	L2	0	6135	6135	tilth Jellyfin.Api/Helpers/MediaInfoHelper.cs --section 440-570
+1796020061.501242937	L2	0	4397	4397	tilth src/Jellyfin.Networking/Manager/NetworkManager.cs --section 940-1035
+1796020064.858228910	L2	0	2189	2189	tilth src/Jellyfin.Networking/Manager/NetworkManager.cs --section 1032-1075
+1796020064.999359946	L2	0	1220	1220	tilth GetMaxBitrate --scope Jellyfin.Api
+1796020065.167943401	L2	0	1325	1325	tilth TrustAllIPv6Interfaces --scope src/Jellyfin.Networking
+1796020068.909792112	L2	0	1371	1371	tilth _lanSubnets --scope src/Jellyfin.Networking
+1796020069.180045157	L2	0	759	759	tilth src/Jellyfin.Networking/Manager/NetworkManager.cs --section 120-135
+1796020069.347504049	L2	0	1933	1933	tilth Jellyfin.Api/Helpers/MediaInfoHelper.cs --section 240-280
+1796020071.803637140	L2	0	3007	3007	tilth src/Jellyfin.Networking/Manager/NetworkManager.cs --section 295-350
+1796020071.923350009	L2	0	2693	2693	tilth src/Jellyfin.Networking/Manager/NetworkManager.cs --section 1235-1272
+1796020075.299551701	L2	0	732	732	tilth TryParseToSubnets --scope src/Jellyfin.Networking --expand=1
+1796020079.400339307	L2	0	2130	2130	tilth TryParseToSubnets --scope MediaBrowser.Common --expand=1

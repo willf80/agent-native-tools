@@ -1,0 +1,5 @@
+1796020057.860449112	L3	0	84	84	tilth keepUpTo
+1796020058.050139307	L3	0	2100	2100	tilth KeepUpTo --glob "*.cs"
+1796020060.547153651	L3	0	3824	3824	tilth src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs --section 640-740
+1796020060.710737393	L3	0	6551	6551	tilth EnforceKeepUpTo --callers
+1796020062.539760900	L3	0	1354	1354	tilth src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs --section 730-770

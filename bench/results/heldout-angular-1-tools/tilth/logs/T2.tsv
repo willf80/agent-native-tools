@@ -1,0 +1,12 @@
+1796019838.691955173	T2	0	1209	1209	tilth grok NavigationCancellationCode --scope packages/router/src
+1796019839.189073394	T2	0	3426	3426	tilth RedirectRequest --scope packages/router/src --expand=3
+1796019842.169907455	T2	0	5786	5786	tilth navigation_transition.ts --scope packages/router/src --section 880-1000
+1796019842.505202622	T2	0	3008	3008	tilth router.ts --scope packages/router/src --section 195-250
+1796019842.723934909	T2	0	8536	8536	tilth isUrlTree --scope packages/router/src --expand=4
+1796019845.443567624	T2	0	4265	4265	tilth checkGuards --scope packages/router/src --expand=2
+1796019845.816351643	T2	0	4505	4505	tilth router.ts --scope packages/router/src --section 595-712
+1796019848.636183481	T2	0	2831	2831	tilth navigation_transition.ts --scope packages/router/src --section 640-700
+1796019848.819556576	T2	0	1176	1176	tilth operators/check_guards.ts --scope packages/router/src --section 149-172
+1796019848.965389261	T2	0	1980	1980	tilth handleNavigationRequest --scope packages/router/src --expand=1
+1796019852.187007562	T2	0	4703	4703	tilth replaceUrl --scope packages/router/src/statemanager --expand=2
+1796019852.487791888	T2	0	1542	1542	tilth navigation_transition.ts --scope packages/router/src --section 455-475

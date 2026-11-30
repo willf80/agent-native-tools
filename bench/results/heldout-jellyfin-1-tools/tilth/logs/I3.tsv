@@ -1,0 +1,10 @@
+1796020059.102409066	I3	0	3482	3482	tilth grok GetExtraInfo
+1796020061.277030062	I3	0	8036	8036	tilth GetExtraInfo --callers --full
+1796020065.868863836	I3	0	18207	18207	tilth TryGetExtraTypeForOwner --callers --full
+1796020066.431822564	I3	0	71844	30000	tilth VideoResolver.Resolve --callers --full --glob "!tests/**"
+1796020072.570854943	I3	0	708	708	tilth ResolveFile --callers --glob "!tests/**" --budget 3000
+1796020072.773353791	I3	0	3870	3870	tilth ResolveDirectory --callers --glob "!tests/**" --budget 3000
+1796020074.889600657	I3	0	3700	3700	tilth VideoListResolver --glob "!tests/**" --budget 2500
+1796020079.936612466	I3	0	1109	1109	tilth _videoListResolver --scope Emby.Server.Implementations --budget 3000 --expand=3
+1796020081.693501298	I3	0	2250	2250	tilth Emby.Server.Implementations/Library/Resolvers/Movies/MovieResolver.cs --section 255-300
+1796020084.849089905	I3	0	2143	2143	tilth "VideoResolver.Resolve" --glob "!tests/**" --budget 3000

@@ -1,0 +1,10 @@
+1796019923.535911909	A1	1	146	146	probe search "skipTemplateCodegen skipMetadataEmit" packages --max-tokens 6000 --allow-tests
+1796019955.809809474	A1	0	5900	5900	probe search "skipTemplateCodegen" packages/compiler-cli/src --exact --max-tokens 5000 --allow-tests
+1796019958.083444771	A1	0	169	169	probe search "EmitFlags emitFlags" packages --exact --max-tokens 8000 --allow-tests --dry-run
+1796019960.748895845	A1	0	1201	1201	probe search "emitFlags" packages --exact --max-tokens 8000 --allow-tests --dry-run
+1796019961.265625221	A1	0	585	585	probe search "skipMetadataEmit" packages --exact --max-tokens 4000 --allow-tests --dry-run
+1796019963.587250403	A1	0	5189	5189	probe extract packages/compiler-cli/src/ngtsc/program.ts:278 packages/compiler-cli/src/transformers/api.ts:129 packages/compiler-cli/src/transformers/api.ts:169 --format plain
+1796019966.016322279	A1	0	3856	3856	probe extract packages/compiler-cli/src/main.ts:150 packages/compiler-cli/src/perform_compile.ts:330 packages/compiler-cli/src/ngtsc/transform/src/declaration.ts:199 packages/compiler-cli/src/ngtsc/annotations/component/src/handler.ts:2395 --format plain
+1796019968.303276893	A1	1	215	215	probe search "api\.EmitFlags\.(Metadata|Codegen|DTS)|EmitFlags\.(Metadata|Codegen)" packages --allow-tests --dry-run
+1796020001.029499559	A1	0	2596	2596	probe search "EmitFlags.Metadata" packages/compiler-cli packages/bazel packages/compiler --exact --allow-tests --max-tokens 3000
+1796020001.333116421	A1	0	2595	2595	probe search "EmitFlags.Codegen" packages/compiler-cli --exact --allow-tests --max-tokens 3000

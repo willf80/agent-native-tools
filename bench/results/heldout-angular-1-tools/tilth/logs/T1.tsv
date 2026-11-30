@@ -1,0 +1,16 @@
+1796019838.443976895	T1	0	2120	2120	tilth grok notifyClientsAboutUnrecoverableState --scope packages/service-worker
+1796019838.791854448	T1	0	1442	1442	tilth UNRECOVERABLE_STATE --scope packages/service-worker
+1796019841.934480657	T1	0	4043	4043	tilth worker/src/driver.ts --section 560-640 --scope packages/service-worker
+1796019842.202764530	T1	0	1234	1234	tilth src/update.ts --section 60-90 --scope packages/service-worker
+1796019842.548243537	T1	0	1846	1846	tilth grok safeFetch --scope packages/service-worker/worker/src
+1796019845.637779701	T1	REFUSED	0	0	isUnrecoverableState --scope packages/service-worker
+1796019845.824692921	T1	0	6918	6918	tilth assets.ts --section 120-257 --scope packages/service-worker/worker/src
+1796019846.075029346	T1	0	1665	1665	tilth grok eventsOfType --scope packages/service-worker/src
+1796019849.124111433	T1	0	3623	3623	tilth assets.ts --section 300-364 --scope packages/service-worker/worker/src
+1796019849.405992269	T1	0	3041	3041	tilth low_level.ts --section 141-213 --scope packages/service-worker/src
+1796019849.675112037	T1	0	760	760	tilth SwUnrecoverableStateError --scope packages/service-worker/worker
+1796019853.253270497	T1	0	5134	5134	tilth assets.ts --section 386-467 --scope packages/service-worker/worker/src
+1796019853.415040777	T1	0	783	783	tilth error.ts --section 1-30 --scope packages/service-worker/worker/src
+1796019853.603786287	T1	0	5137	5137	tilth app-version.ts --section 90-200 --scope packages/service-worker/worker/src
+1796019856.423589074	T1	0	968	968	tilth assets.ts --section 366-384 --scope packages/service-worker/worker/src
+1796019856.611410523	T1	0	257	257	tilth low_level.ts --section 96-102 --scope packages/service-worker/src

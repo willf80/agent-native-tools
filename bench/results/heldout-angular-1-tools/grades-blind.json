@@ -1,0 +1,320 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with matching functions and line ranges (readConfiguration, main -> performCompilation -> program.emit, NgtscProgram.emit testing only I18nBundle and JS, Codegen/Metadata never tested); nothing contradicts the reference."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead module, on_property patch via propertyDescriptorPatch on WebSocket.prototype (browser.ts:81-83) and EventTarget patch are all given with the reference locations; the remark about the legacy Safari fallback is unverifiable, not an error."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "missing",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "States that only three classes extend or implement PlatformLocation, whereas the reference lists four (FakeNavigationPlatformLocation is omitted and its historyGo at lines 354-356 is attributed to MockPlatformLocation)."
+  ],
+  "note": "FakeNavigationPlatformLocation is never named, so key point 3 is only half covered; I hesitated between 'missing' and 'wrong' for it and applied 'missing' (the answer does not say that class fails, it overlooks it) while recording the wrong class count as an extra error."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step of the reference chain is present with matching locations (prioritizedGuardValue/guardsResult, redirectingNavigationError, NavigationCancel + RedirectRequest in catchError, scheduleNavigation, replaceUrl rule, promise hand-over); the extra state-manager details are unverifiable, not contradictory."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are given with the right functions and lines; for key point 5 the answer names BROWSER_MODULE_PROVIDERS at browser.ts:266-267 and BrowserModule but not bootstrapApplication, which I accepted since the central claim and main location are there."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The full worker-to-page chain matches the reference (404 on hashed URL -> SwUnrecoverableStateError, Driver.handleFetch catch, postMessage only to clients on the broken version, NgswCommChannel/eventsOfType, SwUpdate.unrecoverable) with matching line numbers."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are present (R3Injector.get, injectableDefInScope, INJECTOR_SCOPE read in the constructor, createPlatformInjector, BROWSER_MODULE_PROVIDERS, 'any' matches every injector); line numbers are approximate but close, and bootstrapApplication is not mentioned for key point 5, accepted as for the other label."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Seven accessors, the shared base implementation, the single Radio override and the two guards in shared.ts are all given; the answer names the guarding function setUpControlValueAccessor where the reference says setUpControl, which I accepted because the file, line area and the optional call itself match."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The three breaking classes with the correct missing members, the two classes that keep compiling and the MockAnimationPlayer case are all stated with the reference line numbers."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four classes are classified correctly with matching locations, the optional call sites keep compiling, and the server no-op explanation (implements, not extends) matches the reference."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six stages (registration, server recording and key, script embedding, read-back, serving from cache, switch-off at whenStable) match the reference; approximate line numbers are within a few lines."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points are covered; I hesitated on key point 3 because the answer shows performCompilation -> program.emit but explicitly declines to analyse the main.ts hop (it only lists the main.ts lines that reference emitFlags), and I counted it as right since the downstream travel to program.emit and its location are given."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both breaking sites (assertNever switch, enum-to-literal-union assignments at all three line groups), the Object.values-based validation and the out-of-sync preprocessor copy are stated; api.ts line numbers are off by about 14 lines, which I treated as a small difference."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are given with exact locations; I hesitated over the claim that a case-insensitive search for 'websocket' only hits websocket.ts, two test files and the changelog (the reference also lists WebSocket.spec.ts and zone.configurations.api.ts), and treated it as an incomplete enumeration rather than a contradicting statement."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "CLI default 'warning', plugin default 'error', decision in translate() via diagnostics.add, original message parts emitted, and the forced 'ignore' for the source-locale copy are all present; the file of Diagnostics.add is not cited but its behaviour is described."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six stages are given with line numbers matching the reference; the SHA-256 remark about generateHash is an unverifiable extra detail."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points are covered; I hesitated on key point 2 because the answer gives the href mapping (URL on a, RESOURCE_URL on link/base, NONE elsewhere) only through 'domSchema' without naming the compiler's dom_security_schema.ts or DomElementSchemaRegistry.securityContext, and I counted it as right since the central claim is stated."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Compile-time context computation, the schema table, resolveSanitizers choosing sanitizeUrlOrResourceUrl, the runtime dispatch in getUrlSanitizer and the tag/property passed from shared.ts:311 are all present; some line ranges are wider than the reference but point at the same functions."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are right (key point 2 lists four of the six assignment sites and omits the per-check overrides at 1218-1223); I hesitated over the hedged claim that ngp_test_driver.ts 'probably' breaks too, which the reference does not list, and treated it as an unverified extra detail on test-support code rather than an error."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain matches the reference; a few line numbers are approximate (the fetchAndCacheOnce call is placed near line 190 instead of 168) but functions and files are correct."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with the reference locations, including Diagnostics.add, the exit code rule and the source-locale 'ignore' options."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step of the reference chain is present with matching line numbers; additional details on handleNavigationRequest and the state managers do not contradict the reference."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Seven accessors with their base classes, the base implementation, the Radio override (226-253) and the guards in shared.ts are all given with matching lines; as for the other label, the guarding function is named setUpControlValueAccessor instead of setUpControl, accepted because location and code match."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "missing",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "States that triggerCallback is never the missing member and that only NoopAnimationPlayer and TransitionAnimationPlayer fail (five implementing classes in total), whereas the reference has RendererAnimationPlayer failing on both beforeDestroy and triggerCallback."
+  ],
+  "note": "RendererAnimationPlayer is not mentioned at all, so one of the three breaking classes is missing and the summary claim about triggerCallback is false; I hesitated between 'missing' and 'wrong' for key point 1 and applied 'missing' plus an extra error, the other four key points being right."
+ }
+]

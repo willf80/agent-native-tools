@@ -1,0 +1,13 @@
+1796019924.225709632	A3	0	1765	1765	probe search "WebSocket" packages/zone.js/lib --max-tokens 3000 -f
+1796019924.923677008	A3	0	3283	3283	probe search "patchWebSocket OR websocket" packages --allow-tests -f --max-results 40
+1796019932.575681937	A3	0	2672	2672	probe extract packages/zone.js/lib/browser/websocket.ts
+1796019932.993426063	A3	0	303	303	probe search "browser/websocket" packages/zone.js --allow-tests --exact --max-tokens 3000
+1796019933.404397521	A3	0	2155	2155	probe search "eventTargetPatch WebSocket" packages/zone.js/lib/browser/browser.ts packages/zone.js/lib/common/events.ts --max-tokens 4000
+1796019938.223829345	A3	0	1742	1742	probe search "WebSocket" packages/zone.js/lib/browser/property-descriptor.ts packages/zone.js/lib/browser/event-target.ts packages/zone.js/lib/common/events.ts packages/zone.js/lib/common/utils.ts --exact --max-tokens 5000
+1796019938.580153032	A3	0	147	147	probe search "websocket\x27" packages/zone.js --allow-tests -l ts --exact --max-tokens 2000
+1796019938.928376984	A3	0	128	128	probe search "WebSocket" packages/zone.js/lib/BUILD.bazel packages/zone.js/BUILD.bazel packages/zone.js/test/BUILD.bazel packages/zone.js/test/browser_entry_point.ts packages/zone.js/test/main.ts --exact --max-tokens 3000
+1796019944.368973283	A3	0	145	145	probe search "browser/websocket OR ./websocket" packages --allow-tests --exact --max-tokens 2000
+1796019945.289996460	A3	0	883	883	probe search "WebSocket" packages/zone.js/test/browser/WebSocket.spec.ts --allow-tests --exact --max-tokens 2500
+1796019945.649304657	A3	0	1567	1567	probe search "WebSocket" packages/zone.js --allow-tests --exact --dry-run --max-results 40
+1796019950.979836689	A3	0	2064	2064	probe search "propertyDescriptorPatch" packages/zone.js/lib --exact --max-tokens 2500
+1796019951.370104761	A3	0	1324	1324	probe extract packages/zone.js/lib/browser/event-target.ts#eventTargetPatch

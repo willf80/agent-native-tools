@@ -1,0 +1,13 @@
+1796020058.765501283	T3	0	521	521	tilth datadir --scope . --glob "*.cs"
+1796020061.206968149	T3	0	2967	2967	tilth Jellyfin.Server/StartupOptions.cs --section 1-60
+1796020061.541170803	T3	0	1316	1316	tilth DataDir --glob "*.cs" --expand=3
+1796020064.577163498	T3	0	5987	5987	tilth Jellyfin.Server/Helpers/StartupHelpers.cs --section 70-200
+1796020064.707093050	T3	0	5296	5296	tilth DatabaseConfigurationOptions --glob "*.cs" --expand=2
+1796020067.124218020	T3	0	7132	7132	tilth Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs --section 22-149
+1796020067.244839689	T3	0	5234	5234	tilth src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs --section 22-110
+1796020070.956527058	T3	0	1532	1532	tilth DataPath --glob "*ApplicationPaths.cs" --expand=3
+1796020071.118271955	T3	0	998	998	tilth CreateApplicationPaths --glob "*.cs" --expand=0
+1796020073.509804371	T3	0	2925	2925	tilth Emby.Server.Implementations/AppBase/BaseApplicationPaths.cs --section 24-95
+1796020073.632626291	T3	0	7465	7465	tilth Jellyfin.Server/Program.cs --section 70-200
+1796020076.613160390	T3	0	1865	1865	tilth AddJellyfinDbContext --glob "*.cs" --expand=0
+1796020076.813067816	T3	0	1329	1329	tilth GetConfigurationFile --glob "*.cs" --expand=2

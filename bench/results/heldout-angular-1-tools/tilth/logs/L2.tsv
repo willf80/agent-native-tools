@@ -1,0 +1,16 @@
+1796019838.565079597	L2	2	42	42	tilth grok getNullInjectorDef --scope packages/core/src/di
+1796019838.906081410	L2	0	821	821	tilth injectableDefInScope --scope packages/core/src/di
+1796019841.767726158	L2	0	2959	2959	tilth r3_injector.ts --scope packages/core/src/di --section 194-260
+1796019841.983249364	L2	0	3323	3323	tilth r3_injector.ts --scope packages/core/src/di --section 340-400
+1796019842.305843692	L2	0	1356	1356	tilth r3_injector.ts --scope packages/core/src/di --section 540-575
+1796019845.510973005	L2	0	818	818	tilth "scopes" --scope packages/core/src/di --glob "*.ts" --expand=0
+1796019845.759986737	L2	0	1997	1997	tilth "INJECTOR_SCOPE" --scope packages/core/src --glob "!*.spec.ts" --expand=0
+1796019849.331836359	L2	0	808	808	tilth scope.ts --scope packages/core/src/di --full
+1796019849.665800346	L2	0	643	643	tilth platform.ts --scope packages/core/src/platform --section 90-105
+1796019849.840872115	L2	2	145	145	tilth "APP_ROOT_SCOPE\|ɵINJECTOR_SCOPE\|INJECTOR_SCOPE" --scope packages --glob "*.ts" --glob "!*.spec.ts" --expand=0
+1796019850.002908464	L2	0	1210	1210	tilth create_injector.ts --scope packages/core/src/di --section 30-60
+1796019853.138511014	L2	0	2912	2912	tilth "INJECTOR_SCOPE" --scope packages --glob "!*.spec.ts" --expand=0
+1796019856.470021069	L2	0	982	982	tilth browser.ts --scope packages/platform-browser/src --section 264-284
+1796019856.645875579	L2	0	604	604	tilth "environment" --scope packages/core/src/di --glob "r3_injector.ts" --expand=0
+1796019859.375687066	L2	0	3169	3169	tilth "'environment'" --scope packages/core/src --glob "!*.spec.ts" --expand=0
+1796019861.685661991	L2	0	1151	1151	tilth ng_module_ref.ts --scope packages/core/src/render3 --section 119-149

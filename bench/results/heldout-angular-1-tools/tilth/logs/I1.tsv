@@ -1,0 +1,15 @@
+1796019838.357261512	I1	0	18253	18253	tilth DiagnosticCategoryLabel --scope packages --full
+1796019838.662053678	I1	0	13422	13422	tilth defaultCategory --scope packages --glob "!*.spec.ts" --full
+1796019843.852272881	I1	0	939	939	tilth packages/compiler-cli/src/ngtsc/typecheck/extended/src/extended_template_checker.ts --section 108-130
+1796019844.035345095	I1	0	1077	1077	tilth packages/compiler-cli/src/ngtsc/core/src/compiler.ts --section 1815-1835
+1796019844.193344743	I1	0	805	805	tilth packages/compiler-cli/preprocessor/src/compiler_options.ts --section 10-24
+1796019844.371410297	I1	0	1209	1209	tilth packages/compiler-cli/preprocessor/src/compiler_options.ts --section 160-185
+1796019844.533339885	I1	0	909	909	tilth packages/compiler-cli/preprocessor/src/extended_diagnostics/extended_template_checker.ts --section 145-170
+1796019850.528229800	I1	0	2481	2481	tilth packages/compiler-cli/src/ngtsc/core/src/compiler.ts --section 1125-1168
+1796019850.775902555	I1	0	1285	1285	tilth packages/compiler-cli/src/ngtsc/core/src/compiler.ts --section 1835-1862
+1796019851.024971829	I1	0	751	751	tilth packages/core/schematics/ng-generate/cleanup-unused-imports/unused_imports_migration.ts --section 66-80
+1796019854.228382657	I1	0	3010	3010	tilth controlFlowPreventingContentProjection --scope packages --glob "!*spec.ts" --expand=0
+1796019858.090519933	I1	0	1270	1270	tilth packages/compiler/src/typecheck/api.ts --section 240-275
+1796019862.922139254	I1	0	2777	2777	tilth NgpCompilerOptions --scope packages --glob "!*spec.ts" --expand=0
+1796019864.851964978	I1	0	2708	2708	tilth NgpCompilerOptions --scope packages/compiler-cli/src/ngtsc --expand=3
+1796019868.122027155	I1	0	1787	1787	tilth packages/compiler-cli/src/ngtsc/testing/src/ngp_test_driver.ts --section 520-552

@@ -1,0 +1,11 @@
+1796020137.241787352	A2	0	4515	4515	probe search "DisabledLocalMetadataReaders LocalMetadataReaderOrder" . --max-tokens 3000 --allow-tests -o plain
+1796020143.776052956	A2	0	4982	4982	probe extract MediaBrowser.Providers/Manager/ProviderManager.cs:525-640 -o plain
+1796020144.128060027	A2	0	376	376	probe search "DisabledLocalMetadataReaders" . --exact --max-tokens 4000 --allow-tests --dry-run -o plain
+1796020148.584256119	A2	0	271	271	probe search "DisabledSubtitleFetchers DisabledMediaSegmentProviders DisabledLyricFetchers DisabledMetadataFetchers DisabledImageFetchers DisabledMetadataSavers" . --exact --max-tokens 4000 --dry-run -o plain
+1796020148.895670499	A2	0	1532	1532	probe extract MediaBrowser.Providers/Manager/ProviderManager.cs:640-680 -o plain
+1796020152.131639520	A2	0	1330	1330	probe search "DisabledSubtitleFetchers|DisabledMediaSegmentProviders|DisabledLyricFetchers|DisabledImageFetchers|DisabledMetadataFetchers|DisabledMetadataSavers" . --max-tokens 6000 --dry-run -o plain
+1796020170.352024926	A2	0	11552	11552	probe search "ILocalMetadataProvider GetMetadataProviders" MediaBrowser.Providers/Manager --max-tokens 5000 -o plain
+1796020174.222073319	A2	0	4851	4851	probe extract MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:40-110 MediaBrowser.Providers/Lyric/LyricManager.cs:85-115 MediaBrowser.Providers/Manager/ProviderManager.cs:405-440 -o plain
+1796020174.376571549	A2	0	218	218	probe search "DisabledSubtitleFetchers|DisabledMediaSegmentProviders|DisabledLyricFetchers" . --exact --max-tokens 1 --dry-run --allow-tests -o plain
+1796020177.487254143	A2	0	4284	4284	probe search "DisabledSubtitleFetchers" . --max-tokens 1500 --allow-tests -o plain -l cs
+1796020186.521329713	A2	0	1384	1384	probe extract MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:20-47 -o plain

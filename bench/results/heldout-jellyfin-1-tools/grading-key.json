@@ -1,0 +1,98 @@
+{
+ "R01": {
+  "condition": "tilth",
+  "id": "L3"
+ },
+ "R02": {
+  "condition": "probe",
+  "id": "A2"
+ },
+ "R03": {
+  "condition": "probe",
+  "id": "T2"
+ },
+ "R04": {
+  "condition": "tilth",
+  "id": "T2"
+ },
+ "R05": {
+  "condition": "tilth",
+  "id": "A2"
+ },
+ "R06": {
+  "condition": "tilth",
+  "id": "A1"
+ },
+ "R07": {
+  "condition": "tilth",
+  "id": "I2"
+ },
+ "R08": {
+  "condition": "probe",
+  "id": "L1"
+ },
+ "R09": {
+  "condition": "probe",
+  "id": "L3"
+ },
+ "R10": {
+  "condition": "tilth",
+  "id": "I1"
+ },
+ "R11": {
+  "condition": "probe",
+  "id": "T1"
+ },
+ "R12": {
+  "condition": "tilth",
+  "id": "L1"
+ },
+ "R13": {
+  "condition": "tilth",
+  "id": "T1"
+ },
+ "R14": {
+  "condition": "tilth",
+  "id": "T3"
+ },
+ "R15": {
+  "condition": "tilth",
+  "id": "I3"
+ },
+ "R16": {
+  "condition": "probe",
+  "id": "A3"
+ },
+ "R17": {
+  "condition": "probe",
+  "id": "T3"
+ },
+ "R18": {
+  "condition": "probe",
+  "id": "I1"
+ },
+ "R19": {
+  "condition": "probe",
+  "id": "I3"
+ },
+ "R20": {
+  "condition": "tilth",
+  "id": "A3"
+ },
+ "R21": {
+  "condition": "tilth",
+  "id": "L2"
+ },
+ "R22": {
+  "condition": "probe",
+  "id": "A1"
+ },
+ "R23": {
+  "condition": "probe",
+  "id": "L2"
+ },
+ "R24": {
+  "condition": "probe",
+  "id": "I2"
+ }
+}

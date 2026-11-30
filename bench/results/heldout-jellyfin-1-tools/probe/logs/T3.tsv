@@ -1,0 +1,12 @@
+1796020138.840551428	T3	0	905	905	probe search "datadir" Jellyfin.Server --max-tokens 4000 --allow-tests -l cs
+1796020140.148395743	T3	0	8477	8477	probe search "DatabaseConfigurationOptions jellyfin.db DefaultDatabaseProvider SqliteConnection DataSource" Jellyfin.Server.Implementations Jellyfin.Database --max-tokens 4000 -l cs
+1796020147.271730399	T3	0	3986	3986	probe extract Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:73-190 -o plain
+1796020147.708753278	T3	0	176	176	probe search "DataDir" Jellyfin.Server/Program.cs Jellyfin.Server/Helpers Jellyfin.Server/CoreAppHost.cs Emby.Server.Implementations/ServerApplicationPaths.cs --max-tokens 3000 -l cs -o plain
+1796020148.011717665	T3	0	298	298	probe search "jellyfin.db" Jellyfin.Database --max-tokens 3000 -l cs -o plain
+1796020151.953917672	T3	0	19996	19996	probe search "DataDir" . --max-tokens 4000 -l cs -o plain --no-merge -i "*Tests*"
+1796020155.779734346	T3	0	19745	19745	probe search "SqliteDatabaseProvider Initialise Data Source jellyfin.db" . --max-tokens 4000 -l cs -o plain --no-merge -i "*Tests*"
+1796020170.508820706	T3	0	6259	6259	probe extract src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:1-130 -o plain
+1796020170.683279197	T3	0	3247	3247	probe extract Jellyfin.Server/Helpers/StartupHelpers.cs:70-90 Jellyfin.Server/Helpers/StartupHelpers.cs:130-170 -o plain
+1796020170.834814462	T3	0	16848	16848	probe search "CreateApplicationPaths ServerApplicationPaths StartupOptions Parser ParseArguments" Jellyfin.Server/Program.cs --max-tokens 3500 -l cs -o plain --no-merge
+1796020174.566960593	T3	0	3578	3578	probe extract Emby.Server.Implementations/AppBase/BaseApplicationPaths.cs:20-80 Jellyfin.Server.Implementations/DbConfiguration/DatabaseConfigurationStore.cs:1-27 -o plain
+1796020174.707008975	T3	0	8663	8663	probe search "DataPath ProgramDataPath ServerApplicationPaths" Emby.Server.Implementations/ServerApplicationPaths.cs --max-tokens 1500 -l cs -o plain --no-merge

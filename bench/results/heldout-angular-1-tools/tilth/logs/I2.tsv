@@ -1,0 +1,12 @@
+1796019837.629003619	I2	0	12915	12915	tilth historyGo --scope packages --glob "!*.spec.ts" --full
+1796019842.145642936	I2	0	28723	28723	tilth "PlatformLocation" --scope packages --glob "!*.spec.ts" --full --budget 12000
+1796019847.015332181	I2	2	74	74	tilth platform-server/src/location.ts --section 60-125
+1796019847.658892796	I2	2	83	83	tilth common/src/location/platform_location.ts --section 180-195
+1796019847.902549328	I2	0	199	199	tilth "implements PlatformLocation|extends PlatformLocation|extends BrowserPlatformLocation|extends ServerPlatformLocation" --scope packages --glob "!*.spec.ts"
+1796019850.749376247	I2	0	2161	2161	tilth packages/platform-server/src/location.ts --section 60-125
+1796019851.005840719	I2	0	492	492	tilth packages/common/src/location/platform_location.ts --section 180-195
+1796019851.153183405	I2	0	1682	1682	tilth "PlatformLocation {" --scope packages --glob "!*.spec.ts"
+1796019857.181209040	I2	0	294	294	tilth packages/common/testing/src/mock_platform_location.ts --section 284-288
+1796019857.327725518	I2	0	290	290	tilth packages/common/testing/src/mock_platform_location.ts --section 352-358
+1796019857.467138878	I2	0	274	274	tilth packages/common/src/location/location_strategy.ts --section 183-188
+1796019857.630681398	I2	0	1274	1274	tilth packages/platform-server/src/location.ts --section 26-58

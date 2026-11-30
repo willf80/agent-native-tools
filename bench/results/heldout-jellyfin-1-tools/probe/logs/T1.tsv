@@ -1,0 +1,9 @@
+1796020138.281230853	T1	0	11451	11451	probe search "FileSystemWatcher LibraryMonitor" Emby.Server.Implementations --max-tokens 6000
+1796020142.529404592	T1	0	10115	10115	probe extract Emby.Server.Implementations/IO/LibraryMonitor.cs:374-470 Emby.Server.Implementations/IO/FileRefresher.cs --format plain
+1796020145.811648444	T1	0	1481	1481	probe search "LibraryMonitorDelay" MediaBrowser.Model MediaBrowser.Controller --max-tokens 1500 --format plain
+1796020146.231764180	T1	0	771	771	probe search "ChangedExternally" MediaBrowser.Controller/Entities --max-tokens 3000 --format plain
+1796020150.349236022	T1	0	2875	2875	probe search "RestartTimer OnTimerCallback GetAffectedBaseItem FindByPath ChangedExternally" Emby.Server.Implementations/IO/FileRefresher.cs --dry-run --no-merge
+1796020150.531072215	T1	0	9196	9196	probe search "QueueRefresh" Emby.Server.Implementations MediaBrowser.Providers --max-tokens 3500 --format plain
+1796020150.761172878	T1	0	9194	9194	probe search "ShouldIgnore IgnorePatterns" Emby.Naming MediaBrowser.Model MediaBrowser.Controller Emby.Server.Implementations/IO --max-tokens 2500 --format plain
+1796020154.515804452	T1	0	664	664	probe search "class IgnorePatterns ShouldIgnore" MediaBrowser.Controller/IO MediaBrowser.Model/IO Emby.Server.Implementations/IO --max-tokens 2000 --format plain -l cs
+1796020154.891807026	T1	0	5984	5984	probe search "public void QueueRefresh" MediaBrowser.Providers/Manager --max-tokens 2500 --format plain

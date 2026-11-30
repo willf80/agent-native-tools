@@ -1,0 +1,11 @@
+1796019837.509689083	I3	0	1607	1607	tilth grok AnimationPlayer --scope packages/animations/src
+1796019840.146048405	I3	0	225	225	tilth "implements AnimationPlayer|extends NoopAnimationPlayer|extends AnimationGroupPlayer|extends WebAnimationsPlayer|extends .*Player\b" --scope packages/animations --glob "!*.spec.ts" --expand=0
+1796019843.393834979	I3	0	1894	1894	tilth "implements AnimationPlayer" --scope packages/animations --glob "!*.spec.ts" --expand=0
+1796019843.571842393	I3	0	596	596	tilth "extends NoopAnimationPlayer" --scope packages/animations --glob "!*.spec.ts" --expand=0
+1796019843.729098293	I3	0	3747	3747	tilth "AnimationPlayer {" --scope packages/animations --glob "!*.spec.ts" --expand=0
+1796019846.414513302	I3	0	2611	2611	tilth triggerCallback --scope packages/animations --glob "!*.spec.ts" --expand=0
+1796019846.602307620	I3	0	2112	2112	tilth beforeDestroy --scope packages/animations --glob "!*.spec.ts" --expand=0
+1796019852.036663321	I3	0	856	856	tilth packages/animations/browser/src/render/transition_animation_engine.ts --section 1631-1650
+1796019852.327177072	I3	0	2052	2052	tilth packages/animations/src/animation_builder.ts --section 158-234
+1796019852.634081907	I3	0	485	485	tilth packages/animations/browser/testing/src/mock_animation_driver.ts --section 85-92
+1796019852.810971761	I3	0	3112	3112	tilth packages/animations/browser/src/render/transition_animation_engine.ts --section 1650-1757

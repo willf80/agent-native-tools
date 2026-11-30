@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out.
+**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out. On TypeScript and C#, on 2026-11-30, `gx` did not do better than grep either, by criteria fixed before the run; and two existing tools made for agents, tilth and Probe, used between 1.4 and 2 times grep's search-related tokens on the same questions, for answers no better.
 
 Since 2026-11-30 the work has gone back to the base: cover everything agents use grep for, on any text file, before tuning anything (section 12). That is done for grep's own ground (section 12) and for three more languages (section 13); the comparison with grep on a repository that is not Rust is next.
 
@@ -182,6 +182,31 @@ That shows the implementation does what the spec says. Whether it helps an agent
 
 A structured answer parses every file it draws on. On a large repository that was seconds for a common name. [Spec 0007](docs/specs/0007-speed.md) does that work on several threads without changing a byte of any output: 24 commands on five repositories go from 63.7 s to 33.2 s on 2 cores, and `def` and `impls` on the largest repository use about 95 MB of memory where they used 850 MB. `callers` still holds about 1 GB there. Details in [`bench/analysis/speed/`](bench/analysis/speed/).
 
+### 15. Outside Rust: angular and jellyfin
+
+The first comparison on code that is not Rust, with criteria written and pushed before the run ([protocol](bench/protocol-three-terrains.md)): for `gx` if it has at least grep's exact answers and a cost at least 1.15 times lower, against if it has fewer exact answers or a higher cost. Twelve questions per repository, Claude Sonnet, blind grading.
+
+| | angular (TypeScript) | jellyfin (C#) |
+|---|---|---|
+| Exact answers of 12, grep / `gx` | 12 / 11 | 11 / 11 |
+| Tool calls, grep / `gx` | 66 / 57 | 56 / 61 |
+| Cost that counts calls, grep divided by `gx` | 1.02x | 0.87x |
+
+Both count against `gx`: one exact answer fewer on angular, a higher cost on jellyfin. Grep was not in difficulty: about five commands a question and nearly every answer exact. Details: [angular](bench/results/heldout-angular-1/README.md), [jellyfin](bench/results/heldout-jellyfin-1/README.md).
+
+### 16. Other tools made for agents
+
+Asked whether such tools exist, we had not looked. They do ([prior art](docs/prior-art.md)); the nearest are tilth and Probe, which return the code searched for and not only its place. We ran both on the same two repositories and questions, as commands, with their own help.
+
+| | grep | `gx` | tilth | Probe |
+|---|---|---|---|---|
+| Exact answers of 24 | 23 | 22 | 23 | 21 |
+| Tool calls | 122 | 118 | 283 | 247 |
+| Tokens attributable to search | 288,336 | 307,265 | 426,758 | 604,524 |
+| Duration | 892 s | 825 s | 1,009 s | 1,541 s |
+
+Neither does better than grep here: answers no better, 1.4 to 1.5 times the search tokens for tilth and about twice for Probe. Their subjects sent one command per call where grep's joined several, and received more text than they needed. Two limits matter: both tools are made to be used as MCP servers and were run as commands, and a model knows grep far better than it knows them. Details: [angular](bench/results/heldout-angular-1-tools/README.md), [jellyfin](bench/results/heldout-jellyfin-1-tools/README.md).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -196,7 +221,7 @@ The owner's order of work since 2026-11-30: cover what agents use these tools fo
 
 1. Cover grep's ground on any text file. Done: [spec 0004](docs/specs/0004-grep-perimeter.md) and [spec 0005](docs/specs/0005-no-silent-misreading.md).
 2. Structure for languages other than Rust. Done for TypeScript, JavaScript and C#: [spec 0006](docs/specs/0006-languages.md).
-3. A comparison with grep on a repository that is not Rust. Not run yet.
+3. A comparison with grep on repositories that are not Rust. Done on TypeScript and C#, with two other tools beside `gx` (sections 15 and 16). Still to run: text that is not code (documentation, configuration) and a repository of mixed languages, as the [protocol](bench/protocol-three-terrains.md) lists.
 4. Then optimise. Started with speed ([spec 0007](docs/specs/0007-speed.md)); the memory of `callers` is next. After the comparison: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
 
 ## Repository layout

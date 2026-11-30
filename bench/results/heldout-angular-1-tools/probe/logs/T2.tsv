@@ -1,0 +1,14 @@
+1796019924.203412617	T2	0	12735	12735	probe search "UrlTree redirect guard cancel navigation NavigationCancellationCode.Redirect" packages/router/src --max-tokens 6000
+1796019930.616367725	T2	0	2686	2686	probe extract packages/router/src/operators/check_guards.ts#checkGuards packages/router/src/operators/check_guards.ts#runCanActivate packages/router/src/operators/check_guards.ts#prioritizedGuardValue packages/router/src/operators/check_guards.ts#isRedirect
+1796019930.980784525	T2	0	8996	8996	probe search "RedirectRequest" packages/router/src --exact --max-tokens 5000
+1796019936.327765265	T2	0	180	180	probe search "isUrlTree redirectingNavigationError guardsResult" packages/router/src/navigation_transition.ts packages/router/src/operators/check_guards.ts packages/router/src/operators/prioritized_guard_value.ts --exact --max-tokens 4000
+1796019936.677427358	T2	0	290	290	probe extract packages/router/src/router.ts#scheduleNavigation
+1796019939.407924132	T2	0	657	657	probe search "redirectingNavigationError" packages/router/src/operators/check_guards.ts packages/router/src/navigation_transition.ts --no-merge --max-tokens 4000
+1796019939.978412459	T2	0	196	196	probe search "scheduleNavigation(" packages/router/src/router.ts --no-merge --max-tokens 5000
+1796019943.313293835	T2	0	3341	3341	probe extract packages/router/src/operators/check_guards.ts:271 packages/router/src/operators/prioritized_guard_value.ts packages/router/src/operators/check_guards.ts:90
+1796019943.652151936	T2	0	175	175	probe search "private scheduleNavigation promise resolve reject replaceUrl" packages/router/src/router.ts --exact --max-tokens 5000
+1796019947.162513849	T2	0	2333	2333	probe search "redirectIfUrlTree" packages/router/src/operators/check_guards.ts --exact --no-merge --max-tokens 3000
+1796019947.425456663	T2	134	101	101	probe query "scheduleNavigation($$$A) { $$$B }" packages/router/src/router.ts
+1796019950.675636088	T2	0	22552	22552	probe extract packages/router/src/navigation_transition.ts:640 packages/router/src/navigation_transition.ts:662 -c 12
+1796019951.091603320	T2	0	7725	7725	probe search "scheduleNavigation" packages/router/src/router.ts --exact --no-merge --max-tokens 4000
+1796019971.641869470	T2	0	4460	4460	probe search "replaceUrl" packages/router/src/statemanager packages/router/src/navigation_transition.ts packages/router/src/router.ts --exact --no-merge --max-tokens 5000

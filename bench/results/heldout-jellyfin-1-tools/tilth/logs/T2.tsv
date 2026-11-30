@@ -1,0 +1,14 @@
+1796020059.812782188	T2	0	2697	2697	tilth grok QuickConnectManager
+1796020060.101724903	T2	0	4747	4747	tilth Jellyfin.Api/Controllers/QuickConnectController.cs --full
+1796020062.863788884	T2	0	6174	6174	tilth Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs --section 55-200
+1796020063.046844362	T2	0	2993	2993	tilth AuthenticateWithQuickConnect --scope Jellyfin.Api --expand=2
+1796020065.983819711	T2	0	1198	1198	tilth AuthenticateDirect --scope Emby.Server.Implementations --expand=1
+1796020068.057415385	T2	0	6438	6438	tilth Emby.Server.Implementations/Session/SessionManager.cs --section 1690-1830
+1796020072.470116310	T2	0	1111	1111	tilth CreateDevice --scope Jellyfin.Server.Implementations --expand=1
+1796020072.637384201	T2	3	228	228	tilth Route --scope Jellyfin.Api/BaseJellyfinApiController.cs
+1796020075.045505938	T2	3	109	109	tilth AccessToken --scope Jellyfin.Database --glob "Device.cs"
+1796020075.183394713	T2	0	206	206	tilth Route --scope Jellyfin.Api --glob "BaseJellyfinApiController.cs"
+1796020077.393097090	T2	0	101	101	tilth AccessToken --scope Jellyfin.Data --glob "Device.cs" --expand=1
+1796020077.518779834	T2	0	669	669	tilth Route --scope Jellyfin.Api --glob "UserController.cs"
+1796020079.206360919	T2	0	1175	1175	tilth AccessToken --scope src --glob "Device.cs" --expand=1
+1796020080.812553092	T2	0	1109	1109	tilth src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/Security/Device.cs --section 18-40

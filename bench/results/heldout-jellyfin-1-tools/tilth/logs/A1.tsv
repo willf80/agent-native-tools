@@ -1,0 +1,10 @@
+1796020057.997551243	A1	0	500	500	tilth grok RestartRequired
+1796020059.725907261	A1	0	4509	4509	tilth RestartRequired --expand=3
+1796020061.639917960	A1	0	1061	1061	tilth grok SendRestartRequiredNotification
+1796020064.260539166	A1	0	1202	1202	tilth Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs
+1796020064.386172838	A1	0	3910	3910	tilth PendingRestartEventArgs --expand=2
+1796020066.228996124	A1	0	3881	3881	tilth HasPendingRestart --expand=6
+1796020068.598354185	A1	0	1165	1165	tilth Emby.Server.Implementations/ApplicationHost.cs --section 855-885
+1796020068.755816221	A1	0	6372	6372	tilth NotifyPendingRestart --callers
+1796020071.340084931	A1	0	1294	1294	tilth HasPendingRestartChanged
+1796020071.502513743	A1	0	715	715	tilth SendRestartRequiredNotification --callers

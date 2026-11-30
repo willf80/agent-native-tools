@@ -1,0 +1,170 @@
+[
+ {
+  "label": "R01",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with the right method, call site, skip conditions and both candidate sources (sort key, Skip(KeepUpTo - 1), deletion path). No statement contradicts the reference."
+ },
+ {
+  "label": "R02",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Correct 'never read' verdict, ProviderManager filtering and ordering all given. Hesitated on key point 4: DisabledMediaSegmentProviders is not mentioned and the subtitle/saver filters are named without being pinned; I applied the lenient reading (central claim plus BaseItemManager location given, 5 of 6 lists named)."
+ },
+ {
+  "label": "R03",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full flow is correct. Hesitated on key point 4: the answer names GetAuthorizationToken and CreateDevice(new Device(...)) and says the token is device.AccessToken, but does not say it is a GUID generated in the Device constructor; I counted the central claim and location as given. The 'DateAdded pushed back by one minute' wording was read as loose, not as contradicting the one-minute expiry."
+ },
+ {
+  "label": "R04",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every key point is stated with matching locations, including the GUID in the Device constructor and DeviceManager persistence. Only slips are line numbers a few lines off (e.g. the two dictionaries cited at 26-27), which I did not count; 'pushes the expiry back by one minute' was read as loose wording."
+ },
+ {
+  "label": "R05",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Verdict, ProviderManager filtering and ordering are correct with matching lines. Hesitated on key point 4: metadata savers and DisabledLyricFetchers are not mentioned (4 of 6 lists named, with BaseItemManager, SubtitleManager and MediaSegmentManager locations); I applied the same lenient reading as for the other label of this question."
+ },
+ {
+  "label": "R06",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The dead chain (sender, single caller, unpublished event type, subscriber-less C# event) and the SystemInfo polling route are all correct. Hesitated on key point 4: RestartRequiredMessage is identified as a mere definition, but the ServerRestarting/ServerShuttingDown messages of OnApplicationStopping are not mentioned; I counted it right on the half that is given."
+ },
+ {
+  "label": "R07",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Declaration, the two abstract bases, the single call site with LibraryOptions already in scope, IChannel and tests are all correct. Hesitated on key point 3: the text says '7 classes concrètes' but then lists all eight overrides with correct lines and counts 12 definitions; I graded on the enumeration."
+ },
+ {
+  "label": "R08",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Thresholds, defaults, short-video, unknown-runtime and audiobook rules all match the reference. Hesitated on key point 1: UpdatePlayState is located correctly but the SessionManager progress/stopped callers are not mentioned; I counted the central claim (where the rule lives) as given."
+ },
+ {
+  "label": "R09",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with matching lines; the first source names DeleteLibraryItemsForTimers only, which is enough for the key point. No contradiction with the reference."
+ },
+ {
+  "label": "R10",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Exactly the two failing statements, the three assignments that keep compiling, the unrelated same-named properties and all five GetNumberOfThreads callers are given. The absence of test references is not stated, which I did not treat as a missing key point."
+ },
+ {
+  "label": "R11",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Watcher, filters, refresher merging, 60 s debounce, item lookup and QueueRefresh are all correct. Hesitated on key point 6: the background drain by StartProcessingRefreshQueue is given, but the answer says it did not read the per-item processing, so RefreshItem/RefreshMetadata/ValidateChildren is absent; I counted the key point right on the queue mechanism."
+ },
+ {
+  "label": "R12",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules, thresholds and defaults match the reference with the same line ranges. Hesitated on key point 1 as for the other label of this question: the SessionManager callers are not mentioned, the location of the rule is."
+ },
+ {
+  "label": "R13",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain up to QueueRefresh is correct (FileRefresher line numbers are off by about ten, not counted). Hesitated on key point 6: the answer states the single background consumer started by Task.Run(StartProcessingRefreshQueue) but says its body was not read, so RefreshItem/ValidateChildren is absent; same lenient reading as for the other label."
+ },
+ {
+  "label": "R14",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step from StartupOptions.DataDir to DataSource = DataPath/jellyfin.db and the 'path' override is stated with matching locations. Extra details (database.xml location, other fallbacks) are unverifiable, not contradictory."
+ },
+ {
+  "label": "R15",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The five call sites are split correctly, the intermediate defaults and the LibraryManager 3487/3495 silent callers are named, and the DirectoryName rule is explained as in the reference. The additional BaseVideoResolver callers are unverifiable extras."
+ },
+ {
+  "label": "R16",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The four outside launch sites in three projects, the nine sites inside MediaBrowser.MediaEncoding, the Jellyfin.Api verdict and the TranscodingJob/ProcessExtensions look-alikes are all given. Line numbers differ by one to three lines, which I accepted."
+ },
+ {
+  "label": "R17",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps are stated with matching locations (BaseApplicationPaths lines off by one). The provider's creation through DI is described as singleton registration plus constructor injection of IApplicationPaths, which I accepted for key point 4."
+ },
+ {
+  "label": "R18",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The two failing statements, the three that keep compiling and the unrelated same-named properties are correct. Hesitated on key point 5: the answer says GetNumberOfThreads keeps its int signature but lists none of its five callers; I counted the central claim as given."
+ },
+ {
+  "label": "R19",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same content as the reference: two test call sites break, three keep compiling, the wrappers keep their own defaults, LibraryManager 3487/3495 stay silent, and the DirectoryName rule is the one concerned. Small line offsets and extra BaseVideoResolver callers were not counted."
+ },
+ {
+  "label": "R20",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The four outside sites, the Jellyfin.Api verdict and the TranscodingJob.Process look-alike are correct. Slight hesitation on key point 5: all five MediaBrowser.MediaEncoding classes are named but not every site in each (one EncoderValidator site, MediaEncoder only via StartProcess), and ProcessExtensions is not mentioned for key point 6; I counted both right."
+ },
+ {
+  "label": "R21",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": ["Locates the per-user limit read by GetMaxBitrate at MediaBrowser.Model/Users/UserPolicy.cs:184 and calls it nullable, whereas the reference places user.RemoteClientBitrateLimit (int?) on the User entity, src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/User.cs:273."],
+  "note": "All four key points are right, including the precedence rule at MediaInfoHelper.cs:521-526. Hesitated: the only fault is the wrong declaration file for the per-user setting; I counted it as an extra error (it contradicts the reference and the central claim of key point 2 is still right), which makes the grade partial rather than exact."
+ },
+ {
+  "label": "R22",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated, including both look-alikes (RestartRequiredMessage as a mere definition and ServerRestarting/ServerShuttingDown as messages about the actual restart). Line ranges differ slightly from the reference."
+ },
+ {
+  "label": "R23",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate, the user-then-server precedence with the User entity location, the Math.Min combination and the IsInLocalNetwork/CheckIfLanAndNotExcluded logic all match the reference. Details on fallback ranges are unverifiable extras."
+ },
+ {
+  "label": "R24",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": ["Says no LibraryOptions is available at the call site in ProviderManager (only a MetadataOptions variable) and that one must be obtained, e.g. through the LibraryManager; the reference states that IsSaverEnabledForItem already receives a LibraryOptions libraryOptions parameter (ProviderManager.cs:881), so nothing else has to change there."],
+  "note": "Declaration, the two abstract bases, the eight overrides, the single call site, IChannel and tests are right (lines consistently one off). Hesitated on key point 4: its central claim (single call site in ProviderManager) is right but its sub-clause about the library options being in scope is contradicted; I kept the key point right and recorded the contradiction as an extra error, hence partial."
+ }
+]

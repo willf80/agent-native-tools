@@ -1,0 +1,9 @@
+1796020057.558798630	T1	0	5463	5463	tilth LibraryMonitor --scope Emby.Server.Implementations
+1796020059.839860029	T1	0	11595	11595	tilth IO/LibraryMonitor.cs --scope Emby.Server.Implementations --section 195-470
+1796020060.020052780	T1	0	6496	6496	tilth IO/FileRefresher.cs --scope Emby.Server.Implementations --full
+1796020062.270694343	T1	0	2181	2181	tilth LibraryMonitorDelay
+1796020062.683866912	T1	0	741	741	tilth ChangedExternally --scope MediaBrowser.Controller --expand=3
+1796020065.525836435	T1	0	636	636	tilth MediaBrowser.Model/Configuration/ServerConfiguration.cs --section 168-176
+1796020065.667457590	T1	0	1422	1422	tilth QueueRefresh --scope MediaBrowser.Providers --expand=2
+1796020065.907966595	T1	0	3164	3164	tilth IO/LibraryMonitor.cs --scope Emby.Server.Implementations --section 83-165
+1796020067.650799611	T1	0	1148	1148	tilth FindByPath --scope Emby.Server.Implementations/Library --expand=1

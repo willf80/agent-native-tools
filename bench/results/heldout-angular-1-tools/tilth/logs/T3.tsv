@@ -1,0 +1,17 @@
+1796019838.023635730	T3	0	945	945	tilth transferCacheInterceptorFn --scope packages/common/http/src
+1796019838.221048355	T3	0	126	126	tilth withHttpTransferCache --scope packages/platform-browser/src --expand=1
+1796019840.634215859	T3	0	5144	5144	tilth packages/common/http/src/transfer_cache.ts --section 1-130
+1796019840.780361868	T3	0	11520	11520	tilth packages/common/http/src/transfer_cache.ts --section 195-500
+1796019844.677062582	T3	0	2789	2789	tilth packages/common/http/src/transfer_cache.ts --section 130-195
+1796019844.826937126	T3	0	122	122	tilth withHttpTransferCache --scope packages/platform-browser --glob *.ts
+1796019844.969708780	T3	0	1148	1148	tilth retrieveTransferredState --scope packages --glob *.ts
+1796019849.108569820	T3	0	4482	4482	tilth packages/core/src/transfer_state.ts --section 60-182
+1796019849.296306834	T3	0	1999	1999	tilth withHttpTransferCache --scope packages --glob *.ts --expand=0
+1796019849.576640152	T3	0	480	480	tilth TransferState --scope packages/platform-server/src --glob *.ts --expand=0
+1796019852.328530353	T3	0	3713	3713	tilth packages/platform-server/src/transfer_state.ts --section 20-130
+1796019852.623894329	T3	0	1204	1204	tilth ɵwithHttpTransferCache --scope packages/platform-browser/src --glob *.ts
+1796019855.287743950	T3	0	1710	1710	tilth packages/platform-browser/src/hydration.ts --section 270-312
+1796019855.412337052	T3	0	950	950	tilth TRANSFER_STATE_SERIALIZATION_PROVIDERS --scope packages/platform-server/src --glob *.ts --expand=0
+1796019858.288582514	T3	3	220	220	tilth BEFORE_APP_SERIALIZED --scope packages/platform-server/src/utils.ts
+1796019858.436990095	T3	0	781	781	tilth generateHash --scope packages/common/http/src --expand=0
+1796019860.212776100	T3	0	680	680	tilth BEFORE_APP_SERIALIZED --scope packages/platform-server/src --glob utils.ts

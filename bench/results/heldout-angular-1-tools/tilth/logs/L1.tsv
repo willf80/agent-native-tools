@@ -1,0 +1,13 @@
+1796019838.827943925	L1	2	43	43	tilth grok getSecurityContexts --scope packages/compiler/src
+1796019839.275775374	L1	0	2988	2988	tilth ɵɵsanitizeUrlOrResourceUrl --glob "*.ts" --scope packages
+1796019842.213019601	L1	3	238	238	tilth ɵɵsanitizeUrlOrResourceUrl --scope packages/core/src/sanitization/sanitization.ts --section 225-290
+1796019842.533745845	L1	0	2805	2805	tilth sanitizeUrlOrResourceUrl --scope packages/compiler/src --expand=3
+1796019849.157081458	L1	0	4016	4016	tilth template/pipeline/src/phases/resolve_sanitizers.ts --scope packages/compiler/src --section 14-110
+1796019849.408901467	L1	0	3450	3450	tilth sanitization.ts --scope packages/core/src/sanitization --section 225-295
+1796019849.750321550	L1	3	252	252	tilth securityContext --scope packages/compiler/src/template/pipeline/src/ingest.ts
+1796019853.547668786	L1	0	1690	1690	tilth securityContexts --scope packages/compiler/src/template/pipeline/src --glob "ingest.ts" --expand=3
+1796019853.728168651	L1	0	3352	3352	tilth getSecurityContext --scope packages/core/src --expand=2
+1796019858.335020106	L1	0	3818	3818	tilth ingest.ts --scope packages/compiler/src/template/pipeline/src --section 140-242
+1796019858.509452335	L1	0	1819	1819	tilth dom_security_schema.ts --scope packages/core/src/sanitization --section 175-225
+1796019858.709008422	L1	0	1322	1322	tilth sanitization.ts --scope packages/core/src/sanitization --section 296-326
+1796019861.655137871	L1	0	1825	1825	tilth sanitizer\( --scope packages/core/src/render3/instructions --glob "shared.ts" --expand=2

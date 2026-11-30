@@ -1,0 +1,2 @@
+1796019923.314626383	L3	0	25136	25136	probe search "missingTranslation" packages/localize/tools/src --max-tokens 6000 --allow-tests --no-merge
+1796019926.354965501	L3	0	3086	3086	probe search "missing-translation" packages/localize/tools/src/translate/cli.ts --max-tokens 2000 --no-merge

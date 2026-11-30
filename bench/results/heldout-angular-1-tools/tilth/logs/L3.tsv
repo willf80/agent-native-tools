@@ -1,0 +1,12 @@
+1796019839.727214622	L3	0	3514	3514	tilth missingTranslation --scope packages/localize/tools/src --expand=6
+1796019842.675832159	L3	0	3835	3835	tilth packages/localize/tools/src/translate/cli.ts --section 40-135
+1796019842.893343954	L3	0	1770	1770	tilth packages/localize/tools/src/translate/source_files/es2015_translate_plugin.ts --section 25-70
+1796019843.103506795	L3	0	1684	1684	tilth packages/localize/tools/src/translate/index.ts --section 86-134
+1796019846.822861911	L3	0	3923	3923	tilth packages/localize/tools/src/translate/translator.ts --section 20-130
+1796019846.985822356	L3	0	3715	3715	tilth packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts --section 15-110
+1796019847.156016988	L3	3	242	242	tilth translate --scope packages/localize/tools/src/source_file_utils.ts --full
+1796019848.863536260	L3	0	1390	1390	tilth "export function translate" --scope packages/localize/tools/src --glob source_file_utils.ts --expand=1
+1796019851.709552790	L3	0	763	763	tilth packages/localize/tools/src/source_file_utils.ts --section 426-442
+1796019851.870102955	L3	0	1823	1823	tilth packages/localize/tools/src/diagnostics.ts --section 1-80
+1796019852.036391087	L3	0	1558	1558	tilth packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts --section 106-140
+1796019853.858289633	L3	0	658	658	tilth packages/localize/tools/src/translate/source_files/es5_translate_plugin.ts --section 28-40

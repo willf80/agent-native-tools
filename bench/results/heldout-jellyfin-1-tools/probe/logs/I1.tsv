@@ -1,0 +1,8 @@
+1796020137.525674656	I1	0	8535	8535	probe search "EncodingThreadCount" . --allow-tests --max-tokens 6000 --format plain
+1796020145.056835101	I1	0	856	856	probe search "EncodingThreadCount" . --exact --allow-tests --dry-run --max-results 50 --format plain
+1796020149.623683773	I1	0	301	301	probe extract ./MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs#GetNumberOfThreads ./MediaBrowser.Model/Configuration/EncodingOptions.cs:70 --format json
+1796020153.412831576	I1	0	824	824	probe extract ./MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7280 ./MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7284 ./MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7289 --format json
+1796020158.983764153	I1	0	15970	15970	probe search "CpuCoreLimit" . --exact --allow-tests --max-results 20 --format plain
+1796020161.891822104	I1	134	693	693	probe query "public int? CpuCoreLimit { get; set; }" . --language csharp --max-results 5 --format plain
+1796020163.935949934	I1	0	569	569	probe search "int? CpuCoreLimit" MediaBrowser.Controller MediaBrowser.Model --exact --language cs --max-results 5 --format plain
+1796020170.134094628	I1	0	1523	1523	probe extract ./Jellyfin.Api/Helpers/ConfigurationMapper.cs:155 ./Jellyfin.Api/Helpers/ConfigurationMapper.cs:216 ./Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:96 ./Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:152 ./MediaBrowser.Model/Configuration/EncodingOptionsDto.cs:14 ./MediaBrowser.Controller/MediaEncoding/BaseEncodingJobOptions.cs:166 --format json

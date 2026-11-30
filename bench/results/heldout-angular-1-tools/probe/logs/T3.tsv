@@ -1,0 +1,10 @@
+1796019923.228308931	T3	0	13509	13509	probe search "transferCache TRANSFER_STATE HttpClient withHttpTransferCache" packages/common/http/src packages/platform-browser/src/hydration.ts --max-tokens 6000
+1796019929.108807884	T3	0	12141	12141	probe search "withHttpTransferCache provideClientHydration" packages/platform-browser/src --max-tokens 3000 --no-merge
+1796019929.866816666	T3	0	15792	15792	probe search "TransferState serializeTransferStateFactory script ng-state" packages/platform-server/src packages/core/src/application --max-tokens 4000 --no-merge
+1796019935.023666008	T3	0	10141	10141	probe search "ng-state storeTransferState TransferState serialize" packages/core/src/transfer_state.ts packages/platform-server/src/transfer_state.ts packages/platform-server/src/utils.ts --max-tokens 4000 --no-merge --allow-tests
+1796019935.457268666	T3	0	1834	1834	probe extract packages/common/http/src/transfer_cache.ts#canUseOrCacheRequest packages/common/http/src/transfer_cache.ts#ɵwithHttpTransferCache
+1796019939.666442227	T3	0	8764	8764	probe search "BEFORE_APP_SERIALIZED TransferState toJson script" packages/platform-server/src/transfer_state.ts packages/platform-server/src/server.ts --max-tokens 2500 --no-merge
+1796019940.215933413	T3	0	234	234	probe search "ɵwithHttpTransferCache withHttpTransferCache" packages/common/http/src/private_export.ts packages/common/http/index.ts packages/common/http/src/provider.ts --max-tokens 1500 --no-merge
+1796019949.827801727	T3	0	448	448	probe extract packages/common/http/src/transfer_cache.ts#withHttpTransferCache packages/platform-server/src/transfer_state.ts#serializeTransferStateFactory --dry-run
+1796019950.200671082	T3	0	750	750	probe search "BEFORE_APP_SERIALIZED callbacks renderInternal" packages/platform-server/src/utils.ts --max-tokens 1500 --no-merge --dry-run
+1796019952.503677400	T3	0	2534	2534	probe search "BEFORE_APP_SERIALIZED" packages/platform-server/src/utils.ts --max-tokens 2000 --no-merge

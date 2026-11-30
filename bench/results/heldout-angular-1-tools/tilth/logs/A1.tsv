@@ -1,0 +1,16 @@
+1796019839.024246659	A1	0	1732	1732	tilth skipTemplateCodegen --scope packages
+1796019839.453963902	A1	0	1421	1421	tilth skipMetadataEmit --scope packages
+1796019842.460900356	A1	0	2830	2830	tilth packages/compiler-cli/src/perform_compile.ts --section 75-154
+1796019842.700922760	A1	0	1729	1729	tilth skipMetadataEmit --scope packages --glob "!*_spec.ts"
+1796019843.021237219	A1	0	2477	2477	tilth EmitFlags --scope packages/compiler-cli/src
+1796019845.934631103	A1	0	2780	2780	tilth packages/compiler-cli/src/perform_compile.ts --section 319-391
+1796019846.137357632	A1	0	1199	1199	tilth packages/compiler-cli/src/transformers/api.ts --section 125-160
+1796019846.304770889	A1	0	95	95	tilth "EmitFlags\." --scope packages --glob "!*perform_compile.ts"
+1796019850.753171795	A1	0	2015	2015	tilth emitFlags --scope packages/compiler-cli/src --glob "!perform_compile.ts"
+1796019850.967853029	A1	0	1682	1682	tilth EmitFlags --scope packages/compiler-cli/src/ngtsc
+1796019853.577231487	A1	0	2504	2504	tilth packages/compiler-cli/src/ngtsc/program.ts --section 270-330
+1796019853.802353802	A1	0	1464	1464	tilth packages/compiler-cli/src/main.ts --section 22-65
+1796019857.682963065	A1	0	788	788	tilth packages/compiler-cli/src/ngtsc/program.ts --section 330-345
+1796019857.812261088	A1	0	221	221	tilth "emitFlags" --scope packages --glob "!compiler-cli/src/**"
+1796019857.986124112	A1	0	581	581	tilth "options\[.skip" --scope packages --glob "*.ts"
+1796019860.818968276	A1	0	2084	2084	tilth emitFlags --scope packages/compiler-cli/src --glob "{perform_watch.ts,ngtsc/**,transformers/**,main.ts}"

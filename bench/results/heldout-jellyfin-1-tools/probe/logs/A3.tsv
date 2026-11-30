@@ -1,0 +1,21 @@
+1796020138.494791641	A3	0	4054	4054	probe search "ProcessStartInfo" . --files-only --max-results 50 -l cs
+1796020139.897627732	A3	134	669	669	probe query "new Process()" . -l cs --max-results 50 -o plain
+1796020143.253270862	A3	0	8692	8692	probe search "ProcessStartInfo" . --exact -l cs --max-results 40 --no-merge --max-tokens 6000
+1796020143.925461648	A3	0	154	154	probe search "Process.Start OR .Start() Process" . --exact -l cs --max-results 30 --no-merge --max-tokens 4000
+1796020149.060148253	A3	0	5037	5037	probe search "Process.Start(" . --exact -l cs --max-results 30 --no-merge --max-tokens 5000
+1796020149.525233300	A3	0	2569	2569	probe search "new Process" . --exact -l cs --max-results 40 --no-merge --dry-run
+1796020149.836156707	A3	0	157	157	probe search "System.Diagnostics Process" Jellyfin.Api --exact -l cs --max-results 30 --no-merge --max-tokens 4000
+1796020154.684191365	A3	0	17222	17222	probe search "Process" Jellyfin.Api --exact -l cs --max-results 30 --no-merge --max-tokens 5000
+1796020155.279869817	A3	0	138	138	probe search "GetCurrentProcess" . --exact -l cs --max-results 20 --no-merge --max-tokens 3000
+1796020155.648062442	A3	0	1687	1687	probe extract src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs:20 src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:60 src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:795 -c 3
+1796020160.267737897	A3	0	4452	4452	probe extract src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:70-96 src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:795-835 src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs:18-45 -o plain
+1796020160.555726130	A3	0	161	161	probe search "FfProbeKeyframeExtractor GetKeyframeData" . --exact -l cs --max-results 10 --no-merge --max-tokens 2500
+1796020160.991737339	A3	0	217	217	probe search "Process.GetProcesses OR ProcessId OR Process.Kill OR ProcessModule OR Environment.Exit OR execve" . --exact -l cs --max-results 20 --no-merge --max-tokens 3000
+1796020165.875619322	A3	0	2664	2664	probe search "using System.Diagnostics;" . --exact -l cs --max-results 60 --dry-run --no-merge
+1796020166.362503046	A3	0	4006	4006	probe search "Process.Kill" . --exact -l cs --max-results 20 --no-merge --max-tokens 3000
+1796020166.771760668	A3	0	142	142	probe search "Environment.ProcessId" . --exact -l cs --max-results 10 --no-merge --max-tokens 2000
+1796020170.771690776	A3	0	151	151	probe search "Process" Jellyfin.Server/Program.cs Emby.Server.Implementations/ApplicationHost.cs MediaBrowser.Common/Extensions/ProcessExtensions.cs MediaBrowser.Controller/Streaming/ProgressiveFileStream.cs --exact --no-merge --max-tokens 4000 -l cs
+1796020170.912024887	A3	0	565	565	probe search "Diagnostics" Emby.Server.Implementations/Library/LibraryManager.cs MediaBrowser.Controller/MediaEncoding/TranscodingJob.cs Jellyfin.Api/Middleware/ResponseTimeMiddleware.cs --exact --no-merge --max-tokens 3000 -l cs
+1796020174.154942497	A3	0	4536	4536	probe search "Process" MediaBrowser.Common/Extensions/ProcessExtensions.cs --exact --no-merge --max-tokens 2000 -l cs
+1796020174.306444168	A3	0	803	803	probe search "Process" Emby.Server.Implementations/ApplicationHost.cs --exact --no-merge --max-tokens 2000 -l cs
+1796020174.466383802	A3	0	6208	6208	probe search "Stopwatch OR Debug OR Activity OR FileVersionInfo" Jellyfin.Server/Program.cs --max-tokens 1500 -l cs

@@ -1,0 +1,8 @@
+1796020057.207695637	I1	0	4930	4930	tilth EncodingThreadCount --full
+1796020062.789512836	I1	0	2668	2668	tilth MediaBrowser.Model/Configuration/EncodingOptions.cs --section 20-75
+1796020063.024394456	I1	0	591	591	tilth Jellyfin.Api/Helpers/ConfigurationMapper.cs --section 150-158
+1796020063.205280234	I1	0	502	502	tilth Jellyfin.Api/Helpers/ConfigurationMapper.cs --section 212-219
+1796020063.349918737	I1	0	643	643	tilth Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs --section 90-100
+1796020063.480624819	I1	0	1776	1776	tilth CpuCoreLimit
+1796020065.750498123	I1	0	439	439	tilth MediaBrowser.Controller/MediaEncoding/BaseEncodingJobOptions.cs --section 160-168
+1796020065.946658347	I1	0	10111	10111	tilth GetNumberOfThreads --callers

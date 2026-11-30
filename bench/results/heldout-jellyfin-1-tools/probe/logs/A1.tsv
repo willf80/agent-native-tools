@@ -1,0 +1,9 @@
+1796020138.524120983	A1	0	7833	7833	probe search "RestartRequired" --max-tokens 3000 --allow-tests
+1796020142.022688410	A1	0	7256	7256	probe search "HasPendingRestart" --max-tokens 3000
+1796020146.743723227	A1	0	13197	13197	probe search "PendingRestartEventArgs" --max-tokens 3000 --allow-tests --no-merge
+1796020148.779679353	A1	0	1387	1387	probe search "HasPendingRestartChanged" --exact --max-tokens 3000 --allow-tests --no-merge
+1796020149.244055912	A1	0	2833	2833	probe search "NotifyPendingRestart" --exact --max-tokens 3000 --allow-tests --no-merge
+1796020153.743804140	A1	0	511	511	probe search "SendRestartRequiredNotification" --exact --allow-tests --no-merge --dry-run
+1796020154.280212706	A1	0	161	161	probe search "HasPendingRestart = HasPendingRestart" --exact --allow-tests --no-merge --max-tokens 1500
+1796020154.831783850	A1	0	188	188	probe search "new PendingRestartEventArgs" --exact --allow-tests --no-merge --dry-run
+1796020157.396016095	A1	0	2804	2804	probe search "HasPendingRestart" --exact --no-merge --max-tokens 2500 Emby.Server.Implementations Jellyfin.Api Jellyfin.Server

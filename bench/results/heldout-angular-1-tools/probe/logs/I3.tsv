@@ -1,0 +1,15 @@
+1796019923.929247555	I3	0	11661	11661	probe search "beforeDestroy triggerCallback" packages/animations --max-tokens 4000
+1796019928.063838432	I3	0	2820	2820	probe search "implements AnimationPlayer|implements .*AnimationPlayer|extends (NoopAnimationPlayer|AnimationGroupPlayer|WebAnimationsPlayer|TransitionAnimationPlayer|AnimationPlayer)|implements PreStyleProps" packages/animations --no-merge --max-tokens 3000 --dry-run
+1796019932.572654590	I3	0	218	218	probe search "class AnimationPlayer implements|class .* implements AnimationPlayer|class .* extends .*Player" packages/animations --exact --no-merge --max-results 20 --format plain --max-tokens 2500
+1796019934.764163505	I3	0	132	132	probe query "class $NAME implements $$$REST { $$$BODY }" packages/animations --language ts --format plain
+1796019939.443725827	I3	0	3226	3226	probe search "implements AnimationPlayer" packages/animations --no-merge --max-results 15 --format plain --max-tokens 3000
+1796019940.729477009	I3	0	5334	5334	probe search "extends NoopAnimationPlayer" packages/animations --no-merge --max-results 15 --format plain --max-tokens 3000
+1796019946.477539451	I3	0	173	173	probe search "export class Player implements" packages/animations --exact --max-results 3 --dry-run
+1796019946.760446701	I3	0	3177	3177	probe search "class NoopAnimationPlayer" packages/animations/src/players/animation_player.ts --no-merge --max-results 2 --format plain
+1796019947.100679712	I3	0	757	757	probe search "class AnimationGroupPlayer" packages/animations/src/players/animation_group_player.ts --no-merge --max-results 2 --format plain
+1796019947.339636634	I3	0	927	927	probe search "class WebAnimationsPlayer" packages/animations/browser/src/render/web_animations/web_animations_player.ts --no-merge --max-results 2 --format plain
+1796019947.609811638	I3	0	601	601	probe search "class MockAnimationPlayer" packages/animations/browser/testing --no-merge --max-results 2 --format plain
+1796019949.808639370	I3	0	13449	13449	probe extract packages/animations/src/players/animation_group_player.ts:11 packages/animations/src/players/animation_group_player.ts:22 packages/animations/browser/src/render/web_animations/web_animations_player.ts:14 packages/animations/browser/testing/src/mock_animation_driver.ts#MockAnimationPlayer --format plain
+1796019953.867696009	I3	0	635	635	probe search "beforeDestroy" packages/animations/browser/src/render/transition_animation_engine.ts --exact --no-merge --format plain
+1796019957.081293928	I3	0	179	179	probe search "AnimationPlayer \{" packages/animations --exact --no-merge --dry-run --format plain
+1796019959.069698567	I3	0	3711	3711	probe search "class AnimationPlayer implements extends NoopAnimationPlayer" packages/animations --files-only --ignore "*spec*"

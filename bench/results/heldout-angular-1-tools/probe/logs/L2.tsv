@@ -1,0 +1,8 @@
+1796019923.875982508	L2	0	15398	15398	probe search "providedIn platform root any injectableDefinitionScope" packages/core/src/di --max-tokens 6000
+1796019928.227903150	L2	0	6501	6501	probe extract packages/core/src/di/r3_injector.ts:320-420 packages/core/src/di/r3_injector.ts:118-140
+1796019928.754758198	L2	0	559	559	probe search "INJECTOR_SCOPE" packages/core/src packages/platform-browser/src --exact --max-tokens 4000 --dry-run
+1796019934.760071640	L2	0	675	675	probe search "INJECTOR_SCOPE" packages --exact --dry-run --max-results 30
+1796019935.455042847	L2	0	4373	4373	probe extract packages/core/src/platform/platform.ts:85-110 packages/core/src/di/r3_injector.ts:80-90 packages/core/src/di/r3_injector.ts:200-215 packages/core/src/di/create_injector.ts:26-45
+1796019939.756461717	L2	0	2464	2464	probe extract packages/platform-browser/src/browser.ts:255-290
+1796019940.429046224	L2	0	356	356	probe search "injectableDefInScope" packages/core/src/di/r3_injector.ts --exact --dry-run
+1796019940.971686914	L2	0	285	285	probe search "this.parent" packages/core/src/di/r3_injector.ts --exact --dry-run

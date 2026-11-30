@@ -634,6 +634,20 @@ Every output is identical between the builds, on these 24 commands and on the 31
 
 **The test suite now runs every command with four thread counts** and compares the outputs, so a result that depends on the order in which threads finish would fail a test.
 
+## 2026-11-30 — Prior art, looked at late
+
+The owner asked whether tools like `gx` exist. No survey had been made before building; that was a fault of method. They exist: tilth, Probe, Serena, codeix, ast-grep ([prior art](prior-art.md)). tilth is the nearest and publishes a benchmark of its own. Their existence says the need is felt; it does not say it is met. A protocol on three terrains (code outside Rust, text that is not code, mixed languages) was written with criteria fixed in advance, and the owner chose to start with TypeScript and C#.
+
+## 2026-11-30 — angular and jellyfin: against `gx`
+
+Stage 1 of the protocol, registered before the run. On angular `gx` has 11 exact answers of 12 where grep has 12, at the same cost (1.02x). On jellyfin both have 11 and `gx` costs more (0.87x). Both count against `gx`. Grep's subjects needed about five commands a question. A `gx` subject found a defect: `gx impls` prints `inherits default:` for a TypeScript class that implements another class, which inherits nothing. Result pages: [angular](../bench/results/heldout-angular-1/README.md), [jellyfin](../bench/results/heldout-jellyfin-1/README.md).
+
+## 2026-11-30 — tilth and Probe on the same questions: against both
+
+Shown stage 1, the owner chose to run the other tools before the other terrains: if returning the code with the answer pays, it should show there. It does not show. tilth has grep's count of exact answers on both corpora and Probe two fewer on angular; by the tokens attributable to search tilth costs 1.4 to 1.5 times grep and Probe about twice, and both make twice the calls. The logs give reasons: the tools' subjects sent one command per call where grep's joined a search and several reads with `;`; the tools returned 1.6 to 2.4 times the bytes; a third to a half of tilth's commands were reads of a range of lines, and `grok`, its command for answering in one step, was used a dozen times in 280.
+
+What this says and does not say. It does not say these tools are worse than grep in their intended use: they were run as commands and not as MCP servers, with help not written for this, by a model that has seen grep countless times. The prompt, ours, did not show that commands can be joined. It does say that on questions of this kind, with a capable model, grep and sed in a shell that joins commands are hard to beat, and that showing more code per hit is a cost before it is a gain. Three tools made for agents, `gx` among them, land at grep's level or up to twice its cost; none below. Result pages: [angular](../bench/results/heldout-angular-1-tools/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-tools/README.md).
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

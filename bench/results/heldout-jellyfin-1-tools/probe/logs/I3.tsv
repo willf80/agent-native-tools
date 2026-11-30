@@ -1,0 +1,14 @@
+1796020140.407014213	I3	0	9983	9983	probe search "GetExtraInfo libraryRoot" . --allow-tests --max-tokens 6000
+1796020152.447685921	I3	0	652	652	probe search "GetExtraInfo" . --exact --allow-tests --no-merge --dry-run --max-results 50
+1796020153.081141509	I3	0	489	489	probe search "TryGetExtraTypeForOwner" . --exact --allow-tests --no-merge --dry-run --max-results 50
+1796020157.065006308	I3	0	1020	1020	probe extract Emby.Server.Implementations/Library/LibraryManager.cs:3482 Emby.Server.Implementations/Library/LibraryManager.cs:3495 Emby.Naming/Video/VideoResolver.cs:30 Emby.Naming/Video/VideoResolver.cs:60 -o plain
+1796020162.129506471	I3	0	557	557	probe extract Emby.Server.Implementations/Library/LibraryManager.cs#GetExtras Emby.Naming/Video/VideoResolver.cs#Resolve -c 3 -o plain
+1796020162.443757839	I3	0	5576	5576	probe search "libraryRoot" . --exact --allow-tests --no-merge --dry-run --max-results 60
+1796020166.584184589	I3	0	6967	6967	probe extract Emby.Naming/Video/VideoResolver.cs:35 Emby.Naming/Video/VideoListResolver.cs:44 Emby.Naming/Video/VideoListResolver.cs:81 Emby.Server.Implementations/Library/LibraryManager.cs:3490 Emby.Naming/Video/ExtraRuleResolver.cs:47 -c 12 -o plain
+1796020170.039629532	I3	0	2897	2897	probe search "ExtraRuleResolver.GetExtraInfo" tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs --exact --allow-tests --no-merge --format json --max-results 5
+1796020185.680033066	I3	0	306	306	probe search "VideoResolver.Resolve|ResolveFile|ResolveDirectory|VideoListResolver|\.Resolve\(" Emby.Server.Implementations MediaBrowser.Controller MediaBrowser.Providers Emby.Naming Jellyfin.Api --no-merge --dry-run --max-results 60 -l cs
+1796020188.748436283	I3	0	938	938	probe search "VideoListResolver" . --exact --no-merge --dry-run --max-results 40
+1796020189.024327443	I3	0	640	640	probe search "VideoResolver.Resolve" . --exact --no-merge --dry-run --max-results 40
+1796020191.201239600	I3	0	3409	3409	probe extract Emby.Server.Implementations/Library/LibraryManager.cs:3466 Emby.Server.Implementations/Library/Resolvers/BaseVideoResolver.cs:102 Emby.Server.Implementations/Library/Resolvers/Movies/MovieResolver.cs:275 Emby.Server.Implementations/Library/Resolvers/Movies/MovieResolver.cs:49 -c 6 -o plain
+1796020197.785153536	I3	0	1609	1609	probe extract Emby.Naming/Video/VideoResolver.cs:12 Emby.Server.Implementations/Library/Resolvers/BaseVideoResolver.cs:112 Emby.Server.Implementations/Library/Resolvers/BaseVideoResolver.cs:70 -c 4 -o plain
+1796020200.485236361	I3	0	1330	1330	probe extract Emby.Naming/Video/VideoResolver.cs:17 Emby.Naming/Video/VideoResolver.cs:48 -c 3 -o plain

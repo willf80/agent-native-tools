@@ -92,3 +92,7 @@ Stage 1 ran on 2026-11-30: both corpora count against `gx` by the criteria above
 - **Grading.** Blind, by an agent on Claude Fable with the instructions of stage 1, on a pack that holds only the new answers, the two tools mixed under neutral labels.
 - **Comparison.** Each tool against the grep condition of stage 1, with the measures and the criteria of stage 1. The grep and `gx` subjects are not run again; they ran earlier the same day in the same environment.
 - **What is not controlled**, besides stage 1's list: the graders are two runs of the same instructions and may not apply exactly the same standard; the research lead wrote `gx`'s help and did not write the others', which are longer and were not made for this use.
+
+## Result of the other tools
+
+Run on 2026-11-30. Both corpora count against tilth and against Probe by the criteria above: no more exact answers than grep (Probe two fewer on angular), and a cost that counts calls about twice grep's ([angular](results/heldout-angular-1-tools/README.md), [jellyfin](results/heldout-jellyfin-1-tools/README.md)). The prompt did not show that commands can be joined in one call, which grep's subjects do by habit; by the tokens attributable to search alone, which do not depend on calls, tilth costs 1.4 to 1.5 times grep and Probe 1.9 to 2.0 times. The text and mixed terrains remain to be registered and run.

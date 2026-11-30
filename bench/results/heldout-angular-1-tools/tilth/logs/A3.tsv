@@ -1,0 +1,10 @@
+1796019838.920655377	A3	0	1252	1252	tilth "websocket" --scope packages --glob "*.ts" --expand=0
+1796019839.452773147	A3	0	878	878	tilth "*" --scope packages/zone.js/lib/browser --glob "*websocket*"
+1796019843.484283055	A3	0	2559	2559	tilth zone.js/lib/browser/websocket.ts --scope packages --full
+1796019843.648408687	A3	2	69	69	tilth "browser/websocket" --scope packages --full --expand=0
+1796019843.900870030	A3	0	1427	1427	tilth "WebSocket" --scope packages/zone.js/lib --full --expand=0
+1796019847.990766804	A3	0	3924	3924	tilth zone.js/lib/browser/property-descriptor.ts --scope packages --section 1-116
+1796019848.118024977	A3	0	101	101	tilth "/websocket[\x27\"]" --scope packages --full --expand=0
+1796019852.111457127	A3	0	2667	2667	tilth "websocket" --scope packages --full --expand=0
+1796019852.709612170	A3	0	4882	4882	tilth zone.js/lib/browser/browser.ts --scope packages --section 1-120
+1796019854.860939158	A3	0	1458	1458	tilth zone.js/lib/browser/event-target.ts --scope packages --full
