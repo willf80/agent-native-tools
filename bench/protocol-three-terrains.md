@@ -126,3 +126,15 @@ Shown the result of the smaller model, the owner asked for the text and mixed te
 - **Rule for an answer that is not recorded**, from the smaller-model stage: the recorded answer is the answer; a subject that records nothing usable counts as not exact and its question is left out of the paired measures; what it wrote in its final message is graded blind and reported as a second reading.
 - **What is not controlled.** One pass per question. The research lead checks that each question file is well formed and does not otherwise change it. The immich repository holds an `AGENTS.md` of its own; subjects reach the corpus only through the wrapper and are not asked to read it.
 
+## Result of stage 2
+
+Run on 2026-11-30, 78 subjects, every answer recorded.
+
+| Corpus | Exact answers, grep / `gx` | Cost that counts calls, grep divided by `gx` | By the criteria |
+|---|---|---|---|
+| [Kubernetes docs](results/heldout-k8sdocs-1/README.md) | 11 / 11 | 0.84x | against |
+| [Helm charts](results/heldout-helmcharts-1/README.md) | 12 / 11 | 1.14x | against |
+| [immich](results/heldout-immich-1/README.md) | 11 / 12 | 1.04x | neither |
+
+Over the 36 questions, 34 exact answers with each tool. The protocol is complete: five corpora, none of which counts for `gx`.
+

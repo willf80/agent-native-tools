@@ -2,7 +2,7 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9 on one repository; run again on two others, that signal was not found (20 exact answers of 24 with each tool). Results are reported here as they came out. On TypeScript and C#, on 2026-11-30, `gx` did not do better than grep either, by criteria fixed before the run; and two existing tools made for agents, tilth and Probe, used between 1.4 and 2 times grep's search-related tokens on the same questions, for answers no better.
+**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9 on one repository; run again on two others, that signal was not found (20 exact answers of 24 with each tool). Results are reported here as they came out. On TypeScript and C#, on 2026-11-30, `gx` did not do better than grep either, by criteria fixed before the run; and two existing tools made for agents, tilth and Probe, used between 1.4 and 2 times grep's search-related tokens on the same questions, for answers no better. On documentation, configuration and a repository of mixed languages the result is the same: 34 exact answers of 36 with each tool. The logs say why: most of what a question costs is the number of calls, which goes with the model and not with the tool.
 
 Since 2026-11-30 the work has gone back to the base: cover everything agents use grep for, on any text file, before tuning anything (section 12). That is done for grep's own ground (section 12) and for three more languages (section 13); the comparison with grep on a repository that is not Rust is next.
 
@@ -219,6 +219,22 @@ The one result in favour of `gx` had come with Claude Haiku on zed (section 11).
 
 It does not: better answers and a higher cost on one repository, the reverse on the other, and over the 24 questions 20 exact answers each (21 for `gx` if an answer its subject failed to record is counted). The result on zed is not found again. What does change with the model is the cost: Haiku makes twice the calls of Sonnet and reads 1.7 to 2 times as much, with either tool. Details: [angular](bench/results/heldout-angular-1-haiku/README.md), [jellyfin](bench/results/heldout-jellyfin-1-haiku/README.md).
 
+### 18. Text that is not code, and mixed languages
+
+The last two terrains of the protocol, where `gx` has nothing but text to work with (Markdown, YAML, Go templates) or structure for one language among several. Twelve questions per repository, Claude Sonnet, blind grading.
+
+| | Kubernetes docs | Helm charts | immich (mixed) |
+|---|---|---|---|
+| Exact answers of 12, grep / `gx` | 11 / 11 | 12 / 11 | 11 / 12 |
+| Tool calls, grep / `gx` | 43 / 52 | 63 / 48 | 96 / 84 |
+| Cost that counts calls, grep divided by `gx` | 0.84x | 1.14x | 1.04x |
+
+Against `gx` on the first two, neither for nor against on the third; 34 exact answers of 36 with each tool. On prose grep needs three to four calls a question, half of what it needs on code. On immich no `gx` subject used a structural command. Details: [Kubernetes docs](bench/results/heldout-k8sdocs-1/README.md), [Helm charts](bench/results/heldout-helmcharts-1/README.md), [immich](bench/results/heldout-immich-1/README.md).
+
+### 19. Where the cost is
+
+With the protocol complete and no terrain in favour of `gx`, the logs were read for what a question costs rather than for what a tool prints ([note](docs/design/one-call.md)). Half of what a Sonnet subject spends above its fixed context, and two thirds for Haiku, is that context read again at each call. Printing half as much gives 1.3x at best; one call per question would give 1.75x to 1.95x with Sonnet. The number of calls goes with the model, about five a question for Sonnet and eleven for Haiku on code, whichever tool it has. `gx` was built for the small lever.
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -233,7 +249,7 @@ The owner's order of work since 2026-11-30: cover what agents use these tools fo
 
 1. Cover grep's ground on any text file. Done: [spec 0004](docs/specs/0004-grep-perimeter.md) and [spec 0005](docs/specs/0005-no-silent-misreading.md).
 2. Structure for languages other than Rust. Done for TypeScript, JavaScript and C#: [spec 0006](docs/specs/0006-languages.md).
-3. A comparison with grep on repositories that are not Rust. Done on TypeScript and C#, with two other tools beside `gx` and with a smaller model (sections 15 to 17). Still to run: text that is not code (documentation, configuration) and a repository of mixed languages, as the [protocol](bench/protocol-three-terrains.md) lists.
+3. A comparison with grep on repositories that are not Rust. Done on TypeScript and C#, with two other tools beside `gx` and with a smaller model (sections 15 to 17). Text that is not code and a repository of mixed languages are done too (section 18); the [protocol](bench/protocol-three-terrains.md) is complete.
 4. Then optimise. Started with speed ([spec 0007](docs/specs/0007-speed.md)); the memory of `callers` is next. After the comparison: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
 
 ## Repository layout

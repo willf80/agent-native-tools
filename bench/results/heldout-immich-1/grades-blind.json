@@ -1,0 +1,170 @@
+[
+ {
+  "label": "R01",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points are stated with the right files and lines (env.dto.ts absence, docs absence with the Python-service MACHINE_LEARNING_* remark, config.dto.ts:691-692, buildConfig overlay). The getEnv parse site and the docker/ compose files are not mentioned, which I treated as secondary details of points 2 and 3."
+ },
+ {
+  "label": "R02",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The drift query, the checksum+owner NOT EXISTS test without deleted_at/visibility filter, the selected/excluded album rule, the BackupSelection enum indices and the origin of :user_ids are all given with matching locations. Extra material (AssetVisibility, group_by) does not contradict the reference."
+ },
+ {
+  "label": "R03",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dockerfile HEALTHCHECK, the script's skip test, the curl ping and required body, the pingServer/ping code and the separate Node rule in getEnv/asSet/main.ts are all correct. The PATH line and the compose 'disable: false' are not mentioned; I counted point 1 as right on its central claim and main location."
+ },
+ {
+  "label": "R04",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain is traced with matching files and lines: clientId and header in ResourceManager, CLS setup, ResourceRepository.send with cls.getId(), user-id rooms, #isFromThisTab, and remove/invalidate in the other tabs. The 500 ms value and app.module.ts are not stated, which I treated as secondary."
+ },
+ {
+  "label": "R05",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five points are given with the right locations, including the validation against WORKER_TYPES and the maintenance-mode branch of main.ts. The PATH line and the compose file are not mentioned; point 1 is counted right on its central claim."
+ },
+ {
+  "label": "R06",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "HLS_CRF as the compile error, z.enum-derived validation, both runtime throws, SUPPORTED_HWA_CODECS, the explicit DB enum and the three hard-coded web lists are all correct. The remark that a migration would be needed to store the codec is consistent with the reference saying the schema does not change."
+ },
+ {
+  "label": "R07",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The path web -> searchSmart -> resolveEmbedding (cache key, encodeText) -> entries/text form fields -> get_entries/TextualOptions -> tokenize with the nllb FLORES prefix is complete, and the three no-effect cases are given. pipeline.py is not cited by name for the Slot, which I treated as a secondary location of point 4."
+ },
+ {
+  "label": "R08",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": ["States that the ack of SyncResetV1 arrives on 'PUT /sync/ack'; the reference says POST /sync/ack (sync.controller.ts:49-60)."],
+  "note": "Every key point's central claim and location is right, but the answer gives the wrong HTTP verb for the ack route (PUT instead of POST). I hesitated: the verb sits inside key point 4, whose central claim (_processBatch -> SyncApiRepository.ack) is correct, so I kept the point right and recorded the verb as an extra error, which makes the grade partial rather than exact; the 30-day value of the age limit is also not stated."
+ },
+ {
+  "label": "R09",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The answer correctly says no endpoint requires backup.list, gives the Maintenance+admin check on the normal route, the cookie-JWT maintenance route, the 403 through isGranted, and the Object.values(Permission) picker. The OpenAPI copy of the enum is not mentioned, a secondary detail of point 1."
+ },
+ {
+  "label": "R10",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five call sites are listed with the correct compile outcome (four break, including the timeline site because of `true | undefined`; search keeps compiling) and the correct current behaviour for each feature."
+ },
+ {
+  "label": "R11",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The header, its interceptor, the absence in all three clients, and each client's alternative (bulk-upload-check for web and CLI, local checksum comparison for mobile, both mobile upload paths and the task-metadata checksum) are all correct. It does not say in so many words that nothing calls the SDK uploadAsset function; I counted point 2 right on its central claim."
+ },
+ {
+  "label": "R12",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same five call sites with the correct outcomes and current behaviour, including the strict-mode reason for the timeline site and the literal true in search."
+ },
+ {
+  "label": "R13",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both server conditions, the mobile reset callback, the table wipe, the ack through POST sendSyncAck, setAcks -> resetSyncProgress and the second streamChanges are all correct with matching locations. The 30-day value is given only as MAX_DAYS/MAX_DURATION, which I treated as a secondary detail of point 1."
+ },
+ {
+  "label": "R14",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five points are correct. The line numbers quoted for the local half of the drift query are about three lines lower than the reference, which I accepted as a small line difference; TimelineFactory.main is not named but the provider chain is given."
+ },
+ {
+  "label": "R15",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The 15-minute unlock, the per-request flag in validateSession, the 5-minute sliding extension, enforcement in checkOwnerAccess plus requireElevatedPermission, and the API-key answer are all correct. The unlock route and the timeline.service call site are not cited, which I treated as secondary."
+ },
+ {
+  "label": "R16",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The header, the absence in all clients and each client's duplicate handling are correct. I hesitated on point 5: only the background upload task is examined for mobile (UploadRepository.uploadFile and the UploadTaskMetadata checksum are not mentioned), but the central claim and the main files are given, so I counted it right."
+ },
+ {
+  "label": "R17",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The typed clientSend, the two NotificationService call sites, the hand-written web Events interface, the character-spread at runtime, the payload-ignoring mobile handler and the absence from OpenAPI are all correct. For point 6 the answer names open-api and the generated mobile files rather than packages/sdk; I counted it right since it answers 'no' for both OpenAPI and SDK."
+ },
+ {
+  "label": "R18",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five points are given with matching lines, including the requireElevatedPermission call sites in the timeline and asset services and the session-only check in unlockSession."
+ },
+ {
+  "label": "R19",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points are correct with matching locations. As for the other label of this question, point 6 names open-api/ and mobile/openapi rather than packages/sdk; I applied the same reading and counted it right."
+ },
+ {
+  "label": "R20",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The full path and the nllb-only FLORES prefix are correct, with the three no-effect cases of the reference plus others that do not contradict it. Small line differences only (is_nllb at ~47, tokenize ranges)."
+ },
+ {
+  "label": "R21",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points are right on their central claims. I hesitated on point 3: the answer does not say that the MACHINE_LEARNING_* variables of the docs page belong to the Python service, and its evidence line says 'aucune variable ML' for that page; I read this as 'no IMMICH_MACHINE_LEARNING variable' rather than as a denial of the Machine learning section, so I did not count an error."
+ },
+ {
+  "label": "R22",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "HLS_CRF as the only declaration that breaks, derived validation, both runtime throws, SUPPORTED_HWA_CODECS, the explicit DB enum and the three web lists are all correct. 'A migration would be needed to add the value' is consistent with the reference (the schema is unchanged by the edit)."
+ },
+ {
+  "label": "R23",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain is traced with matching locations, including ClsModule.forRoot in app.module.ts and the 500 ms batch delay."
+ },
+ {
+  "label": "R24",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "No endpoint requires the permission, the normal route checks Maintenance+admin, the maintenance route checks only the cookie JWT, a backup.list-only key gets 403, and the picker iterates over the SDK enum: all correct. utils/access.ts is not cited for isGranted and the OpenAPI enum copy is not mentioned, both secondary."
+ }
+]

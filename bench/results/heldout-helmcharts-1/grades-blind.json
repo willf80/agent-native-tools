@@ -1,0 +1,172 @@
+[
+ {
+  "label": "R01",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Five charts, four hard-coded v0.95.2 tag lines, the kube-prometheus-stack fallback to .Chart.AppVersion (deployment.yaml:100/102, Chart.yaml:33) and all the exclusions match the reference with the same locations. The extra exclusions it lists (boolean flags in the stack's values) are unverifiable, not contradictions."
+ },
+ {
+  "label": "R02",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The 8 definitions with their lines, the 8 call sites in 4 charts, the 4 charts where the helper is dead, and the cloudwatch hard-coded v1 versus no RBAC manifest in the three others all match the reference."
+ },
+ {
+  "label": "R03",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Ports 10251/10259 in service.yaml:19-20, the insecureScrape helper with '>= 1.23-0' at _helpers.tpl:311, kubeVersionDefaultValue logic and kubeVersionOverride (values.yaml:19) are all given. It does not cite the null lines of values.yaml nor name kubeTargetVersionOverride as the look-alike, which I did not treat as missing since the central claims are stated."
+ },
+ {
+  "label": "R04",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [
+   "States that the default `collectors` list contains 29 active entries; the reference says 28 (and the answer itself enumerates 28 names)."
+  ],
+  "note": "All four key points are given with the right locations, but the answer asserts 29 default collectors where the reference has 28. Hesitated: the count sits inside key point 1, whose central claim (three values, their lines and defaults) is right, so I kept that point 'right' and recorded the wrong figure as an extra error; under a reading where a slip inside a right key point is not counted, this would be exact."
+ },
+ {
+  "label": "R05",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Sidecar located in the unused podSpec helper (_helpers.tpl:106, 167-197, image helper 97-101), deployment.yaml writes its own pod spec, configReloader absent from values/schema/README, and checksum/config at deployment.yaml:27 with extraContainers as the only manual route. It does not mention ci/ or unittests/ for the absence check, which does not change the central claim."
+ },
+ {
+  "label": "R06",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step of the chain (Chart.yaml:34-37 and the default switch, cm.yaml:93-99 condition, pod discovery, the four keep filters, selectorLabels and containerPort 9093 in the Alertmanager chart, server.alertmanagers as the replacement) is given with matching locations; line numbers inside cm.yaml differ by one at most."
+ },
+ {
+  "label": "R07",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same content as the reference: 8 definitions with lines, 8 calls in couchdb/kafka/pgbouncer/redis, 4 charts where it is never called, cloudwatch hard-coding v1 and the three others having no RBAC manifest."
+ },
+ {
+  "label": "R08",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Three values with the 28-entry default and the two empty lists, the helper rule (collectors minus exclude, plus extra, deduplicated), and both consumers (deployment.yaml:99-101 --resources, role.yaml:17 and has-guards from 23 to 251) match. The value lines are given only as the range values.yaml:443-496 rather than 445/493/496, which I accepted since the file and the values are right."
+ },
+ {
+  "label": "R09",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "No to both, with the Alertmanager template and values lacking any flavor, flavor only under prometheusOperator and prometheus, the four Cilium templates, the five Kubernetes templates and the nine thanos-ruler files without a policy, all as in the reference."
+ },
+ {
+  "label": "R10",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The 7 lines with their values paths, the UPGRADE.md and node_selector_test.yaml occurrences explained as documentation and tests, no template occurrence, and the four other charts with their lines (windows for the windows exporter) all match the reference."
+ },
+ {
+  "label": "R11",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same conclusion and locations as the reference (podSpec at _helpers.tpl:106 never included, config-reloader block 167-198, no configReloader in values/schema/README/ci/unittests, checksum/config at deployment.yaml:27, extraContainers as workaround). The deployment container line is approximate ('~54'), within tolerance."
+ },
+ {
+  "label": "R12",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The single couchdb PSP template with its two-part condition and default true, the pgbouncer and redis Role rules testing an undefined rbac.pspEnabled, the smartctl rolebinding with a defined rbac.podSecurityPolicy, and kube-prometheus-stack keeping only pspEnabled: false at 1531/3056 without a template are all given. It calls the stack values 'residual, without effect' without naming the subcharts, which I did not count as a contradiction."
+ },
+ {
+  "label": "R13",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The full chain matches the reference with locations: crds.upgradeJob.enabled gating the crds subchart's templates/upgrade, files/crds.bz2 built by hack/update_crds.sh, the ConfigMap binaryData, the busybox bzcat init container and kubectl apply --server-side with --force-conflicts by default."
+ },
+ {
+  "label": "R14",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Ports, service.yaml lines, the '>= 1.23-0' threshold at _helpers.tpl:311, the kubeVersionDefaultValue rule and kubeVersionOverride (values.yaml:19) via the kubeVersion helper are all given. It does not name kubeTargetVersionOverride as the look-alike; the central claim of that key point is stated, so it is counted right."
+ },
+ {
+  "label": "R15",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same chain as the reference with matching files and lines (switch and subchart, crds.bz2 from update_crds.sh, ConfigMap binaryData, busybox bzcat, kubectl apply --server-side with --force-conflicts default true). Its remark that crds.enabled must also be true is consistent with the dependency condition."
+ },
+ {
+  "label": "R16",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "No to both, with the same templates and values locations as the reference for each flavour and for Thanos Ruler. It says the Alertmanager networkPolicy block has 'only' five keys where the reference lists seven; I read this as an incomplete enumeration serving the correct point (no flavor key), not as an error."
+ },
+ {
+  "label": "R17",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps are given with locations matching the reference (Chart.yaml:34-37, cm.yaml:93-123, pod discovery and four keep filters, selectorLabels at _helpers.tpl:49-52 applied in the StatefulSet, containerPort 9093 at statefulset.yaml:207-210, server.alertmanagers)."
+ },
+ {
+  "label": "R18",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The 7 lines and paths, the UPGRADE.md and unit-test occurrences with the reason they are not defaults, no template occurrence, and the four independent charts all match. It writes 'three files outside values.yaml' but lists the two the reference names; I took this as a counting slip in wording that is not clearly contradicted, not as an error."
+ },
+ {
+  "label": "R19",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Peer arguments built at statefulset.yaml:190-195 in the form <fullname>-<i>.<fullname>-headless:<port>, service.clusterPort default 9094 at values.yaml:124, the headless Service with clusterIP None referenced as serviceName, and its cluster-tcp/cluster-udp ports at services.yaml:61-70 all match."
+ },
+ {
+  "label": "R20",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same four points as the reference with matching locations in the evidence list; the example peer name 'alertmanager-0.alertmanager-headless:9094' is given as an illustration of the form, which is correct."
+ },
+ {
+  "label": "R21",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "defaultArgs in the node exporter chart's values.yaml:505-510, daemonset.yaml:112-118 rendering defaultArgs then extraArgs, the override under prometheus-node-exporter.defaultArgs and the README warning (duplicate flag refused, node-exporter would not start, override defaultArgs) are all given. It does not mention the repeated note in charts/prometheus/README.md, which the key point treats as secondary."
+ },
+ {
+  "label": "R22",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same findings as the reference for couchdb (only PSP template, condition, default true), pgbouncer and redis (undefined pspEnabled), smartctl (defined podSecurityPolicy, no PSP created) and kube-prometheus-stack (pspEnabled: false passed to grafana and node-exporter, no template). The kafka-exporter comment it adds is an unverifiable extra, not an error."
+ },
+ {
+  "label": "R23",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Five charts, four v0.95.2 tag lines, the kube-prometheus-stack fallback to appVersion and the exclusions all match with the same locations. Hesitated: it describes the string in the two prometheus CI files as a 'container name' where the reference says an environment-variable value; I treated this as a differing characterisation of an item it correctly excludes at the right location (key point 5 right), not as an extra error."
+ },
+ {
+  "label": "R24",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four points match with locations (defaultArgs at values.yaml:505-510, daemonset.yaml:112-117, prometheus-node-exporter.defaultArgs under the block at values.yaml:2954-2956 with extraArgs: [] at 2968, README.md:44-49 warning including that additions no longer replace the defaults)."
+ }
+]

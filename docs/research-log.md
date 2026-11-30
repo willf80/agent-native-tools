@@ -662,6 +662,14 @@ The owner asked to change the target and to finish the protocol. Before designin
 
 The calls themselves: four in five of Sonnet's hold a new search, so its calls are successive looks, each depending on the one before, and returning more text cannot remove them. Two in five of Haiku's are reads that could have been joined to a look. The number of calls goes with the model (about 5 for Sonnet, about 11 for Haiku) and not with the tool. Three ways to act on calls, their bounds, and an order of work are in [`docs/design/one-call.md`](design/one-call.md). The shares depend on this harness's fixed context of 75,000 tokens.
 
+## 2026-11-30 — Text and mixed languages: the protocol is complete, and nothing counts for `gx`
+
+Stage 2, registered before the questions were written: the Kubernetes docs, the Prometheus community Helm charts, immich. 78 Sonnet subjects, every answer recorded, three blind graders. Kubernetes docs: 11 exact answers each, `gx` 1.19 times dearer, against. Helm charts: 12 for grep and 11 for `gx`, against, with a cost 1.14 times lower. immich: 11 for grep and 12 for `gx`, cost 1.04 times lower, neither. Each difference of one exact answer is one mark that its grader hesitated over.
+
+What the logs add. On prose grep needs three to four calls a question; there is little to save. Where `gx` made more calls than grep (the docs), it was to find files by name, one guess per call. Where it made fewer (charts, immich), it read more, and the two nearly cancel. On immich no subject used `def`, `callers` or `impls`: on questions that cross TypeScript, Svelte and Dart, structure for one language is not used.
+
+The five corpora of the protocol are done, with a second model on two of them and two other tools on two of them. By criteria fixed in advance, none counts for `gx`. The hypothesis this project started from, that a search tool made for agents halves what search costs them, is refuted for this family of tools in this harness. The analysis of where the cost is ([one-call.md](design/one-call.md)) says what a next attempt would have to change: the number of calls.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

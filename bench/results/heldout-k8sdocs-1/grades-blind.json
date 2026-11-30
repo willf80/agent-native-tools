@@ -1,0 +1,306 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "All 12 lines and every look-alike location are correct, but the answer states the total as 12 lines in 12 files (twice), whereas the reference total is 12 lines in 11 files (node-shutdown.md holds two of them); the asked-for file total is therefore wrong."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "States that GracefulNodeShutdownBasedOnPodPriority occupies '8 lines, 8 files'; the locations it lists (and the reference) give 8 lines in 7 files (node-shutdown.md:157 and :236 are the same file)."
+  ],
+  "note": "All five key points are right, including the 12 lines / 11 files total. I hesitated on the parenthetical '8 files' tally for one look-alike: the reference gives no explicit count but its enumeration yields 7 files, so I counted it as an extra error (strict reading), which makes the grade partial instead of exact."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Identifies skew as undocumented on the shortcodes page and elsewhere, lists the five shortcodes with their lines, and gives the two unused ones plus usage of the other three; approximate counts (about 96 / 62 pages) are compatible with the reference."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Fallback and its announced removal located in container-runtimes.md:145-157, metric named in KubeletCgroupDriverFromCRI.md (line 35), and the metrics.md entry (help text, Gauge, ALPHA, version label, kubelet) all match the reference."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points stated; the 'not described elsewhere' claim is worded for the contribute pages (only invoked there) under an overall 'No', which I read as covering key point 2. The '78 files' figure concerns a narrower string and is unverifiable, not an error."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Default LeastAllocated located in config.md:148-151 and NodeResourcesFitArgs.scoringStrategy, weights 1-100 with default 1 in ScoringStrategy.resources, and MostAllocated for PodGroup at config.md:152-153; extra details from topology-aware-scheduling.md are unverifiable, not contradictory."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Names net.ipv4.vs.conn_reuse_mode as the only entry absent from both lists, the ten others as present in both, and line 39 as its sole occurrence; the count of 11 is given implicitly (ten others plus one), which I accepted."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole chain SELinuxChangePolicy -> SELinuxMountReadWriteOncePod -> SELinuxMount is given with the right files and stages (stable 1.36, 1.36, and stable/default true from 1.37 after beta default false 1.33-1.36)."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Shortcode target, AllocatedDeviceStatus array, networkData/NetworkDeviceData, the 256- and 128-byte limits and the maximum of 8 conditions all match the reference with matching lines."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Five shortcode references and both look-alike identifiers are correct. I hesitated on key point 4: the answer lists 10 of the 11 do-not-change lines (it omits reference/glossary/api-eviction.md:26 and gives no total of 11); I marked it right because the central claim and the main locations are given."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Seven workflow phases versus six on the hand-written page, missing phase kubelet-wait-bootstrap, generated file included by nothing, and the only mention being the phase list of _index.md:73 embedded through kubeadm-join.md:13 are all stated."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six lines for 10256 and all seven lines for the look-alike 10249 are correct; the answer gives the total of 6 lines without saying '4 files', but the four files are listed, which I accepted."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Five shortcode references, all eleven concept-page link lines (including the entry's own lines 4 and 26) and the look-alike identifiers eviction and node-pressure-eviction are given; look-alikes are located by their glossary files rather than by usage lines, which I accepted."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Traces macOS line 187 to the bash-mac fragment with its bash-completion v2 / Bash 4.1+ requirement, the different Linux fragment at line 307 without a version constraint, shared Fish and Zsh fragments, and the plain include of the PowerShell fragment on Windows line 164."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States the 11-entry list (lines 29-39) introduced as safe set, conn_reuse_mode absent from both sysctl-cluster.md:74-87 and pod-security-standards.md:317-330, the other ten present in both, and line 39 as its only occurrence in the docs."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Gives the 1000-address limit at endpoint-slices.md:231-234, the option --mirroring-max-endpoints-per-subset with heading Default: 1000 (line 756) versus 'Defaults to 100.' in the description (line 759), and the skip-mirror label in both documented places."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same content as the reference: fallback and removal in container-runtimes.md (146-156), metric kubelet_cri_losing_support named in the feature gate entry (34-35), and metrics.md 2477-2483 with help text, ALPHA, Gauge, version label and kubelet."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The three gates, their files and their stable versions (1.36, 1.36, 1.37 with default true after beta default false 1.33-1.36) all match the reference."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Default LeastAllocated at config.md:148-151 and kube-scheduler-config.v1.md:557-562, cpu/memory equal weight and 1-100 range with default 1 at 1318-1325, and MostAllocated for PodGroup at config.md:152-153 are all stated."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All steps of the trace are correct. Slight hesitation on key point 3: the answer gives the different Linux fragment and line 307 but does not say that it states no Bash version requirement; I marked it right because the central claim and location are given."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States 10256 on 6 lines in 4 files with all six locations, and the look-alike 10249 (metrics server) with its seven lines; the remark about 10255 is unverifiable, not an error."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Gives the 1000-address limit in the EndpointSlice mirroring section (line 233), the option with heading Default: 1000 versus description 'Defaults to 100.', and the skip-mirror label at endpoint-slices.md:224 and in the labels reference."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Shortcode target (ResourceClaimStatus, line 79), AllocatedDeviceStatus array (line 133), networkData/NetworkDeviceData (line 563), 256/128-byte limits and the maximum of 8 conditions all match the reference."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Missing phase, generated file and absence of any include are correct. I hesitated on key point 4: the answer says the name occurs only in the two generated files and that no hand-written page cites it, but does not say that the kubeadm join page embeds the phase list through kubeadm-join.md:13; I marked it right on the central claim (no occurrence outside the generated files)."
+ }
+]
