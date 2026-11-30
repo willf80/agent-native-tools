@@ -626,7 +626,7 @@ What this does and does not show: two programs written apart agree, so the table
 | Build of spec 0007 | 33.2 s |
 | Build of spec 0007, one thread | 60.3 s |
 
-Every output is identical between the builds, on these 24 commands and on the 311 commands of the earlier runs. The slowest answers on zed: `callers new` from 11.5 s to 6.3 s, `search TODO` from 3.0 s to 1.5 s. On a repository of the size of angular or jellyfin every command of the list is now under 1.3 s.
+Every output is identical between the builds, on these 24 commands and on the 311 commands of the earlier runs. The slowest answers on zed: `callers new` from 11.8 s to 7.0 s, `search TODO` from 3.2 s to 1.6 s. On angular and jellyfin every command of the list is now under 0.8 s, except `callers inject` on angular at 1.6 s.
 
 **Why threads and nothing cleverer.** The time of a structured answer is the parsing of the files it draws on (2.3 s of the 3.2 s of `search TODO`), at about 10 MB a second, one file independent of the next. Threads divide that by the number of cores without touching what is printed, which can be checked byte for byte. What would divide it further, keeping parse results between two commands, brings state to keep right; it waits for a measure of what agents lose to waiting.
 
