@@ -684,6 +684,24 @@ The five corpora of the protocol are done, with a second model on two of them an
 
 **Not controlled.** The comparison is with runs made hours earlier, not with a control run at the same time. One pass per question; the earlier runs put the variation between passes near 10 % for tokens, and it is not known for calls. The rule for an answer that is not recorded is that of the smaller-model stage.
 
+## 2026-11-30 — One sentence removes two calls in five
+
+The test registered above ran: Claude Haiku, the 24 questions of angular and jellyfin, both tools, with one sentence more in the prompt telling the subject to put its reads and its next search in the same call.
+
+| | grep, before and after | `gx`, before and after |
+|---|---|---|
+| Tool calls | 276, 172 (38 % fewer) | 257, 142 (45 % fewer) |
+| Exact answers of 24 | 20, 20 | 20, 19 |
+| Tokens above the fixed context | 537,752, 522,023 | 497,671, 501,256 |
+| Duration | 1,230 s, 1,262 s | 1,122 s, 1,081 s |
+| Cost that counts calls | 30 % lower | 34 % lower |
+
+By the rule fixed before the run the calls fall in both conditions: the reads were habit. For `gx` the exact answers are at the edge of that rule (one fewer; two fewer if the answer its subject failed to record in the earlier run is counted).
+
+Three things follow. The largest gain this project has measured, 1.4x to 1.5x on cost, comes from a sentence and not from a tool, and grep gets it too. A feature that returns the reads with the search is not worth building for this. And a note for whoever writes prompts or help for a small model: say how to join commands, with an example.
+
+One observation that was not registered: with this prompt `gx` makes fewer calls than grep (142 against 172) and its cost on the questions exact in both is 1.16 and 1.25 times lower on the two corpora, the first time it passes 1.15 on both. Its exact answers are 10 against 10 and 9 against 10. That is a reason to register a run, not a result. Result pages: [angular](../bench/results/heldout-angular-1-haiku-join/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-haiku-join/README.md).
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

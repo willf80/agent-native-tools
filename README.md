@@ -235,6 +235,18 @@ Against `gx` on the first two, neither for nor against on the third; 34 exact an
 
 With the protocol complete and no terrain in favour of `gx`, the logs were read for what a question costs rather than for what a tool prints ([note](docs/design/one-call.md)). Half of what a Sonnet subject spends above its fixed context, and two thirds for Haiku, is that context read again at each call. Printing half as much gives 1.3x at best; one call per question would give 1.75x to 1.95x with Sonnet. The number of calls goes with the model, about five a question for Sonnet and eleven for Haiku on code, whichever tool it has. `gx` was built for the small lever.
 
+### 20. One sentence
+
+If the calls are the cost, how much of a smaller model's calls is habit? Claude Haiku was run again on the 24 questions of section 17 with one sentence more in the prompt, telling it to put its reads and its next search in the same call. Criteria fixed before the run.
+
+| | grep | `gx` |
+|---|---|---|
+| Tool calls, before and after | 276, 172 | 257, 142 |
+| Exact answers of 24, before and after | 20, 20 | 20, 19 |
+| Cost that counts calls | 30 % lower | 34 % lower |
+
+Two calls in five disappear, for the same tokens, the same time and, within the rule fixed in advance, the same answers. It is the largest gain measured in this project, and it comes from a sentence that serves grep as well as `gx`. Details: [angular](bench/results/heldout-angular-1-haiku-join/README.md), [jellyfin](bench/results/heldout-jellyfin-1-haiku-join/README.md).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.

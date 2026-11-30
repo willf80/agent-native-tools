@@ -68,3 +68,8 @@ If calls are the cost, what are they made of? For the `gx` subjects, whose comma
 2. **What each outcome means.** If the calls fall, the reads were habit: a sentence does the work, for grep as for `gx`, and a feature is not needed for it. If they do not fall, the model does not join on request, and only the tool can: then a spec for `search` to return the bodies of the definitions hit when the hits are few, tried first on the logs, then run with Haiku and with Sonnet. (The first version of this note, and what the owner was told, had this the wrong way round: it said that calls that do not fall would close way 1. They would leave it as the only way.)
 3. **Way 2**, `callees` and a path between two names, as a spec only if the tracing questions of the text and mixed terrains show the same six to seven calls.
 4. **Way 3** left to the owner to judge: it changes what the project is. A prototype of the loop is a short script; running it needs a model key and a machine that can reach the model.
+
+## Outcome of the first step
+
+Run the same day ([angular](../../bench/results/heldout-angular-1-haiku-join/README.md), [jellyfin](../../bench/results/heldout-jellyfin-1-haiku-join/README.md)). The calls fall: 38 % fewer with grep and 45 % fewer with `gx` over the 24 questions, with the same tokens, the same time and, within the rule fixed in advance, the same answers. The cost that counts calls falls by 30 % and 34 %. Haiku's pure reads were habit; a sentence removes them, with either tool. Way 1 is therefore not worth building as a feature: what it would have bought is had for a sentence in the prompt, or in the help of the tool. This is the largest gain measured in this project, and no tool made it.
+

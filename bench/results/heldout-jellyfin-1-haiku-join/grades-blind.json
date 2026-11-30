@@ -1,0 +1,322 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points are stated with the right locations. Hesitated on key point 6: the answer gives the priority queue and Task.Run(StartProcessingRefreshQueue) performing the metadata refresh but says it did not read that method (no RefreshItem/ValidateChildren); I applied the reading that the central claim (background drain of the queue in ProviderManager) is given."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four outside launch sites, the nine inside sites and the Jellyfin.Api verdict are correct. Hesitated on key point 6: the answer's look-alike list omits TranscodingJob.Process and ProcessExtensions.WaitForExitAsync; I graded on the central claim (Jellyfin.Api never launches a process), which is stated."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full Quick Connect chain is given with the right endpoints, stores, enforcePassword=false and GetAuthorizationToken/CreateDevice. The GUID-in-Device-constructor detail is absent and the one-minute expiry is loosely worded ('pushed back'), neither of which I counted against it."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate/SetDeviceSpecificData, per-user-then-server precedence, Math.Min combination and IsInLocalNetwork/CheckIfLanAndNotExcluded are all stated correctly."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, the two production call sites that keep compiling, the two failing test calls, the silent upstream defaults and the DirectoryName rule are all given correctly."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Whole chain from StartupOptions.DataDir to /srv/jf/data/jellyfin.db and the 'path' custom option is correct. Key point 4 lacks the explicit DI-construction detail (the answer says it did not read the IApplicationPaths registration) but the default type, key attribute and Initialise call are given."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The two compile errors and the three references that keep compiling are correct (return line cited as 7287 instead of 7288). Key point 5 is missing: the callers of GetNumberOfThreads are never mentioned; hesitated because 'exactly two statements fail' implies it, but it is not stated."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "UpdatePlayState, its two SessionManager call sites, the three percentage/duration rules with defaults, unknown runtime and the audiobook minute-based branch are all correct."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Complete trace including StartProcessingRefreshQueue dequeuing and calling RefreshItem. ValidateChildren for folders is not mentioned, but the central claim and location of key point 6 are given."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead WebSocket path, never-published PendingRestartEventArgs, subscriber-less HasPendingRestartChanged and the system-info polling are all correct. Hesitated on key point 4: only RestartRequiredMessage is called out as a producer-less message type, the ServerRestarting/ServerShuttingDown look-alike is absent; I counted it right on the stated half."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four points are correct; SetDeviceSpecificData is not named but line 259 and the options.MaxBitrate assignment are given, and line numbers differ only slightly."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "EnforceKeepUpTo, the OnStarted trigger, the skip conditions and both candidate sources with their sort order and Skip(KeepUpTo - 1) are all correct."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All launch sites inside and outside are correct, Jellyfin.Api is correctly cleared, and ProcessExtensions.WaitForExitAsync and the TranscodingJob wait are named as non-launches."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules, thresholds, defaults, call sites and the audiobook branch are given correctly with matching line numbers."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Main conclusion and the dead event chain are correct, but key point 4 is missing: neither the RestartRequiredMessage schema class nor the ServerRestarting/ServerShuttingDown shutdown messages are discussed as look-alikes."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Signature, compiling and non-compiling call sites, the upstream defaults (including LibraryManager 3487/3495) and the DirectoryName guard are all correct."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Every place to change is located, but the roles are inverted: the answer says the concrete savers (called '11' while listing eight) stop compiling immediately with CS0115 and files the two abstract bases under 'overrides to adapt', the contrary of the reference. Hesitated between wrong and missing for key point 2 since the inversion is implicit; graded wrong, same as the paired answer."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain is correct with the right endpoints, in-memory dictionaries, enforcePassword=false and GetAuthorizationToken/CreateDevice; only the GUID-in-constructor detail is absent."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead list, CanRefreshMetadata behaviour and LocalMetadataReaderOrder ordering are correct. Hesitated on key point 4: only three of the six honoured lists are named (remote metadata, image and subtitle fetchers; savers, media segments and lyrics are absent); I counted it right because the central claim and BaseItemManager locations are given."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All steps from --datadir to the SQLite DataSource and the 'path' override are correct; the DI-construction detail of key point 4 is not explicit but the default type, provider key and Initialise call are given."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Both compile errors and the references that keep compiling are exact. Key point 5 is missing: the callers of GetNumberOfThreads are not mentioned (only the absence of test references is); hesitated because half of the point is stated, and applied the same reading as for the paired answer."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "All locations are found, but the answer states explicitly that the two abstract base declarations 'do not stop compiling' and that the eight concrete overrides fail immediately with CS0115, the contrary of key point 2."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four points are correct; the honoured lists cover remote metadata, image, saver, media-segment and subtitle providers (only lyrics is absent)."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Method, OnStarted timing, skip conditions and both sources with sort order and Skip(KeepUpTo - 1) are correct; the 'KeepUpTo kept' statement counts the in-progress recording and matches the reference."
+ }
+]

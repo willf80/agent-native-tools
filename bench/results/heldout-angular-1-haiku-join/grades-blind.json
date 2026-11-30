@@ -1,0 +1,320 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are given with matching files and lines. Hesitation: it names the guarding function `setUpControlValueAccessor` where the reference says `setUpControl`; I read this as a naming difference at the same location (shared.ts:96-101), not a contradiction."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The opening sentence says one shipped accessor omits the method, but the answer explicitly corrects itself further on ('Aucun ne omet la methode'), so I graded on the correction and all key points are right. Hesitation on that opening sentence and on `setUpControlValueAccessor` vs `setUpControl` (same reading as for the other label)."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every key point is stated with the right classes, files and lines, including the implements-vs-extends reason for the silent no-op on the server."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Concludes that emit behaviour does not depend on either option and gives the reader, the path to program.emit and the I18nBundle/JS tests. Line numbers are shifted by a few lines and main.ts is cited at 168-178 instead of 31-60; I treated these as location differences within the right files."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The compile-time part and the runtime dispatch are right, but the answer explicitly says it did not find where the tag argument comes from, so the key point on the binding code passing the concrete tag and property (shared.ts:311) is missing. Mild hesitation: it does say the function works from (tag, prop), which I did not count as enough."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "Says at the end that websocket.ts is used only by the test/karma setup (WebSocket.spec.ts via browser_entry_point.ts:22); the reference says the spec does not import the module and nothing uses it."
+  ],
+  "note": "All key points are stated, but the closing sentence claims the module is used by the WebSocket spec, which contradicts the reference and the answer's own opening. Hesitation: I counted it as an extra error rather than marking key point 1 wrong, since the central 'not imported, apply never called' claim is stated twice."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both compile breaks (assertNever switch and the TypeCheckingConfig assignments), the Object.values validation and the out-of-sync preprocessor copy are given with matching locations."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The full chain from cacheBustedFetchFromNetwork to postMessage and SwUpdate.unrecoverable is traced with matching functions and lines; line numbers differ only slightly."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "CLI default 'warning', plugin default 'error', the translate()/Diagnostics.add decision point, the fallback to source text and the forced 'ignore' for the source locale are all given."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step of the chain is given with the right files and lines; the extra details on handleNavigationRequest and the state manager are unverifiable against the reference and do not contradict it."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States that nothing imports the module or calls apply, that the spec only uses the global WebSocket, and gives both generic patches with the right locations; the remark on what the code inside websocket.ts was meant for does not contradict 'dead code'."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "It finds the assertNever break, the Object.values validation and the preprocessor divergence, but states that the compiler.ts assignments to the TypeCheckingConfig fields keep compiling and that the build breaks in a single file, which is the contrary of key point 2."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps are given with matching locations; details such as SHA-256 hashing and the separate CACHE_ACTIVE flag are unverifiable against the reference and were not counted as errors."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "Says the selection rule in calcHostBindingSecurityContexts keeps the concrete-host contexts 'sans NONE'; the reference says the early return hands the whole mixed list (NONE, URL, RESOURCE_URL) to the binding op."
+  ],
+  "note": "All five key points are right, including shared.ts:311, but the description of the early return as stripping NONE contradicts the reference. Hesitation: this is a secondary detail and the wording could be read loosely; I applied the strict reading and counted it as an extra error."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are given with matching lines; the additional account of push/replace in the state managers is consistent with the reference's conclusion and otherwise unverifiable."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Says no emit behaviour depends on the options and gives the reader, the travel path through main and performCompilation, the I18nBundle/JS tests and the absence of any test of Metadata/Codegen, with matching lines."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated in the text and backed by matching file and line references in the evidence list."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The worker-side chain and the page side are given with matching locations. Mild hesitation on key point 5: the answer admits it did not read the listener's dispatch detail, but it gives the message listener and the eventsOfType filter, which I took as the central claim."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The per-injector decision, the scope test, the INJECTOR_SCOPE mechanism, both label sources and the 'any' rule are given. Mild hesitation on key point 5: it names BROWSER_MODULE_PROVIDERS at browser.ts:266-267 but says it did not trace how those providers reach the app injector; I counted the central claim and location as given."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps are given with matching files and lines; the remarks on the CACHE_ACTIVE flag are unverifiable against the reference and do not contradict it."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Three classes break with the right missing members, three keep compiling, and the MockAnimationPlayer case is explained as in the reference."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The per-class lists are entirely right. Hesitation: the opening sentence announces 'four stop, two keep' while the lists that follow give three and three as in the reference; I treated the enumeration as the answer's own correction of the miscount."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Identifies ServerPlatformLocation as the only class that breaks, the three that already provide the method, the call sites that keep compiling and the silent no-op on the server, with matching locations in the evidence list."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are given with matching locations, including the appProviders use at browser.ts:169 and the 'any' rule."
+ }
+]
