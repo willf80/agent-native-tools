@@ -3,15 +3,16 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::io::Read as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use regex::Regex;
 
 use crate::classify::{Kind, classify};
-use crate::files::{TestFiles, display, is_rust, line_of, line_starts, read, walk};
+use crate::files::{TestFiles, display, is_rust, line_of, line_starts, missing, read, walk};
 use crate::idents::{identifiers_line, similar_words, word_at};
-use crate::opts::{Opts, build_regex};
-use crate::render::{WIDTH, clip, cut};
+use crate::opts::Opts;
+use crate::reading::choose;
+use crate::render::{WIDTH, clip, cut, missing_notes, note_lines, note_lines_stderr};
 use crate::symbols::{Sym, innermost, parse};
 
 use super::why::{Context, context};
@@ -161,6 +162,11 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
             for re in res {
                 for m in re.find_iter(&src) {
                     let line = line_of(&starts, m.start());
+                    // Spec 0005, section E: a final newline does not begin
+                    // one more line.
+                    if line > lines.len() {
+                        continue;
+                    }
                     let f = first.entry(line).or_insert((m.start(), m.end()));
                     if m.start() < f.0 {
                         *f = (m.start(), m.end());
@@ -409,8 +415,9 @@ pub fn omitted_list(omitted: &BTreeMap<String, usize>) -> String {
     format!("{}{more}", v.join(", "))
 }
 
-/// Renders one pattern's section. `idents` is the line of spec 0002,
-/// section B (possibly empty), printed right after the header.
+/// Renders one pattern's section. `idents` is printed right after the
+/// header: the `note:` lines of spec 0005, then the line of spec 0002,
+/// section B (either possibly empty).
 pub fn render_search(
     pattern: &str,
     found: &Found,
@@ -590,8 +597,27 @@ fn render_plain(found: &Found, o: &Opts) -> (String, String) {
 /// `--why` had been given (spec 0002, section A).
 const SMALL: usize = 10;
 
-/// Runs `search`. Returns standard output and what goes to standard error.
-pub fn cmd_search(o: &Opts) -> Result<(String, String), String> {
+/// Whether `re` matches on at least one line of `src` (spec 0005,
+/// sections A and E).
+fn matches_a_line(re: &Regex, src: &str) -> bool {
+    if !re.is_match(src) {
+        return false;
+    }
+    let starts = line_starts(src);
+    let n = src.lines().count();
+    re.find_iter(src).any(|m| line_of(&starts, m.start()) <= n)
+}
+
+/// What `search` prints: standard output, standard error, and whether it
+/// failed because none of the paths named exists (spec 0005, section B).
+pub struct SearchOut {
+    pub out: String,
+    pub err: String,
+    pub failed: bool,
+}
+
+/// Runs `search`.
+pub fn cmd_search(o: &Opts) -> Result<SearchOut, String> {
     let mut patterns = o.patterns.clone();
     let mut paths = o.args.clone();
     if patterns.is_empty() {
@@ -599,11 +625,24 @@ pub fn cmd_search(o: &Opts) -> Result<(String, String), String> {
             return Err("search needs a pattern".into());
         }
         patterns.push(paths.remove(0));
+    } else if let Some(k) = o.before_first_e {
+        // Spec 0005, section C: before the first `-e`, an argument that is
+        // not an existing file or directory is a pattern.
+        let (before, after) = paths.split_at(k.min(paths.len()));
+        let (pats, mut kept): (Vec<String>, Vec<String>) = before
+            .iter()
+            .cloned()
+            .partition(|a| a != "-" && !Path::new(a).exists());
+        kept.extend_from_slice(after);
+        patterns.splice(0..0, pats);
+        paths = kept;
     }
     let stdin = paths.iter().any(|p| p == "-");
     if stdin && paths.len() > 1 {
         return Err("- cannot be combined with other paths".into());
     }
+    let gone = missing(&paths);
+    let failed = !paths.is_empty() && gone.len() == paths.len();
     let (inputs, test_files) = if stdin {
         let mut buf = Vec::new();
         std::io::stdin()
@@ -622,11 +661,27 @@ pub fn cmd_search(o: &Opts) -> Result<(String, String), String> {
         )
     };
     let width = o.width.unwrap_or(WIDTH);
-    let res: Vec<Regex> = patterns
+    // Spec 0005, section A: each pattern is read on its own.
+    let choices: Vec<_> = patterns
         .iter()
-        .map(|p| build_regex(p, o))
-        .collect::<Result<_, _>>()?;
+        .map(|p| {
+            choose(p, o.fixed, o.word, o.ignore_case, |re| {
+                inputs
+                    .iter()
+                    .any(|i| i.text().is_some_and(|src| matches_a_line(re, &src)))
+            })
+        })
+        .collect();
+    // The notes of a section: the pattern's own, those of `--not`, those
+    // of the missing paths.
+    let notes = |note: &Option<String>| -> Vec<String> {
+        let mut v: Vec<String> = note.iter().cloned().collect();
+        v.extend(o.not_notes.iter().cloned());
+        v.extend(missing_notes(&gone));
+        v
+    };
     if o.plain {
+        let res: Vec<Regex> = choices.iter().map(|c| c.regex.clone()).collect();
         let scan = Scan {
             why: false,
             invert: o.invert,
@@ -635,12 +690,20 @@ pub fn cmd_search(o: &Opts) -> Result<(String, String), String> {
             width: 0,
         };
         let found = search_one(&res, &inputs, &test_files, &scan);
-        return Ok(render_plain(&found, o));
+        let mut all: Vec<String> = choices.iter().flat_map(|c| c.note.clone()).collect();
+        all.extend(o.not_notes.iter().cloned());
+        all.extend(missing_notes(&gone));
+        let (out, err) = render_plain(&found, o);
+        return Ok(SearchOut {
+            out,
+            err: format!("{}{err}", note_lines_stderr(&all)),
+            failed,
+        });
     }
     let budget = o.budget.unwrap_or(6000) / patterns.len();
     let mut out = String::new();
-    for (p, re) in patterns.iter().zip(&res) {
-        let re = std::slice::from_ref(re);
+    for (p, choice) in patterns.iter().zip(&choices) {
+        let re = std::slice::from_ref(&choice.regex);
         let mut scan = Scan {
             why: o.why && !o.invert,
             invert: o.invert,
@@ -679,7 +742,12 @@ pub fn cmd_search(o: &Opts) -> Result<(String, String), String> {
                 similar_words(w, inputs.iter().filter_map(|i| i.text()))
             })
         };
-        out.push_str(&render_search(p, &found, &eo, budget, &idents));
+        let after_header = format!("{}{idents}", note_lines(&notes(&choice.note)));
+        out.push_str(&render_search(p, &found, &eo, budget, &after_header));
     }
-    Ok((out, String::new()))
+    Ok(SearchOut {
+        out,
+        err: String::new(),
+        failed,
+    })
 }

@@ -2,13 +2,17 @@
 
 use std::fmt::Write as _;
 
-use crate::files::load_rust;
+use crate::files::{load_rust, missing};
 use crate::opts::Opts;
-use crate::render::clip;
+use crate::render::{clip, missing_notes, note_lines};
 
-pub fn cmd_impls(o: &Opts) -> Result<String, String> {
+/// Runs `impls`: its output, and whether none of the paths named exists
+/// (spec 0005, section B).
+pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
     let name = o.args.first().ok_or("impls needs a trait name")?.clone();
     let mut paths: Vec<String> = o.args[1..].to_vec();
+    let gone = missing(&paths);
+    let failed = !paths.is_empty() && gone.len() == paths.len();
     if paths.is_empty() {
         paths.push(".".into());
     }
@@ -115,6 +119,7 @@ pub fn cmd_impls(o: &Opts) -> Result<String, String> {
         rows.len() - tests,
         files.len()
     );
+    out.push_str(&note_lines(&missing_notes(&gone)));
     rows.sort_by_key(|(t, _)| *t);
     let mut left = 0;
     for (_, row) in &rows {
@@ -130,5 +135,5 @@ pub fn cmd_impls(o: &Opts) -> Result<String, String> {
             "budget reached, {left} impls not shown: narrow with a path or raise --budget"
         );
     }
-    Ok(out)
+    Ok((out, failed))
 }

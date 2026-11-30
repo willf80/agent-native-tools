@@ -1,0 +1,8 @@
+log.txt:1:open(path) failed
+log.txt:2:open path failed
+log.txt:3:retry { count: 3 }
+log.txt:4:a|b is a pipe
+log.txt:5:alpha
+log.txt:6:beta
+log.txt:7:impl Window {
+log.txt:8:total: 3

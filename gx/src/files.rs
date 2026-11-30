@@ -99,15 +99,39 @@ fn glob_regex(g: &str) -> Result<Regex, String> {
 }
 
 /// Which files are considered: those matching at least one `--include`
-/// (when any is given) and no `--exclude`.
+/// (when any is given) and no `--exclude`, outside the directories that
+/// match an `--exclude-dir` (spec 0005, section E).
 #[derive(Clone, Default)]
 pub struct Filter {
     include: Vec<Glob>,
     exclude: Vec<Glob>,
+    exclude_dir: Vec<Glob>,
+}
+
+/// The name of `p` and its path relative to the working directory, the two
+/// things a glob is matched against.
+fn name_and_rel(p: &Path) -> (String, String) {
+    let name = p
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let mut rel = display(p);
+    if p.is_absolute() {
+        if let Ok(cwd) = std::env::current_dir() {
+            if let Ok(r) = p.strip_prefix(&cwd) {
+                rel = display(r);
+            }
+        }
+    }
+    (name, rel)
 }
 
 impl Filter {
-    pub fn new(include: &[String], exclude: &[String]) -> Result<Filter, String> {
+    pub fn new(
+        include: &[String],
+        exclude: &[String],
+        exclude_dir: &[String],
+    ) -> Result<Filter, String> {
         let compile = |gs: &[String]| -> Result<Vec<Glob>, String> {
             gs.iter()
                 .map(|g| {
@@ -122,6 +146,7 @@ impl Filter {
         Ok(Filter {
             include: compile(include)?,
             exclude: compile(exclude)?,
+            exclude_dir: compile(exclude_dir)?,
         })
     }
 
@@ -129,30 +154,59 @@ impl Filter {
         if self.include.is_empty() && self.exclude.is_empty() {
             return true;
         }
-        let name = p
-            .file_name()
-            .map(|n| n.to_string_lossy().to_string())
-            .unwrap_or_default();
-        let mut rel = display(p);
-        if p.is_absolute() {
-            if let Ok(cwd) = std::env::current_dir() {
-                if let Ok(r) = p.strip_prefix(&cwd) {
-                    rel = display(r);
-                }
-            }
-        }
+        let (name, rel) = name_and_rel(p);
         let hit = |g: &Glob| g.re.is_match(if g.path { &rel } else { &name });
         (self.include.is_empty() || self.include.iter().any(hit)) && !self.exclude.iter().any(hit)
     }
+
+    /// Whether the directory `p` is entered: no `--exclude-dir` glob
+    /// matches it. A path without a name (`.`, `..`, `/`) is always
+    /// entered.
+    pub fn enter(&self, p: &Path) -> bool {
+        if self.exclude_dir.is_empty() {
+            return true;
+        }
+        let (name, rel) = name_and_rel(p);
+        if name.is_empty() {
+            return true;
+        }
+        !self
+            .exclude_dir
+            .iter()
+            .any(|g| g.re.is_match(if g.path { &rel } else { &name }))
+    }
+}
+
+/// The paths of `paths` that do not exist, in the order given (spec 0005,
+/// section B). `-`, standard input, is not a path.
+pub fn missing(paths: &[String]) -> Vec<String> {
+    paths
+        .iter()
+        .filter(|p| *p != "-" && !Path::new(p).exists())
+        .cloned()
+        .collect()
 }
 
 /// The files under `paths` that the ignore rules and `filter` let through,
 /// in path order.
 pub fn walk(paths: &[String], filter: &Filter) -> Vec<PathBuf> {
-    let mut b = ignore::WalkBuilder::new(&paths[0]);
-    for p in &paths[1..] {
+    // A directory named on the command line is not entered either when an
+    // `--exclude-dir` glob matches it.
+    let roots: Vec<&String> = paths
+        .iter()
+        .filter(|p| !Path::new(p).is_dir() || filter.enter(Path::new(p)))
+        .collect();
+    let Some(first) = roots.first() else {
+        return Vec::new();
+    };
+    let mut b = ignore::WalkBuilder::new(first);
+    for p in &roots[1..] {
         b.add(p);
     }
+    let f = filter.clone();
+    b.filter_entry(move |e| {
+        !e.file_type().map(|t| t.is_dir()).unwrap_or(false) || f.enter(e.path())
+    });
     let mut v: Vec<PathBuf> = b
         .build()
         .filter_map(|e| e.ok())

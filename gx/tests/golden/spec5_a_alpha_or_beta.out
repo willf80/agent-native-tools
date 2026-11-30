@@ -1,0 +1,7 @@
+/alpha\|beta/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 3 files
+note: nothing matches with \| as a plain bar; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+matched identifiers: alpha 1 · beta 1
+log.txt
+  (top level)
+        5  text    alpha
+        6  text    beta

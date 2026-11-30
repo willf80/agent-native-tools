@@ -16,6 +16,7 @@ Code search shaped for an AI agent instead of a human. `search`, `show` and `fil
 - `search --why` shows the conditions under which each hit runs: the enclosing `if` / `else` / `match` arm / loop lines (`cond`) and the earlier statements that can leave early (`guard`).
 - `search`, `impls` and `matches` headers, and `def` / `show` names that match nothing, state how many files were searched (`· searched 4 files`), so that "nothing found" can be cited.
 - Several commands run in one call, separated by `+`.
+- What was typed is never misread in silence: a pattern that is not valid, or finds nothing, is tried as grep's basic syntax and as a fixed string, and a path that does not exist is named, each in a `note:` line.
 
 ## Build
 
@@ -29,13 +30,16 @@ Dependencies: `tree-sitter`, `tree-sitter-rust`, `ignore`, `regex`. A C compiler
 
 ```
 gx search <regex> [path...]     classified, grouped, budgeted search
-    -e <regex>                  extra pattern (one section per pattern)
+    -e <regex>                  extra pattern (one section per pattern); with -e, an
+                                argument before the first -e that is not an existing
+                                file or directory is a pattern too
     -k def,call,...             keep only these kinds
     -i  -w  -F                  ignore case / whole word / fixed string
-    -n  -r  -R  -E  -H          accepted and do nothing: gx already does what they ask
+    -n  -r  -R  -E  -H  -I      accepted and do nothing: gx already does what they ask
     -A <n>  -B <n>  -C <n>      lines of context after / before / around each hit (tag ctx)
     --include <glob>            only files matching one of these globs (repeatable)
     --exclude <glob>            no file matching one of these globs (repeatable)
+    --exclude-dir <glob>        do not enter a directory matching one of these globs (repeatable)
     --not <regex>               drop hit lines that match (repeatable); replaces `| grep -v`
     -v                          the lines that do not match
     -l  (or -c)                 only the files, with their number of hit lines
@@ -59,13 +63,14 @@ gx impls <Trait> [path...]      the trait's methods, then every impl with what i
 gx matches <Enum> [path...]     match / if-let / matches! sites on an enum:
                                 BREAKS, SILENT or CHECK if a variant is added
 gx outline <file>...            symbols of a Rust file with their line ranges
+gx outline <file>:<A>-<B>       only the symbols of which at least one line is in A to B
 gx show <target>... [path...]   numbered source, targets in the order given
 gx show <file>...               whole files (an outline if a file does not fit the budget);
                                 with no name, a file can stand next to other targets
 --budget <bytes>                output budget (default 6000; 12000 for show; def and
                                 --plain have none)
---include / --exclude           also for files, callers, def, impls, matches, and show
-                                with a name
+--include / --exclude /         also for files, callers, def, impls, matches, and show
+  --exclude-dir                 with a name
 ```
 
 ### Options
@@ -77,17 +82,42 @@ Short options without a value can be grouped (`-rniE`); an option with a value c
 | Command | Options |
 |---|---|
 | `search` | all of those listed above for it, and `--budget` |
-| `callers` | `--depth --no-tests --width --budget --include --exclude` |
-| `def` | `--include --exclude` |
-| `impls`, `matches`, `show`, `files` | `--budget --include --exclude` |
+| `callers` | `--depth --no-tests --width --budget --include --exclude --exclude-dir` |
+| `def` | `--include --exclude --exclude-dir` |
+| `impls`, `matches`, `show`, `files` | `--budget --include --exclude --exclude-dir` |
 | `outline` | `--budget` |
 | `help` | none |
 
-Exit status: 0 whenever the command ran, whether or not it found anything; 2 for a usage error. When standard output is closed early (`gx search x | head -1`), gx stops quietly with status 0.
+Exit status: 0 whenever the command ran, whether or not it found anything; 2 for a usage error, and for `search`, `files`, `callers`, `impls` and `matches` when none of the paths named exists (in a `+` batch, such a segment counts as an error for the exit status, its output is printed as usual). When standard output is closed early (`gx search x | head -1`), gx stops quietly with status 0.
 
 ### Which files
 
-A glob without `/` is matched against the file's name, a glob with `/` against its path relative to the working directory. `*` and `?` do not match `/`; `**` matches across directories; `[...]`, `[!...]` and `{a,b}` are supported. A file is considered if it matches at least one `--include` (when any is given) and no `--exclude`, on top of the ignore rules (`.gitignore`, hidden files). The `searched <F> files` of a header counts the files left after these filters.
+A glob without `/` is matched against the file's name, a glob with `/` against its path relative to the working directory. `*` and `?` do not match `/`; `**` matches across directories; `[...]`, `[!...]` and `{a,b}` are supported. A file is considered if it matches at least one `--include` (when any is given) and no `--exclude`, on top of the ignore rules (`.gitignore`, hidden files). A directory whose name (or, for a glob with `/`, whose path relative to the working directory) matches an `--exclude-dir` glob is not entered; this holds for a directory named on the command line too, except `.` and `..`. The `searched <F> files` of a header counts the files left after these filters.
+
+A path named on the command line of `search`, `files`, `callers`, `impls` or `matches` that does not exist gets a line `note: no such file or directory: <path>` right after the header line (the first line, for `files`), in the order typed; the other paths are searched as usual. With `--plain` the note goes to standard error, as `gx: note: …`.
+
+### How a pattern is read
+
+A pattern is first read as an extended regular expression (the `regex` crate's syntax: `|` is "or", `\(` is a parenthesis). Each pattern, the first one and each `-e`, is read on its own, in this order of candidates:
+
+1. extended, if it is valid;
+2. grep's basic syntax, if it is valid, and the extended reading is not valid or the pattern contains `\|`. `\|`, `\(`, `\)`, `\{`, `\}`, `\+` and `\?` are operators, and `|`, `(`, `)`, `{`, `}`, `+` and `?` plain characters; a `*` at the start, or right after `\(` or `\|`, is a plain `*`; bracket expressions are copied unchanged;
+3. a fixed string, if the extended reading is not valid or the pattern contains one of `\ ^ $ + ( ) [ ] { }`.
+
+The first candidate that matches at least one line of the searched files is used (before `-v`, `--not`, `-k`, `--no-tests`, `--tests-only` and the budget); if none does, the first one is used and the answer is empty. A `note:` line right after the header says which reading was used when it is not the first, which were tried when none matched, or that `\|` was read as a plain bar. The header shows the pattern as typed. A pattern is never a usage error. With `-F` the pattern is a fixed string and nothing is tried.
+
+```
+$ gx search 'alpha\|beta'                     # in tests/fixtures/reading
+/alpha\|beta/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 3 files
+note: nothing matches with \| as a plain bar; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+matched identifiers: alpha 1 · beta 1
+log.txt
+  (top level)
+        5  text    alpha
+        6  text    beta
+```
+
+The pattern of `--not` is read as extended if that is valid, else as basic if that is valid, else as a fixed string, and a note says so when it is not read as extended. With `--plain`, notes go to standard error, each as `gx: note: …`.
 
 ### Context, `--not`, `-v`, `-l`, `--plain`
 
@@ -107,6 +137,7 @@ app.ts
 
 - Context lines are rows tagged `ctx`, in the group of the hit they belong to, in line order, each line once; a line listed as a hit keeps its own tag, and `cond` and `guard` lines win over `ctx`. With context, rows are not collapsed. Context does not leave the file but may leave the symbol. Header counts count hits only.
 - `--not <regex>` drops hit lines that match it before anything is counted; the header then ends with `· <d> lines dropped by --not`.
+- A file's lines are what its newlines end: a final newline does not begin one more line, for any pattern, the empty one included.
 - `-v` lists the lines that match no pattern, all tagged `text` in the group `(top level)`, with no `cond`, `guard` or identifiers line; the header shows ` -v` after the pattern.
 - `-l` prints, after the header and identifiers line, one line per file with hits: `path  (<hit lines>)`.
 - `--plain` prints `path:line:text` for a hit and `path-line-text` for a context line, with `--` between blocks that are not adjacent when context was asked for; no header, no tags, no width limit, no default budget (with `--budget`, the count of lines not shown goes to standard error). It cannot be combined with `-k`, `--all`, `--why`, `--brief` or `-l`. With several `-e` patterns, a line is printed if any of them matches.
@@ -126,6 +157,16 @@ $ gx files                                          # in tests/fixtures/text
 ```
 
 A file that is not text is listed with `-` for its line count.
+
+### `gx outline <file>:<A>-<B>`
+
+```
+$ gx outline shapes.rs:4-8                          # in tests/fixtures/reading
+shapes.rs  (11 lines; items that touch lines 4-8)
+      5-5     struct Square
+      7-11    impl Shape for Square
+      8-10      fn area
+```
 
 Patterns are matched in multi-line mode: `^` and `$` anchor to lines.
 
@@ -243,7 +284,7 @@ $ gx def Reader::map + show src/lib.rs:46-48 + search -w break --why
 ...
 ```
 
-Each segment runs as its own invocation, under a `=== <arguments>` line. A segment whose first word is not a command runs with the command word of the segment before it (not its options), and the `===` line shows it: `gx show src/store.rs:36-37 + src/lib.rs:7-10` runs `show` twice. The first segment must name its command, and a later segment must too to look up a name that is also a command (`show`, `def`, …). A failing segment prints `gx: <error>` in its place and the next one still runs; the exit code is the highest of the segments'.
+Each segment runs as its own invocation, under a `=== <arguments>` line. A segment that starts with `gx` followed by a command is read without the `gx` (`gx show f.rs:1-9 + gx def Square`). A segment whose first word is not a command runs with the command word of the segment before it (not its options), and the `===` line shows it: `gx show src/store.rs:36-37 + src/lib.rs:7-10` runs `show` twice. The first segment must name its command, and a later segment must too to look up a name that is also a command (`show`, `def`, …). A failing segment prints `gx: <error>` in its place and the next one still runs; the exit code is the highest of the segments'.
 
 ## Example
 
@@ -279,6 +320,7 @@ src/lib.rs
 - Non-Rust files are searched as plain text (kind `text`); `outline` on them says `no outline: structure is read from Rust files only`.
 - `-v` puts all of a file's lines in one group, and the first group of a search is always printed whole: `-v` on one long file prints all of its non-matching lines whatever the budget.
 - `def` and `show` match names; they do not know which `open` a call site reaches.
+- Back-references (`\1`) are not supported by the `regex` crate: such a pattern is read as a fixed string, and the note says so.
 - `--why` reads syntax: a `return` hidden in a macro (`bail!`, `ensure!`) is not seen as a guard.
 
 ## Tests

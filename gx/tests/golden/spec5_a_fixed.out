@@ -1,0 +1,5 @@
+/open(path)/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: nothing matches as a regular expression; read as a fixed string
+log.txt
+  (top level)
+        1  text    open(path) failed

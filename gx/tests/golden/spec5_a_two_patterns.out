@@ -1,0 +1,9 @@
+/open(/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        1  text    open(path) failed
+/total/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+log.txt
+  (top level)
+        8  text    total: 3
