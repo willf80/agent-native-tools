@@ -1,6 +1,6 @@
 # Proposed protocol: three terrains
 
-- Status: **proposal, not registered.** Nothing here has been run. The owner validates or changes it; it is then registered and pushed before any run.
+- Status: **validated by the owner on 2026-11-30, as proposed. Stage 1 is registered below, before any run.** Stages 2 and 3 are registered in their turn before they run.
 - Date: 2026-11-30
 
 ## Why
@@ -63,3 +63,17 @@ Each agent is roughly 100,000 to 150,000 tokens, so stage 1 is about 6 million t
 1. The corpora of terrains 2 and 3, or others.
 2. Whether stage 2 runs straight after stage 1 or waits for its result.
 3. Whether the other tools are worth the installation it takes, and where.
+
+The owner's answers, 2026-11-30: the corpora are accepted as proposed; the stages run in the order given; installing the other tools is authorised.
+
+## Stage 1, registered on 2026-11-30 before any run
+
+- **Corpora.** angular at `63fa515ec74cb3690c2c48587d627c0c3120d0f0`, questions about `packages/` (1.1 million lines of TypeScript); jellyfin at `ce2884c0efbe3e973d757504a418900fc83671b5` (376,000 lines of C#). Result directories `bench/results/heldout-angular-1/` and `bench/results/heldout-jellyfin-1/`.
+- **Tool.** `gx` as merged at spec 0007 (commit `ffb26d9`), binary SHA-256 `df3f7bdd0c35a2374912659fa2f877272ee8acec949e8fb9972517f1aa83c07c`, frozen for both runs. Its help text goes into the prompt as it is.
+- **Prompts.** [`condition-grep-v3.fr.txt`](prompts/condition-grep-v3.fr.txt) and [`condition-gx-v3.fr.txt`](prompts/condition-gx-v3.fr.txt): the v2 texts with the language of the project and the example made parameters, and the list of forbidden tools no longer naming Rust's. Calibration prompt unchanged.
+- **Questions.** Twelve per corpus, by an author on Claude Fable who is given [`question-author-v2.en.txt`](prompts/question-author-v2.en.txt) (the earlier prompt with the words that were about Rust made general) and is not told which tools are compared. The research lead checks that each file is well formed and does not otherwise change it; any correction of a reference answer after the runs is reported as such.
+- **Subjects.** Claude Sonnet, one per question and condition, each started with the same sentence as before. One calibration agent per corpus and condition, in the same batch as its twelve subjects.
+- **Grading.** Blind, from the pack of `grading_pack.py` (answers under neutral labels, conditions hidden), by an agent on Claude Fable that sees neither the logs nor the key. Earlier runs were graded by the research lead itself; this time it is a separate agent, so that the one who wrote the tool's specs does not grade.
+- **Analysis.** `analyze.py`, unchanged, plus the whole cost divided by the number of exact answers, computed from the same usage file with the prices of [`cost-model.md`](cost-model.md).
+- **Criteria**, per corpus, as above: for `gx` if it has at least as many exact answers as grep and a cost that counts calls at least 1.15 times lower; against if fewer exact answers or a higher cost; otherwise neither. The primary measure of the earlier runs (tokens attributable to search on the questions exact in both) is reported next to them.
+- **What is not controlled.** One pass per question; the earlier runs put the variation between passes at about 10 %. A subject blocked by the harness's permission system is reported and its question left out of the paired measures.
