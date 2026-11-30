@@ -4,15 +4,17 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use regex::Regex;
 
 use crate::classify::{Kind, classify};
 use crate::files::{TestFiles, display, line_of, line_starts, missing, read, walk};
-use crate::idents::{identifiers_line, similar_words, word_at};
+use crate::idents::{identifiers_line, similar_words_with, word_at};
 use crate::lang;
 use crate::opts::Opts;
-use crate::reading::choose;
+use crate::par;
+use crate::reading::{Choice, choose};
 use crate::render::{WIDTH, clip, cut, missing_notes, note_lines, note_lines_stderr};
 use crate::symbols::{Sym, innermost, parse};
 
@@ -29,6 +31,8 @@ pub struct Hit {
     pub why: Vec<Context>,
     /// The first byte of the match the line was classified by.
     pub byte: usize,
+    /// The byte after that match.
+    pub end: usize,
     /// The word that the first match on the line lies inside, if any
     /// (spec 0002, section B).
     pub word: Option<String>,
@@ -60,14 +64,16 @@ impl Input {
 }
 
 pub struct FileHits {
-    /// What was read.
-    pub input: Input,
     pub path: String,
     /// The whole text, for context lines.
     pub src: String,
     pub hits: Vec<Hit>,
     pub syms: Vec<Sym>,
     pub file_test: bool,
+    /// The `cond` and `guard` lines of each hit, computed while the file
+    /// was parsed in case the result is small and they are printed, so
+    /// that the file is not read or parsed again (spec 0007, section C).
+    pub why_later: Option<Vec<Vec<Context>>>,
 }
 
 /// The match `start..end` without its leading and trailing whitespace, so
@@ -84,7 +90,7 @@ pub fn trimmed(src: &str, start: usize, end: usize) -> (usize, usize) {
     }
 }
 
-/// How [`search_one`] reads its inputs.
+/// How [`search_sets`] reads its inputs.
 pub struct Scan<'a> {
     /// Fill the `cond` and `guard` lines of each hit.
     pub why: bool,
@@ -92,13 +98,19 @@ pub struct Scan<'a> {
     pub invert: bool,
     /// Parse code files to classify hits and find their symbols.
     pub classify: bool,
+    /// Compute the `cond` and `guard` lines of the hits for [`fill_why`]
+    /// while a set has at most [`SMALL`] hit lines.
+    pub why_later: bool,
+    /// Keep the text of the files hit, for context lines and `--plain`;
+    /// without it, a file's text is dropped once its hits are read.
+    pub keep_src: bool,
     /// `--not`: hit lines matching one of these are dropped.
     pub not: &'a [Regex],
     /// The row width (spec 0004, section I).
     pub width: usize,
 }
 
-/// What [`search_one`] found.
+/// What [`search_sets`] found for one set of patterns.
 pub struct Found {
     pub files: Vec<FileHits>,
     /// The number of inputs read as text.
@@ -107,32 +119,90 @@ pub struct Found {
     pub dropped: usize,
 }
 
-/// The hits of the patterns `res` in `inputs`: a line is a hit when one of
-/// them matches on it (with `-v`, when none does).
-pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &Scan) -> Found {
+/// For each set of patterns of `sets`, its hits in `inputs`: a line is a
+/// hit when one pattern of the set matches on it (with `-v`, when none
+/// does). Also, for each regex of `probes`, whether it matches on a line of
+/// at least one input. Each input is read, matched and parsed once for all
+/// the sets, on several threads; its text is dropped as soon as its hits
+/// are read, unless they need it (spec 0007, sections B and C).
+pub fn search_sets(
+    sets: &[&[Regex]],
+    probes: &[&Regex],
+    inputs: &[Input],
+    test_files: &TestFiles,
+    sc: &Scan,
+) -> (Vec<Found>, Vec<bool>) {
+    // Per set: the number of hit lines found so far, on any thread.
+    let counts: Vec<AtomicUsize> = sets.iter().map(|_| AtomicUsize::new(0)).collect();
+    let per_input = par::map(inputs, |input| {
+        let src = input.text()?;
+        let hit: Vec<bool> = probes.iter().map(|re| matches_a_line(re, &src)).collect();
+        Some((
+            hit,
+            search_input(sets, input, &src, test_files, sc, &counts),
+        ))
+    });
+    let mut out: Vec<Found> = sets
+        .iter()
+        .map(|_| Found {
+            files: Vec::new(),
+            searched: 0,
+            dropped: 0,
+        })
+        .collect();
+    let mut matched = vec![false; probes.len()];
+    for (hit, per_set) in per_input.into_iter().flatten() {
+        for (m, h) in matched.iter_mut().zip(hit) {
+            *m |= h;
+        }
+        for (found, (fh, dropped)) in out.iter_mut().zip(per_set) {
+            found.searched += 1;
+            found.dropped += dropped;
+            found.files.extend(fh);
+        }
+    }
+    (out, matched)
+}
+
+/// The hits of each set of `sets` in one input of text `src`, and the
+/// number of hit lines `--not` dropped; `counts` are the hit lines found
+/// so far per set.
+fn search_input(
+    sets: &[&[Regex]],
+    input: &Input,
+    src: &str,
+    test_files: &TestFiles,
+    sc: &Scan,
+    counts: &[AtomicUsize],
+) -> Vec<(Option<FileHits>, usize)> {
+    let matched: Vec<bool> = sets
+        .iter()
+        .map(|res| sc.invert || res.iter().any(|re| re.is_match(src)))
+        .collect();
+    if !matched.iter().any(|&m| m) {
+        return sets.iter().map(|_| (None, 0)).collect();
+    }
+    let starts = line_starts(src);
+    let lines: Vec<&str> = src.lines().collect();
+    let (file_test, language) = match input {
+        Input::File(f) => (test_files.is_test(f), lang::of_path(f)),
+        Input::Stdin(_) => (false, None),
+    };
+    let parsed = match language {
+        Some(l) if sc.classify && !sc.invert => parse(l, src, file_test).map(|p| (l, p)),
+        _ => None,
+    };
+    let dropped_by_not = |line: usize| {
+        let t = lines.get(line - 1).unwrap_or(&"");
+        sc.not.iter().any(|n| n.is_match(t))
+    };
     let mut out = Vec::new();
-    let mut searched = 0;
-    let mut dropped = 0;
-    for input in inputs {
-        let Some(src) = input.text() else { continue };
-        searched += 1;
-        if !sc.invert && !res.iter().any(|re| re.is_match(&src)) {
+    for ((res, &matched), count) in sets.iter().zip(&matched).zip(counts) {
+        if !matched {
+            out.push((None, 0));
             continue;
         }
-        let starts = line_starts(&src);
-        let lines: Vec<&str> = src.lines().collect();
-        let (file_test, language) = match input {
-            Input::File(f) => (test_files.is_test(f), lang::of_path(f)),
-            Input::Stdin(_) => (false, None),
-        };
-        let parsed = match language {
-            Some(l) if sc.classify && !sc.invert => parse(l, &src, file_test).map(|p| (l, p)),
-            _ => None,
-        };
-        let dropped_by_not = |line: usize| {
-            let t = lines.get(line - 1).unwrap_or(&"");
-            sc.not.iter().any(|n| n.is_match(t))
-        };
+        let mut dropped = 0;
         let mut hits = Vec::new();
         if sc.invert {
             for (i, l) in lines.iter().enumerate() {
@@ -151,6 +221,7 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
                     text: cut(l.trim(), sc.width),
                     why: Vec::new(),
                     byte: starts[i],
+                    end: starts[i],
                     word: None,
                 });
             }
@@ -159,8 +230,8 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
             let mut per_line: BTreeMap<usize, (Kind, usize, usize)> = BTreeMap::new();
             // Per line: the first match, as (start, end).
             let mut first: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
-            for re in res {
-                for m in re.find_iter(&src) {
+            for re in res.iter() {
+                for m in re.find_iter(src) {
                     let line = line_of(&starts, m.start());
                     // Spec 0005, section E: a final newline does not begin
                     // one more line.
@@ -195,12 +266,12 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
                 let sym = innermost(syms, byte);
                 let why = match &parsed {
                     Some((l, p)) if sc.why => {
-                        let (s, e) = trimmed(&src, byte, end);
+                        let (s, e) = trimmed(src, byte, end);
                         context(l, p.tree.root_node(), s, e, &lines, sc.width)
                     }
                     _ => Vec::new(),
                 };
-                let word = first.get(&line).and_then(|&(s, e)| word_at(&src, s, e));
+                let word = first.get(&line).and_then(|&(s, e)| word_at(src, s, e));
                 hits.push(Hit {
                     line,
                     kind,
@@ -209,27 +280,62 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
                     text: cut(lines.get(line - 1).unwrap_or(&"").trim(), sc.width),
                     why,
                     byte,
+                    end,
                     word,
                 });
             }
         }
         if hits.is_empty() {
+            out.push((None, dropped));
             continue;
         }
-        let syms = parsed.map(|(_, p)| p.syms).unwrap_or_default();
-        out.push(FileHits {
-            input: input.clone(),
-            path: input.path(),
-            src,
-            hits,
-            syms,
-            file_test,
-        });
+        // A set whose hit lines, on all threads, are past SMALL so far is
+        // not small: its `cond` and `guard` lines are not needed.
+        let before = count.fetch_add(hits.len(), Ordering::Relaxed);
+        let why_later = match &parsed {
+            Some((l, p)) if sc.why_later && before + hits.len() <= SMALL => Some(
+                hits.iter()
+                    .map(|h| {
+                        let (s, e) = trimmed(src, h.byte, h.end);
+                        context(l, p.tree.root_node(), s, e, &lines, sc.width)
+                    })
+                    .collect(),
+            ),
+            _ => None,
+        };
+        let syms = parsed
+            .as_ref()
+            .map(|(_, p)| p.syms.clone())
+            .unwrap_or_default();
+        out.push((
+            Some(FileHits {
+                path: input.path(),
+                src: if sc.keep_src {
+                    src.to_string()
+                } else {
+                    String::new()
+                },
+                hits,
+                syms,
+                file_test,
+                why_later,
+            }),
+            dropped,
+        ));
     }
-    Found {
-        files: out,
-        searched,
-        dropped,
+    out
+}
+
+/// Gives the hits of `files` the `cond` and `guard` lines that
+/// [`search_sets`] computed for them.
+fn fill_why(files: &mut [FileHits]) {
+    for fh in files.iter_mut() {
+        let Some(why) = fh.why_later.take() else {
+            continue;
+        };
+        for (h, w) in fh.hits.iter_mut().zip(why) {
+            h.why = w;
+        }
     }
 }
 
@@ -664,17 +770,34 @@ pub fn cmd_search(o: &Opts) -> Result<SearchOut, String> {
         )
     };
     let width = o.width.unwrap_or(WIDTH);
-    // Spec 0005, section A: each pattern is read on its own.
-    let choices: Vec<_> = patterns
+    // Spec 0005, section A: each pattern is read on its own. Its first
+    // reading is searched for at once; only a pattern whose first reading
+    // matches no line is tried under its other readings, reading the files
+    // again (spec 0007, section C).
+    let firsts: Vec<Regex> = patterns
         .iter()
-        .map(|p| {
-            choose(p, o.fixed, o.word, o.ignore_case, |re| {
-                inputs
-                    .iter()
-                    .any(|i| i.text().is_some_and(|src| matches_a_line(re, &src)))
-            })
-        })
+        .map(|p| choose(p, o.fixed, o.word, o.ignore_case, |_| true).regex)
         .collect();
+    let probes: Vec<&Regex> = firsts.iter().collect();
+    let choose_all = |matched: &[bool]| -> Vec<Choice> {
+        patterns
+            .iter()
+            .zip(matched)
+            .map(|(p, &first_matched)| {
+                let mut first = true;
+                choose(p, o.fixed, o.word, o.ignore_case, |re| {
+                    if std::mem::take(&mut first) {
+                        return first_matched;
+                    }
+                    par::any(&inputs, |i| {
+                        i.text().is_some_and(|src| matches_a_line(re, &src))
+                    })
+                })
+            })
+            .collect()
+    };
+    // Whether pattern `k` is read otherwise than by its first reading.
+    let other = |choices: &[Choice], k: usize| choices[k].regex.as_str() != firsts[k].as_str();
     // The notes of a section: the pattern's own, those of `--not`, those
     // of the missing paths.
     let notes = |note: &Option<String>| -> Vec<String> {
@@ -684,15 +807,22 @@ pub fn cmd_search(o: &Opts) -> Result<SearchOut, String> {
         v
     };
     if o.plain {
-        let res: Vec<Regex> = choices.iter().map(|c| c.regex.clone()).collect();
         let scan = Scan {
             why: false,
             invert: o.invert,
             classify: o.no_tests || o.tests_only,
+            why_later: false,
+            keep_src: true,
             not: &o.not,
             width: 0,
         };
-        let found = search_one(&res, &inputs, &test_files, &scan);
+        let (mut founds, matched) = search_sets(&[&firsts], &probes, &inputs, &test_files, &scan);
+        let choices = choose_all(&matched);
+        if (0..patterns.len()).any(|k| other(&choices, k)) {
+            let res: Vec<Regex> = choices.iter().map(|c| c.regex.clone()).collect();
+            founds = search_sets(&[&res], &[], &inputs, &test_files, &scan).0;
+        }
+        let found = founds.pop().expect("one set");
         let mut all: Vec<String> = choices.iter().flat_map(|c| c.note.clone()).collect();
         all.extend(o.not_notes.iter().cloned());
         all.extend(missing_notes(&gone));
@@ -705,16 +835,37 @@ pub fn cmd_search(o: &Opts) -> Result<SearchOut, String> {
     }
     let budget = o.budget.unwrap_or(6000) / patterns.len();
     let mut out = String::new();
-    for (p, choice) in patterns.iter().zip(&choices) {
-        let re = std::slice::from_ref(&choice.regex);
-        let mut scan = Scan {
-            why: o.why && !o.invert,
-            invert: o.invert,
-            classify: true,
-            not: &o.not,
-            width,
-        };
-        let mut found = search_one(re, &inputs, &test_files, &scan);
+    let scan = Scan {
+        why: o.why && !o.invert,
+        invert: o.invert,
+        classify: true,
+        // Only a small result gets its `cond` and `guard` lines below.
+        why_later: !o.why && !o.brief && !o.invert && !o.files_only,
+        keep_src: o.before.is_some() || o.after.is_some(),
+        not: &o.not,
+        width,
+    };
+    let sets: Vec<&[Regex]> = firsts.iter().map(std::slice::from_ref).collect();
+    let (founds, matched) = search_sets(&sets, &probes, &inputs, &test_files, &scan);
+    let choices = choose_all(&matched);
+    let mut founds: Vec<Option<Found>> = founds.into_iter().map(Some).collect();
+    let again: Vec<usize> = (0..patterns.len())
+        .filter(|&k| other(&choices, k))
+        .collect();
+    if !again.is_empty() {
+        let sets: Vec<&[Regex]> = again
+            .iter()
+            .map(|&k| std::slice::from_ref(&choices[k].regex))
+            .collect();
+        let (refound, _) = search_sets(&sets, &[], &inputs, &test_files, &scan);
+        for (&k, f) in again.iter().zip(refound) {
+            founds[k] = Some(f);
+        }
+    }
+    let founds = founds
+        .into_iter()
+        .map(|f| f.expect("every pattern searched"));
+    for ((p, choice), mut found) in patterns.iter().zip(&choices).zip(founds) {
         let n: usize = found.files.iter().map(|f| f.hits.len()).sum();
         let mut eo = o.clone();
         if n <= SMALL && !o.brief {
@@ -726,11 +877,9 @@ pub fn cmd_search(o: &Opts) -> Result<SearchOut, String> {
             eo.why = false;
         }
         if eo.why && !o.why && !o.files_only {
-            // Read again, with `cond` and `guard` lines, only the files hit.
-            let hit: Vec<Input> = found.files.iter().map(|f| f.input.clone()).collect();
-            scan.why = true;
-            let again = search_one(re, &hit, &test_files, &scan);
-            found.files = again.files;
+            // The `cond` and `guard` lines of the files hit, computed during
+            // the search (spec 0007, section C).
+            fill_why(&mut found.files);
         }
         let idents = if o.invert {
             String::new()
@@ -741,9 +890,7 @@ pub fn cmd_search(o: &Opts) -> Result<SearchOut, String> {
                     *matched.entry(w.clone()).or_default() += 1;
                 }
             }
-            identifiers_line(&matched, |w| {
-                similar_words(w, inputs.iter().filter_map(|i| i.text()))
-            })
+            identifiers_line(&matched, |w| similar_words_with(w, &inputs, |i| i.text()))
         };
         let after_header = format!("{}{idents}", note_lines(&notes(&choice.note)));
         out.push_str(&render_search(p, &found, &eo, budget, &after_header));

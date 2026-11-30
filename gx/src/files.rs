@@ -1,12 +1,13 @@
 //! Walking the file tree, reading files, and recognising test files.
 
-use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use regex::Regex;
 
 use crate::lang::{self, Language};
+use crate::par;
 use crate::symbols::{Parsed, language_loads, parse};
 
 pub fn display(p: &Path) -> String {
@@ -314,31 +315,12 @@ impl TestFiles {
         if roots.is_empty() {
             return TestFiles { declared };
         }
-        for f in walk(&roots, &Filter::default())
-            .iter()
+        let rust: Vec<PathBuf> = walk(&roots, &Filter::default())
+            .into_iter()
             .filter(|f| is_rust(f))
-        {
-            let Some(src) = read(f) else { continue };
-            let mut caps = re.captures_iter(&src).peekable();
-            if caps.peek().is_none() {
-                continue;
-            }
-            let dir = f.parent().unwrap_or(Path::new("."));
-            let dir = std::fs::canonicalize(dir).unwrap_or(dir.to_path_buf());
-            let stem = f
-                .file_stem()
-                .map(|s| s.to_string_lossy().to_string())
-                .unwrap_or_default();
-            let base = if matches!(stem.as_str(), "mod" | "lib" | "main") {
-                dir
-            } else {
-                dir.join(&stem)
-            };
-            for c in caps {
-                let name = &c[1];
-                declared.insert(base.join(format!("{name}.rs")));
-                declared.insert(base.join(name).join("mod.rs"));
-            }
+            .collect();
+        for paths in par::map(&rust, |f| declared_by(&re, f)) {
+            declared.extend(paths);
         }
         TestFiles { declared }
     }
@@ -349,6 +331,37 @@ impl TestFiles {
                 .map(|c| self.declared.contains(&c))
                 .unwrap_or(false)
     }
+}
+
+/// The files that the Rust file `f` declares with `#[cfg(test)] mod
+/// name;`, by the two paths each declaration can name; `re` matches a
+/// declaration.
+fn declared_by(re: &Regex, f: &Path) -> Vec<PathBuf> {
+    let mut declared = Vec::new();
+    let Some(src) = read(f) else {
+        return declared;
+    };
+    let mut caps = re.captures_iter(&src).peekable();
+    if caps.peek().is_none() {
+        return declared;
+    }
+    let dir = f.parent().unwrap_or(Path::new("."));
+    let dir = std::fs::canonicalize(dir).unwrap_or(dir.to_path_buf());
+    let stem = f
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let base = if matches!(stem.as_str(), "mod" | "lib" | "main") {
+        dir
+    } else {
+        dir.join(&stem)
+    };
+    for c in caps {
+        let name = &c[1];
+        declared.push(base.join(format!("{name}.rs")));
+        declared.push(base.join(name).join("mod.rs"));
+    }
+    declared
 }
 
 /// A file of a language gx reads the structure of.
@@ -363,7 +376,7 @@ pub struct CodeFile {
     pub file_test: bool,
     /// The parse, made the first time it is asked for (spec 0003,
     /// section B): a look-up by name parses only the files that can hold it.
-    parsed: OnceCell<Parsed>,
+    parsed: OnceLock<Parsed>,
 }
 
 impl CodeFile {
@@ -401,10 +414,26 @@ pub fn word(files: &[CodeFile]) -> &'static str {
 /// by [`CodeFile::parsed`]. A language whose grammar does not load has no
 /// file listed: every parse would fail.
 fn load(paths: &[String], filter: &Filter, keep: impl Fn(&Language) -> bool) -> Vec<CodeFile> {
+    scan(paths, filter, keep, |f| f)
+        .into_iter()
+        .map(|(_, f)| f)
+        .collect()
+}
+
+/// For every file that [`load`] would list, its language and what `each`
+/// computes from it. Each file is read, parsed if `each` asks for it, and
+/// dropped, with its text and its syntax tree, inside the parallel step
+/// (spec 0007, sections B and C).
+fn scan<R: Send>(
+    paths: &[String],
+    filter: &Filter,
+    keep: impl Fn(&Language) -> bool,
+    each: impl Fn(CodeFile) -> R + Sync,
+) -> Vec<(&'static Language, R)> {
     let files = walk(paths, filter);
     let test_files = TestFiles::for_paths(paths);
     let mut loads: Vec<(*const Language, bool)> = Vec::new();
-    let mut out = Vec::new();
+    let mut todo: Vec<(&PathBuf, &'static Language)> = Vec::new();
     for f in &files {
         let Some(l) = lang::of_path(f).filter(|l| keep(l)) else {
             continue;
@@ -417,29 +446,51 @@ fn load(paths: &[String], filter: &Filter, keep: impl Fn(&Language) -> bool) -> 
                 ok
             }
         };
-        if !ok {
-            continue;
+        if ok {
+            todo.push((f, l));
         }
-        let Some(src) = read(f) else { continue };
-        let file_test = test_files.is_test(f);
-        out.push(CodeFile {
+    }
+    par::map(&todo, |&(f, l)| {
+        let src = read(f)?;
+        let file = CodeFile {
             path: display(f),
             arg: f.to_string_lossy().to_string(),
             src,
             lang: l,
-            file_test,
-            parsed: OnceCell::new(),
-        });
-    }
-    out
+            file_test: test_files.is_test(f),
+            parsed: OnceLock::new(),
+        };
+        Some((l, each(file)))
+    })
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+/// [`scan`] of every file of a language gx reads the structure of.
+pub fn scan_code<R: Send>(
+    paths: &[String],
+    filter: &Filter,
+    each: impl Fn(CodeFile) -> R + Sync,
+) -> Vec<(&'static Language, R)> {
+    scan(paths, filter, |_| true, each)
+}
+
+/// [`scan`] of every Rust file (for `matches`).
+pub fn scan_rust<R: Send>(
+    paths: &[String],
+    filter: &Filter,
+    each: impl Fn(CodeFile) -> R + Sync,
+) -> Vec<(&'static Language, R)> {
+    scan(paths, filter, |l| l.is_rust(), each)
+}
+
+/// The word for the files of a scan in messages (spec 0006, section A).
+pub fn scan_word<R>(scanned: &[(&'static Language, R)]) -> &'static str {
+    lang::word(scanned.iter().map(|(l, _)| *l))
 }
 
 /// Every file of a language gx reads the structure of, under `paths`.
 pub fn load_code(paths: &[String], filter: &Filter) -> Vec<CodeFile> {
     load(paths, filter, |_| true)
-}
-
-/// Every Rust file under `paths` (for `matches`, which reads Rust only).
-pub fn load_rust(paths: &[String], filter: &Filter) -> Vec<CodeFile> {
-    load(paths, filter, |l| l.is_rust())
 }

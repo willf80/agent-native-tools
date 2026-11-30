@@ -6,6 +6,7 @@ use std::path::Path;
 use regex::Regex;
 
 use crate::files::CodeFile;
+use crate::par;
 use crate::symbols::{Sym, base_name};
 
 /// One target of `def` or `show`, in the order given.
@@ -169,18 +170,23 @@ pub fn matches_query(syms: &[Sym], i: usize, query: &str) -> bool {
 /// file path, then by line. A file whose text cannot hold the last segment
 /// is not parsed.
 pub fn find(files: &[CodeFile], query: &str) -> Vec<(usize, usize)> {
-    let last = last_segment(query);
-    let mut out = Vec::new();
-    for (fi, f) in files.iter().enumerate() {
-        if !f.may_hold(last) {
-            continue;
-        }
-        let syms = &f.parsed().syms;
-        let mut v: Vec<usize> = (0..syms.len())
-            .filter(|&i| matches_query(syms, i, query))
-            .collect();
-        v.sort_by_key(|&i| (syms[i].start_line, syms[i].start_byte));
-        out.extend(v.into_iter().map(|i| (fi, i)));
+    let per_file = par::map(files, |f| find_in(f, query));
+    per_file
+        .into_iter()
+        .enumerate()
+        .flat_map(|(fi, v)| v.into_iter().map(move |i| (fi, i)))
+        .collect()
+}
+
+/// The symbols of `f` matching `query`, by line ([`find`] for one file).
+pub fn find_in(f: &CodeFile, query: &str) -> Vec<usize> {
+    if !f.may_hold(last_segment(query)) {
+        return Vec::new();
     }
-    out
+    let syms = &f.parsed().syms;
+    let mut v: Vec<usize> = (0..syms.len())
+        .filter(|&i| matches_query(syms, i, query))
+        .collect();
+    v.sort_by_key(|&i| (syms[i].start_line, syms[i].start_byte));
+    v
 }
