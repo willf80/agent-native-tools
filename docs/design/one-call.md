@@ -64,7 +64,7 @@ If calls are the cost, what are they made of? For the `gx` subjects, whose comma
 
 ## Proposed next steps, in order of what they cost
 
-1. **A measure without code**: the same Haiku subjects with one more sentence in the prompt of both conditions, telling them to join the reads they expect to the search in one call. It says how much of Haiku's calls is habit. If the calls do not fall, way 1 is dead before it is built.
-2. **If they fall**: a spec for `search` to return the bodies of the definitions hit when the hits are few, tried first on the logs (how many of the pure reads asked for a body the look before had listed), then run with Haiku and with Sonnet.
+1. **A measure without code**: the same Haiku subjects with one more sentence in the prompt of both conditions, telling them to join their reads to their next search in one call. It says whether Haiku's pure reads are habit or need.
+2. **What each outcome means.** If the calls fall, the reads were habit: a sentence does the work, for grep as for `gx`, and a feature is not needed for it. If they do not fall, the model does not join on request, and only the tool can: then a spec for `search` to return the bodies of the definitions hit when the hits are few, tried first on the logs, then run with Haiku and with Sonnet. (The first version of this note, and what the owner was told, had this the wrong way round: it said that calls that do not fall would close way 1. They would leave it as the only way.)
 3. **Way 2**, `callees` and a path between two names, as a spec only if the tracing questions of the text and mixed terrains show the same six to seven calls.
 4. **Way 3** left to the owner to judge: it changes what the project is. A prototype of the loop is a short script; running it needs a model key and a machine that can reach the model.

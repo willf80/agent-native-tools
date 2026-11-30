@@ -670,6 +670,20 @@ What the logs add. On prose grep needs three to four calls a question; there is 
 
 The five corpora of the protocol are done, with a second model on two of them and two other tools on two of them. By criteria fixed in advance, none counts for `gx`. The hypothesis this project started from, that a search tool made for agents halves what search costs them, is refuted for this family of tools in this harness. The analysis of where the cost is ([one-call.md](design/one-call.md)) says what a next attempt would have to change: the number of calls.
 
+## 2026-11-30 — Pre-registration: is the smaller model's number of calls habit?
+
+**Question.** Two calls in five of a Haiku subject are reads that it could have joined to its next search, as Sonnet does. Is that habit, which a sentence corrects, or does the model need to read before it can search again?
+
+**Design.** The smaller-model stage again (Claude Haiku on angular and jellyfin, the same 24 questions, the same frozen `gx`, wrapper and calibration), with one sentence added to rule 4 of both prompts: [`condition-grep-v4.fr.txt`](../bench/prompts/condition-grep-v4.fr.txt) and [`condition-gx-v4.fr.txt`](../bench/prompts/condition-gx-v4.fr.txt). The sentence tells the subject not to spend a call on a single read and to put its reads and its next search in the same call, with an example; it differs between the two conditions only by the separator and the example's commands. 52 agents. Results in `bench/results/heldout-angular-1-haiku-join/` and `heldout-jellyfin-1-haiku-join/`.
+
+**Compared with.** The runs of the smaller-model stage, made earlier the same day with the v3 prompts. They are not run again.
+
+**Measures.** Per condition, over the 24 questions: tool calls (primary); exact answers, graded blind with the same instructions; the cost that counts calls at a cache-read price of 0.1; for `gx`, the share of calls that are pure reads.
+
+**What would count as what**, fixed now. For a condition, the calls *fall* if they are at least 20 % fewer over the 24 questions and the exact answers are not more than one fewer. If they fall, the reads were habit and an instruction is enough; nothing needs building for it. If they do not, the model does not join on request, and returning the reads with the search is left as the only way to remove those calls: a spec is then worth writing. If the calls fall and two or more exact answers are lost, joining costs answers and the question stays open.
+
+**Not controlled.** The comparison is with runs made hours earlier, not with a control run at the same time. One pass per question; the earlier runs put the variation between passes near 10 % for tokens, and it is not known for calls. The rule for an answer that is not recorded is that of the smaller-model stage.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

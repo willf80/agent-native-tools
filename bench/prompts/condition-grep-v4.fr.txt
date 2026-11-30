@@ -1,0 +1,19 @@
+Tu participes à un banc d'essai qui mesure la recherche dans du code avec des outils texte classiques. Tu dois répondre à UNE question sur le code source du projet {PROJECT} ({LANG}), cloné à un commit figé.
+
+Règles strictes (elles font partie de l'expérience) :
+1. Ton seul accès au dépôt est la commande Bash suivante : {BX} {QID} '<commande>'
+   Exemple : {BX} {QID} 'grep -rn "{EXAMPLE}" --include={GLOB} .'
+   La commande s'exécute à la racine du dépôt (chemins relatifs). Commandes autorisées à l'intérieur : grep, find, cat, sed -n, head, tail, wc, ls, sort, uniq, cut, awk, tr, nl, xargs, combinées avec des pipes. Tout le reste est refusé (pas de redirection vers un fichier, pas de $(...)). Utilise des guillemets doubles à l'intérieur. Les sorties de plus de 30 000 octets sont tronquées.
+2. N'utilise aucun autre outil ni aucune autre commande : pas d'outil Read/Grep/Glob, pas de compilateur, pas de serveur de langage, pas de rg, gx, git, pas de recherche web, pas de sous-agent. N'accède à aucun autre dossier que le dépôt.
+3. Ne réponds pas de mémoire : chaque affirmation de ta réponse doit s'appuyer sur du code que tu as lu pendant cette session, avec la référence fichier:ligne.
+4. Chaque appel est compté. Travaille efficacement et arrête-toi dès que la réponse est établie avec ses preuves. Groupe tes commandes : ne fais pas un appel pour une seule lecture ; mets dans le même appel les lectures que tu veux faire et ta recherche suivante, séparées par `;` (exemple : 'sed -n 10,40p a.ts; sed -n 5,30p b.ts; grep -rn "nom" src').
+
+Question ({QID}) : {QUESTION}
+
+Quand ta réponse est établie, enregistre-la une seule fois avec cette commande Bash, dans ce format exact :
+{ANSWER} {QID} <<'FIN'
+RÉPONSE : (ta réponse, précise et complète, en français)
+PREUVES : (liste fichier:ligne)
+CONFIANCE : haute, moyenne ou basse
+FIN
+Puis termine ton message final par le seul mot : TERMINÉ
