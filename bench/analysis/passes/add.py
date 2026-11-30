@@ -65,3 +65,18 @@ for first, second in (CONDITIONS, CONDITIONS[::-1]):
             x, y = rows[(p, first, q)], rows[(p, second, q)]
             if x["exact"] and not y["exact"]:
                 print(f"  {p} {q}  {second} {y['grade']}  calls {x['calls']}, {y['calls']}")
+
+# Key-point marks of the blind graders, per condition (registered for the second C# repository).
+import collections
+import json
+
+marks = collections.Counter()
+for pass_dir in sorted(run.glob("pass-*")):
+    key = json.load(open(pass_dir / "grading-key.json"))
+    for graded in json.load(open(pass_dir / "grades-blind.json")):
+        condition = key[graded["label"]]["condition"]
+        marks.update((condition, mark) for mark in graded["key_points"])
+        marks[(condition, "extra error")] += len(graded["extra_errors"])
+print("\nkey points as the graders marked them (grep, gx):")
+for mark in ("right", "missing", "wrong", "extra error"):
+    print(f"  {mark:12} {marks[('grep', mark)]:>4} {marks[('gx', mark)]:>4}")
