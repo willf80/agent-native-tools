@@ -111,3 +111,18 @@ Run on 2026-11-30. Both corpora count against tilth and against Probe by the cri
 ## Result of the smaller model
 
 Run on 2026-11-30. Both corpora count against `gx` by the criteria, for opposite reasons. On [angular](results/heldout-angular-1-haiku/README.md) it has 12 exact answers where grep has 10 and costs 5 % more, and the criteria count any higher cost against. On [jellyfin](results/heldout-jellyfin-1-haiku/README.md) it costs 18 % less and has 8 exact answers where grep has 10; one of its subjects did not record its answer, and the rule for that was written before grading. Over the 24 questions grep has 20 exact answers and `gx` 20, or 21 with the unrecorded one. The result on zed, two more exact answers with the smaller model, is not found again. The text and mixed terrains remain to be registered and run.
+
+## Stage 2, registered on 2026-11-30 before any run
+
+Shown the result of the smaller model, the owner asked for the text and mixed terrains to be run as planned.
+
+- **Corpora.** 2a: kubernetes/website at `1d3e64d31f7f2fa48cfef7be690bc5d0bfd7e44f`, `content/en/docs` only (358,000 lines of Markdown in 1,800 files). 2b: prometheus-community/helm-charts at `b765d34c5afb32f79ab8bba5e846b76c76f8a380` (244,000 lines in 1,270 files, 44 charts). 3: immich at `b4b0f78a5955200a0cbb0c210abed17579f74695` (190,000 lines of TypeScript, 96,000 of Dart, 41,000 of Svelte, 11,000 of SQL, 11,000 of Markdown, plus YAML and JSON). Result directories `bench/results/heldout-k8sdocs-1/`, `heldout-helmcharts-1/` and `heldout-immich-1/`.
+- **What `gx` has there.** Structure for the TypeScript of immich only. Markdown, YAML, Go templates, Svelte, Dart and SQL are text to it: lines, files, the byte budget, the readings of a pattern of spec 0005.
+- **Tool.** `gx` of spec 0007, the binary of stage 1 (SHA-256 `df3f7bdd…c07c`). The defect in `gx impls` found in stage 1 is still in it.
+- **Prompts.** Subjects: [`condition-grep-v3.fr.txt`](prompts/condition-grep-v3.fr.txt) and [`condition-gx-v3.fr.txt`](prompts/condition-gx-v3.fr.txt), unchanged, with the name of the corpus and of its kind of text as parameters. Authors: for 2a and 2b, [`question-author-text-v1.en.txt`](prompts/question-author-text-v1.en.txt), the v2 text with the four families restated for text as this protocol lists them (where it is stated or set; every place that sets or mentions it, with a count; a reference followed from file to file; nothing sets it); for 3, the v2 text with the request that at least six questions need files of two or more kinds. Authors are on Claude Fable, are not told which tools are compared, and are told at the start not to open this repository, its `AGENTS.md` included.
+- **Subjects.** Claude Sonnet, one per question and condition, one calibration agent per corpus and condition: 78 agents.
+- **Grading.** Blind, one agent on Claude Fable per corpus, with the instructions of stage 1.
+- **Analysis and criteria.** `analyze.py`, unchanged; cache read at 0.05; the criteria of this protocol, per corpus.
+- **Rule for an answer that is not recorded**, from the smaller-model stage: the recorded answer is the answer; a subject that records nothing usable counts as not exact and its question is left out of the paired measures; what it wrote in its final message is graded blind and reported as a second reading.
+- **What is not controlled.** One pass per question. The research lead checks that each question file is well formed and does not otherwise change it. The immich repository holds an `AGENTS.md` of its own; subjects reach the corpus only through the wrapper and are not asked to read it.
+
