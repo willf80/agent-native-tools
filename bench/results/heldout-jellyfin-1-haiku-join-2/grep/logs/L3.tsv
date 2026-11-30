@@ -1,0 +1,4 @@
+1796036141.676274000	L3	0	1317	1317	grep -rln "KeepUpTo" --include=*.cs .; grep -rn "KeepUpTo" --include=*.cs . | head -50
+1796036145.087852000	L3	0	5480	5480	sed -n 330,380p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; sed -n 645,730p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; grep -n "EnforceKeepUpTo\|OnRecordingCompleted\|private async Task\|public async Task" src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796036150.884829000	L3	0	3136	3136	sed -n 300,330p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; sed -n 730,760p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; grep -rn "RecordStream\|_disposed = true\|seriesPath =" --include=*.cs src/Jellyfin.LiveTv | head -20
+1796036154.500735000	L3	0	4623	4623	sed -n 380,400p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; sed -n 474,512p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; sed -n 540,600p src/Jellyfin.LiveTv/DefaultLiveTvService.cs

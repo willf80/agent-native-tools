@@ -1,0 +1,2 @@
+1796036157.987443000	I1	0	3031	3031	gx search "EncodingThreadCount" + search "ThreadCount" --brief
+1796036163.388217000	I1	0	9493	9493	gx show MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7270-7295 + show MediaBrowser.Model/Configuration/EncodingOptions.cs:17-75 + show Jellyfin.Api/Helpers/ConfigurationMapper.cs:150-220 + show Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:85-100

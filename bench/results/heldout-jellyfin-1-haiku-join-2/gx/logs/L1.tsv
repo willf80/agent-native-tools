@@ -1,0 +1,4 @@
+1796036146.942317000	L1	0	6378	6378	gx search "MinResumePercentage|MaxResumePercentage|MinResumeDurationSeconds|PlayedPercentage|MaxPlayedPercentage" --no-tests -C 3 + search "MinResumeDurationSeconds|MinResumePercentage" --all
+1796036150.388027000	L1	0	6959	6959	gx show Emby.Server.Implementations/Library/UserDataManager.cs:455-529 + show MediaBrowser.Model/Configuration/ServerConfiguration.cs:120-160 + search "MinResumePct|MaxResumePct|MinAudiobookResume|MaxAudiobookResume|MinResumeDurationSeconds" MediaBrowser.Model/Configuration/ServerConfiguration.cs
+1796036158.256342000	L1	0	9489	9489	gx search "GetRunTimeTicksForPlayState|UpdatePlayState|SupportsPlayedStatus|SupportsPositionTicksResume" --no-tests -C 2 + def AudioBook Book + search "class AudioBook|class Book\b" --all
+1796036164.480719000	L1	2	3286	3286	gx search "UpdatePlayState\(|GetRunTimeTicksForPlayState" --no-tests -C 4 + def GetRunTimeTicksForPlayState --all

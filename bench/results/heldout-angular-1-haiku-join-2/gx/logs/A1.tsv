@@ -1,0 +1,6 @@
+1796036109.389176000	A1	0	11097	11097	gx search "skipTemplateCodegen|skipMetadataEmit" packages --no-tests -C 3 + search "angularCompilerOptions" packages --no-tests -l
+1796036113.498194000	A1	0	4932	4932	gx search "skipTemplateCodegen|skipMetadataEmit" packages --no-tests --all -n -C 2 --exclude-dir test --exclude-dir "*golden*" + search "skipTemplateCodegen|skipMetadataEmit" packages --tests-only -l
+1796036117.770356000	A1	0	6526	6526	gx show packages/compiler-cli/src/perform_compile.ts:75-160 + search "emitFlags|EmitFlags\.(Codegen|Metadata)" packages/compiler-cli/src --no-tests -n -C 1 --budget 12000
+1796036122.113288000	A1	0	5152	5152	gx search "EmitFlags" packages --no-tests -n -C 1 --all --budget 12000 + show packages/compiler-cli/src/ngtsc/program.ts:278-310
+1796036128.437910000	A1	0	2522	2522	gx show packages/compiler-cli/src/transformers/api.ts:129-138 + show packages/compiler-cli/src/perform_compile.ts:360-391 + show packages/compiler-cli/src/main.ts:34-60
+1796036135.628736000	A1	0	2804	2804	gx search "skipTemplateCodegen|skipMetadataEmit|EmitFlags|emitFlags" packages/compiler-cli/test packages/compiler-cli/src/perform_watch.ts --tests-only -n -C 2 --budget 12000
