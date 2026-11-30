@@ -8,10 +8,11 @@ use regex::Regex;
 
 use crate::files::{CodeFile, display, load_code, read, word};
 use crate::opts::Opts;
+use crate::par;
 use crate::query::{Target, classify_args, find};
 use crate::render::clip;
 
-use super::outline::outline_one;
+use super::outline::outline_text;
 
 /// Symbol queries that match more than this many symbols are not shown.
 const MAX_SHOWN: usize = 3;
@@ -71,7 +72,21 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
         );
     }
     let budget = o.budget.unwrap_or(12000);
-    let mut texts: HashMap<String, String> = HashMap::new();
+    // Spec 0007, section B: the files named are read on several threads,
+    // each once.
+    let mut named: Vec<&String> = Vec::new();
+    for t in &args.targets {
+        if let Target::File(file) | Target::Range { file, .. } = t
+            && !named.contains(&file)
+        {
+            named.push(file);
+        }
+    }
+    let texts: HashMap<&String, Option<String>> = named
+        .iter()
+        .copied()
+        .zip(par::map(&named, |f| read(Path::new(f))))
+        .collect();
     let mut code: Option<Vec<CodeFile>> = None;
     let mut chunks: Vec<Chunk> = Vec::new();
     for t in &args.targets {
@@ -79,18 +94,14 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
             // A whole file (spec 0002, section E), at its place in argument
             // order (spec 0003, section E).
             Target::File(file) => {
-                let src = read(Path::new(file)).ok_or(format!("cannot read {file}"))?;
+                let src = texts[file].clone().ok_or(format!("cannot read {file}"))?;
                 chunks.push(Chunk::File {
                     path: display(Path::new(file)),
                     src,
                 });
             }
             Target::Range { file, a, b } => {
-                if !texts.contains_key(file) {
-                    let src = read(Path::new(file)).ok_or(format!("cannot read {file}"))?;
-                    texts.insert(file.clone(), src);
-                }
-                let src = texts[file].clone();
+                let src = texts[file].clone().ok_or(format!("cannot read {file}"))?;
                 let n = lines_of(&src).len();
                 chunks.push(Chunk::Lines {
                     arg: file.clone(),
@@ -183,7 +194,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                         "── {path}: {n} lines, too long for the budget; outline instead"
                     );
                     let mut outline = String::new();
-                    outline_one(&path, &mut outline, 6000)?;
+                    outline_text(&path, &src, &mut outline, 6000)?;
                     if let Some((_, rest)) = outline.split_once('\n') {
                         out.push_str(rest);
                     }

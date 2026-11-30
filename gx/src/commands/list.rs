@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 
 use crate::files::{display, missing, read, walk};
 use crate::opts::Opts;
+use crate::par;
 use crate::render::{missing_notes, note_lines};
 
 /// `1 file`, `2 files`, `0 files`.
@@ -28,16 +29,17 @@ pub fn cmd_files(o: &Opts) -> Result<(String, bool), String> {
     let budget = o.budget.unwrap_or(6000);
     let mut rows: Vec<String> = Vec::new();
     let mut lines = 0;
-    for f in walk(&paths, &o.filter) {
-        let n = match read(&f) {
-            Some(src) => {
-                let n = src.lines().count();
+    let files = walk(&paths, &o.filter);
+    let counts = par::map(&files, |f| read(f).map(|src| src.lines().count()));
+    for (f, n) in files.iter().zip(counts) {
+        let n = match n {
+            Some(n) => {
                 lines += n;
                 n.to_string()
             }
             None => "-".into(),
         };
-        rows.push(format!("{n:>7}  {}\n", display(&f)));
+        rows.push(format!("{n:>7}  {}\n", display(f)));
     }
     let mut out = format!("{}, {}\n", count(rows.len(), "file"), count(lines, "line"));
     out.push_str(&note_lines(&missing_notes(&gone)));

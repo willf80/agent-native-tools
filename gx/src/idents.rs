@@ -3,6 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::par;
+
 /// At most this many words are printed on an identifiers line.
 const MAX_WORDS: usize = 5;
 
@@ -30,40 +32,46 @@ pub fn word_at(src: &str, s: usize, e: usize) -> Option<String> {
 
 /// For each word that starts or ends with `w` and is not `w`
 /// (case-sensitive), the number of lines of `srcs` on which it appears.
-pub fn similar_words<S: AsRef<str>>(
-    w: &str,
-    srcs: impl Iterator<Item = S>,
-) -> BTreeMap<String, usize> {
+/// The texts are read on several threads (spec 0007, section B).
+pub fn similar_words<S: AsRef<str> + Sync>(w: &str, srcs: &[S]) -> BTreeMap<String, usize> {
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
     if w.is_empty() {
         return counts;
     }
-    for src in srcs {
-        let src = src.as_ref();
-        if !src.contains(w) {
-            continue;
+    for one in par::map(srcs, |src| similar_in(w, src.as_ref())) {
+        for (word, n) in one {
+            *counts.entry(word).or_default() += n;
         }
-        for line in src.lines().filter(|l| l.contains(w)) {
-            let mut on_line: BTreeSet<&str> = BTreeSet::new();
-            let b = line.as_bytes();
-            let mut i = 0;
-            while i < b.len() {
-                if !is_word_byte(b[i]) {
-                    i += 1;
-                    continue;
-                }
-                let start = i;
-                while i < b.len() && is_word_byte(b[i]) {
-                    i += 1;
-                }
-                let word = &line[start..i];
-                if word != w && (word.starts_with(w) || word.ends_with(w)) {
-                    on_line.insert(word);
-                }
+    }
+    counts
+}
+
+/// [`similar_words`] in one text.
+fn similar_in(w: &str, src: &str) -> BTreeMap<String, usize> {
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    if !src.contains(w) {
+        return counts;
+    }
+    for line in src.lines().filter(|l| l.contains(w)) {
+        let mut on_line: BTreeSet<&str> = BTreeSet::new();
+        let b = line.as_bytes();
+        let mut i = 0;
+        while i < b.len() {
+            if !is_word_byte(b[i]) {
+                i += 1;
+                continue;
             }
-            for word in on_line {
-                *counts.entry(word.to_string()).or_default() += 1;
+            let start = i;
+            while i < b.len() && is_word_byte(b[i]) {
+                i += 1;
             }
+            let word = &line[start..i];
+            if word != w && (word.starts_with(w) || word.ends_with(w)) {
+                on_line.insert(word);
+            }
+        }
+        for word in on_line {
+            *counts.entry(word.to_string()).or_default() += 1;
         }
     }
     counts

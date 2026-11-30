@@ -3,7 +3,6 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
-use std::path::PathBuf;
 
 use regex::Regex;
 
@@ -11,11 +10,12 @@ use crate::classify::{Kind, classify_detail};
 use crate::files::{CodeFile, line_of, line_starts, load_code, missing, word};
 use crate::idents::{similar_words, words_line};
 use crate::opts::Opts;
+use crate::par;
 use crate::query::{find, last_segment};
 use crate::render::{WIDTH, clip, cut, missing_notes, note_lines};
 use crate::symbols::{Sym, innermost};
 
-use super::search::{FileHits, Hit, Input, build_groups, group_block, omitted_list};
+use super::search::{FileHits, Hit, build_groups, group_block, omitted_list};
 use super::why::context;
 
 /// At most this many definition lines, and names on a budget line.
@@ -32,12 +32,18 @@ fn count(n: usize, one: &str) -> String {
 
 /// The number of functions in `files` named `name`, whatever their owner.
 fn named(files: &[CodeFile], name: &str) -> usize {
-    files
-        .iter()
-        .filter(|f| f.may_hold(name))
-        .flat_map(|f| &f.parsed().syms)
-        .filter(|s| s.is_fn && s.name == name)
-        .count()
+    par::map(files, |f| {
+        if !f.may_hold(name) {
+            return 0;
+        }
+        f.parsed()
+            .syms
+            .iter()
+            .filter(|s| s.is_fn && s.name == name)
+            .count()
+    })
+    .into_iter()
+    .sum()
 }
 
 /// The call sites of `name` in `files`: one hit per line holding a
@@ -48,65 +54,77 @@ fn call_sites(files: &[CodeFile], name: &str, why: bool, width: usize) -> (Vec<F
     let re = Regex::new(&format!(r"\b{}\b", regex::escape(name))).expect("escaped name");
     let mut out = Vec::new();
     let mut refs_only = 0;
-    for f in files {
-        if !re.is_match(&f.src) {
-            continue;
-        }
-        let starts = line_starts(&f.src);
-        let lines: Vec<&str> = f.src.lines().collect();
-        let root = f.parsed().tree.root_node();
-        // Per line: the first call occurrence, and whether a ref was seen.
-        let mut per_line: BTreeMap<usize, (Option<(usize, usize)>, bool)> = BTreeMap::new();
-        for m in re.find_iter(&f.src) {
-            let line = line_of(&starts, m.start());
-            let e = per_line.entry(line).or_insert((None, false));
-            match classify_detail(f.lang, root, m.start(), m.end()) {
-                (Kind::Call, false) => {
-                    if e.0.is_none() {
-                        e.0 = Some((m.start(), m.end()));
-                    }
-                }
-                (Kind::Ref, _) => e.1 = true,
-                _ => {}
-            }
-        }
-        let syms = &f.parsed().syms;
-        let mut hits = Vec::new();
-        for (line, (call, has_ref)) in per_line {
-            let Some((s, e)) = call else {
-                if has_ref {
-                    refs_only += 1;
-                }
-                continue;
-            };
-            let sym = innermost(syms, s);
-            hits.push(Hit {
-                line,
-                kind: Kind::Call,
-                sym,
-                test: sym.map(|i| syms[i].test).unwrap_or(f.file_test),
-                text: cut(lines.get(line - 1).unwrap_or(&"").trim(), width),
-                why: if why {
-                    context(f.lang, root, s, e, &lines, width)
-                } else {
-                    Vec::new()
-                },
-                byte: s,
-                word: None,
-            });
-        }
-        if !hits.is_empty() {
-            out.push(FileHits {
-                input: Input::File(PathBuf::from(&f.arg)),
-                path: f.path.clone(),
-                src: f.src.clone(),
-                hits,
-                syms: syms.clone(),
-                file_test: f.file_test,
-            });
-        }
+    for (fh, refs) in par::map(files, |f| file_call_sites(f, &re, why, width)) {
+        refs_only += refs;
+        out.extend(fh);
     }
     (out, refs_only)
+}
+
+/// The call sites of the name that `re` matches in one file, as
+/// [`call_sites`] gives them, and its number of lines holding only `ref`
+/// occurrences.
+fn file_call_sites(f: &CodeFile, re: &Regex, why: bool, width: usize) -> (Option<FileHits>, usize) {
+    let mut refs_only = 0;
+    if !re.is_match(&f.src) {
+        return (None, 0);
+    }
+    let starts = line_starts(&f.src);
+    let lines: Vec<&str> = f.src.lines().collect();
+    let root = f.parsed().tree.root_node();
+    // Per line: the first call occurrence, and whether a ref was seen.
+    let mut per_line: BTreeMap<usize, (Option<(usize, usize)>, bool)> = BTreeMap::new();
+    for m in re.find_iter(&f.src) {
+        let line = line_of(&starts, m.start());
+        let e = per_line.entry(line).or_insert((None, false));
+        match classify_detail(f.lang, root, m.start(), m.end()) {
+            (Kind::Call, false) => {
+                if e.0.is_none() {
+                    e.0 = Some((m.start(), m.end()));
+                }
+            }
+            (Kind::Ref, _) => e.1 = true,
+            _ => {}
+        }
+    }
+    let syms = &f.parsed().syms;
+    let mut hits = Vec::new();
+    for (line, (call, has_ref)) in per_line {
+        let Some((s, e)) = call else {
+            if has_ref {
+                refs_only += 1;
+            }
+            continue;
+        };
+        let sym = innermost(syms, s);
+        hits.push(Hit {
+            line,
+            kind: Kind::Call,
+            sym,
+            test: sym.map(|i| syms[i].test).unwrap_or(f.file_test),
+            text: cut(lines.get(line - 1).unwrap_or(&"").trim(), width),
+            why: if why {
+                context(f.lang, root, s, e, &lines, width)
+            } else {
+                Vec::new()
+            },
+            byte: s,
+            end: e,
+            word: None,
+        });
+    }
+    if hits.is_empty() {
+        return (None, refs_only);
+    }
+    let fh = FileHits {
+        path: f.path.clone(),
+        src: f.src.clone(),
+        hits,
+        syms: syms.clone(),
+        file_test: f.file_test,
+        tree: None,
+    };
+    (Some(fh), refs_only)
 }
 
 /// The name of the innermost function enclosing `h`, if that function is
@@ -194,7 +212,10 @@ fn callers(o: &Opts, failed: &mut bool) -> Result<String, String> {
     }
     out.push_str(&words_line(
         "similar identifiers not matched",
-        &similar_words(&name, files.iter().map(|f| f.src.as_str())),
+        &similar_words(
+            &name,
+            &files.iter().map(|f| f.src.as_str()).collect::<Vec<_>>(),
+        ),
     ));
 
     // Level 1.

@@ -3,8 +3,9 @@
 
 use std::fmt::Write as _;
 
-use crate::files::{load_code, missing, word};
+use crate::files::{load_code, missing, parse_where, word};
 use crate::opts::Opts;
+use crate::par;
 use crate::render::{clip, missing_notes, note_lines};
 
 /// Runs `impls`: its output, and whether none of the paths named exists
@@ -26,6 +27,7 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
     // The first word of the last subject's label: `trait`, `interface`,
     // `class`, `struct` or `record`.
     let mut subject_word = String::new();
+    parse_where(&files, |f| f.may_hold(&name));
     for f in files.iter().filter(|f| f.may_hold(&name)) {
         for s in f
             .parsed()
@@ -62,8 +64,11 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
             required = s.required.clone();
         }
     }
-    let mut rows: Vec<(bool, String)> = Vec::new();
-    for f in files.iter().filter(|f| f.may_hold(&name)) {
+    let per_file = par::map(&files, |f| {
+        let mut rows: Vec<(bool, String)> = Vec::new();
+        if !f.may_hold(&name) {
+            return rows;
+        }
         for s in f.parsed().syms.iter().filter(|s| s.bases.contains(&name)) {
             // Spec 0006, section F: outside Rust, only the functions that
             // are among the subject's names, when a subject was found.
@@ -123,7 +128,9 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
             row.push('\n');
             rows.push((s.test, row));
         }
-    }
+        rows
+    });
+    let mut rows: Vec<(bool, String)> = per_file.into_iter().flatten().collect();
     let tests = rows.iter().filter(|(t, _)| *t).count();
     let _ = writeln!(
         out,

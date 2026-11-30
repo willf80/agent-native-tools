@@ -2,19 +2,69 @@
 //! working directory and compare its standard output, byte for byte, with a
 //! file under `tests/golden/`. Setting `GX_BLESS=1` rewrites the golden files.
 
-use std::path::PathBuf;
-use std::process::Command;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+/// The values of `GX_THREADS` every run of gx in these tests is repeated
+/// with (spec 0007, "Code organisation and tests", item 4): unset, 1, 2
+/// and 7.
+const THREADS: [Option<&str>; 4] = [None, Some("1"), Some("2"), Some("7")];
+
+/// Runs `gx args` in `dir` with `GX_THREADS` set to `threads` (unset for
+/// `None`) and `stdin` as standard input if given (else none).
+fn gx_once(dir: &Path, args: &[&str], stdin: Option<&str>, threads: Option<&str>) -> Output {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_gx"));
+    cmd.args(args)
+        .current_dir(dir)
+        .stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    match threads {
+        Some(t) => cmd.env("GX_THREADS", t),
+        None => cmd.env_remove("GX_THREADS"),
+    };
+    let mut child = cmd.spawn().expect("run gx");
+    if let Some(input) = stdin {
+        let mut w = child.stdin.take().expect("stdin");
+        write_stdin(&mut w, input);
+    }
+    child.wait_with_output().expect("wait for gx")
+}
+
+/// Runs `gx args` in `dir` once for each value of [`THREADS`], checks that
+/// standard output, standard error and exit status are the same byte for
+/// byte for all of them (spec 0007, section A), and returns them.
+fn gx_in(dir: &Path, args: &[&str], stdin: Option<&str>) -> Output {
+    let first = gx_once(dir, args, stdin, THREADS[0]);
+    for t in &THREADS[1..] {
+        let out = gx_once(dir, args, stdin, *t);
+        assert!(
+            out.stdout == first.stdout && out.stderr == first.stderr && out.status == first.status,
+            "`gx {}` in {} with GX_THREADS={t:?} differs from GX_THREADS unset\n\
+             --- unset ({:?})\n{}{}--- {t:?} ({:?})\n{}{}---",
+            args.join(" "),
+            dir.display(),
+            first.status,
+            String::from_utf8_lossy(&first.stdout),
+            String::from_utf8_lossy(&first.stderr),
+            out.status,
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr),
+        );
+    }
+    first
+}
+
 fn check(name: &str, fixture: &str, args: &[&str], exit: i32) {
-    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(args)
-        .current_dir(root().join("tests/fixtures").join(fixture))
-        .output()
-        .expect("run gx");
+    let out = gx_in(&root().join("tests/fixtures").join(fixture), args, None);
     let stdout = String::from_utf8(out.stdout).expect("utf-8 output");
     let golden = root().join("tests/golden").join(format!("{name}.out"));
     if std::env::var("GX_BLESS").as_deref() == Ok("1") {
@@ -182,10 +232,7 @@ golden!(help, "mini", 0, ["help"]);
 // section I.
 #[test]
 fn help_is_under_2500_bytes() {
-    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .arg("help")
-        .output()
-        .expect("run gx");
+    let out = gx_in(&root(), &["help"], None);
     assert!(
         out.stdout.len() < 2500,
         "help is {} bytes",
@@ -271,11 +318,7 @@ golden!(spec2_f_matches_state, "flow", 0, ["matches", "State"]);
 golden!(spec2_g_help, "flow", 0, ["help"]);
 
 fn run_flow(args: &[&str]) -> (Vec<u8>, Option<i32>, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(args)
-        .current_dir(root().join("tests/fixtures/flow"))
-        .output()
-        .expect("run gx");
+    let out = gx_in(&root().join("tests/fixtures/flow"), args, None);
     (
         out.stdout,
         out.status.code(),
@@ -631,24 +674,7 @@ fn write_stdin(w: &mut impl std::io::Write, input: &str) {
 /// Runs gx in the `text` fixture, with `stdin` as standard input if given:
 /// (standard output, exit code, standard error).
 fn run_text(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
-    use std::process::Stdio;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(args)
-        .current_dir(root().join("tests/fixtures/text"))
-        .stdin(if stdin.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("run gx");
-    if let Some(input) = stdin {
-        let mut w = child.stdin.take().expect("stdin");
-        write_stdin(&mut w, input);
-    }
-    let out = child.wait_with_output().expect("wait for gx");
+    let out = gx_in(&root().join("tests/fixtures/text"), args, stdin);
     (
         String::from_utf8(out.stdout).expect("utf-8 output"),
         out.status.code(),
@@ -1081,37 +1107,47 @@ golden!(spec4_k_outline_ts, "text", 0, ["outline", "app.ts"]);
 // Section K: a closed pipe stops gx quietly.
 #[test]
 fn spec4_k_broken_pipe() {
-    use std::process::Stdio;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(["search", "getUser"])
-        .current_dir(root().join("tests/fixtures/text"))
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("run gx");
-    drop(child.stdout.take());
-    let out = child.wait_with_output().expect("wait for gx");
-    assert_eq!(out.status.code(), Some(0));
-    assert_eq!(String::from_utf8_lossy(&out.stderr), "");
+    for t in THREADS {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_gx"));
+        cmd.args(["search", "getUser"])
+            .current_dir(root().join("tests/fixtures/text"))
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        match t {
+            Some(t) => cmd.env("GX_THREADS", t),
+            None => cmd.env_remove("GX_THREADS"),
+        };
+        let mut child = cmd.spawn().expect("run gx");
+        drop(child.stdout.take());
+        let out = child.wait_with_output().expect("wait for gx");
+        assert_eq!(out.status.code(), Some(0), "GX_THREADS={t:?}");
+        assert_eq!(String::from_utf8_lossy(&out.stderr), "", "GX_THREADS={t:?}");
+    }
 }
 
 // Acceptance test: `gx search getUser | head -1`.
 #[test]
 fn spec4_k_head_one() {
-    let out = Command::new("sh")
-        .arg("-c")
-        .arg(format!(
-            "'{}' search getUser | head -1",
-            env!("CARGO_BIN_EXE_gx")
-        ))
-        .current_dir(root().join("tests/fixtures/text"))
-        .output()
-        .expect("run sh");
-    assert_eq!(
-        String::from_utf8(out.stdout).unwrap(),
-        "/getUser/ — 5 lines in 3 files [def 2, text 3] (in test/example code: 0) · searched 3 files\n"
-    );
-    assert_eq!(String::from_utf8_lossy(&out.stderr), "");
+    for t in THREADS {
+        let mut cmd = Command::new("sh");
+        cmd.arg("-c")
+            .arg(format!(
+                "'{}' search getUser | head -1",
+                env!("CARGO_BIN_EXE_gx")
+            ))
+            .current_dir(root().join("tests/fixtures/text"));
+        match t {
+            Some(t) => cmd.env("GX_THREADS", t),
+            None => cmd.env_remove("GX_THREADS"),
+        };
+        let out = cmd.output().expect("run sh");
+        assert_eq!(
+            String::from_utf8(out.stdout).unwrap(),
+            "/getUser/ — 5 lines in 3 files [def 2, text 3] (in test/example code: 0) · searched 3 files\n",
+            "GX_THREADS={t:?}"
+        );
+        assert_eq!(String::from_utf8_lossy(&out.stderr), "", "GX_THREADS={t:?}");
+    }
 }
 
 // Section K: finding nothing is not an error.
@@ -1187,24 +1223,7 @@ fn run_reading(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, Stri
 /// Runs gx in `dir`, a directory under `tests/fixtures`, or an absolute
 /// directory.
 fn run_in(dir: &str, args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
-    use std::process::Stdio;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(args)
-        .current_dir(root().join("tests/fixtures").join(dir))
-        .stdin(if stdin.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("run gx");
-    if let Some(input) = stdin {
-        let mut w = child.stdin.take().expect("stdin");
-        write_stdin(&mut w, input);
-    }
-    let out = child.wait_with_output().expect("wait for gx");
+    let out = gx_in(&root().join("tests/fixtures").join(dir), args, stdin);
     (
         String::from_utf8(out.stdout).expect("utf-8 output"),
         out.status.code(),
@@ -2101,11 +2120,7 @@ fn spec6_f_heritage_last_identifier() {
          record R(int X) : Base(X);\n",
     )
     .unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(["impls", "Base"])
-        .current_dir(&dir)
-        .output()
-        .expect("run gx");
+    let out = gx_in(&dir, &["impls", "Base"], None);
     let out = String::from_utf8(out.stdout).unwrap();
     assert_eq!(
         out,
@@ -2123,11 +2138,7 @@ fn spec6_f_heritage_last_identifier() {
          \x20     defines: (none)\n\
          \x20     inherits default: run\n"
     );
-    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(["impls", "IThing"])
-        .current_dir(&dir)
-        .output()
-        .expect("run gx");
+    let out = gx_in(&dir, &["impls", "IThing"], None);
     let out = String::from_utf8(out.stdout).unwrap();
     assert_eq!(
         out,
@@ -2155,11 +2166,7 @@ fn spec6_f_long_defines_names_the_subject() {
         format!("interface Big {{\n{sigs}}}\n\nclass Full implements Big {{\n{bodies}}}\n"),
     )
     .unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
-        .args(["impls", "Big"])
-        .current_dir(&dir)
-        .output()
-        .expect("run gx");
+    let out = gx_in(&dir, &["impls", "Big"], None);
     let out = String::from_utf8(out.stdout).unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
@@ -2174,4 +2181,204 @@ fn spec6_f_long_defines_names_the_subject() {
             names.join(", ")
         )
     );
+}
+
+// Spec 0007: the same answers, sooner.
+
+/// A tree of many files, so that every thread gets several: Rust, TypeScript
+/// and C# files that define, call and implement the same names, a file
+/// declared `#[cfg(test)] mod`, a test directory and a file that is not
+/// text. Written under the target directory, in `name`.
+fn many_files(name: &str) -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::create_dir_all(dir.join("tests")).unwrap();
+    std::fs::create_dir_all(dir.join("web")).unwrap();
+    std::fs::write(dir.join("Cargo.toml"), "[package]\nname = \"many\"\n").unwrap();
+    let mut lib = String::from("#[cfg(test)]\nmod helpers;\n");
+    for i in 0..40 {
+        lib.push_str(&format!("mod m{i:02};\n"));
+        let body: String = (0..i % 7)
+            .map(|k| format!("    if x > {k} {{\n        return step(x - {k});\n    }}\n"))
+            .collect();
+        std::fs::write(
+            dir.join("src").join(format!("m{i:02}.rs")),
+            format!(
+                "use crate::Shape;\n\n\
+                 pub enum Mode{i} {{ A, B }}\n\n\
+                 pub struct S{i};\n\n\
+                 impl Shape for S{i} {{\n    fn area(&self) -> u32 {{ step({i}) }}\n}}\n\n\
+                 pub fn step(x: u32) -> u32 {{\n{body}    // TODO step {i}\n    x + 1\n}}\n\n\
+                 pub fn run_{i}(m: Mode{i}) -> u32 {{\n    match m {{\n        Mode{i}::A => step(1),\n        _ => 0,\n    }}\n}}\n\n\
+                 #[cfg(test)]\nmod tests {{\n    #[test]\n    fn t() {{ assert_eq!(super::step({i}), {i} + 1); }}\n}}\n"
+            ),
+        )
+        .unwrap();
+    }
+    lib.push_str("pub trait Shape {\n    fn area(&self) -> u32;\n    fn name(&self) -> &str { \"shape\" }\n}\n");
+    std::fs::write(dir.join("src/lib.rs"), lib).unwrap();
+    std::fs::write(
+        dir.join("src/helpers.rs"),
+        "pub fn sample() -> u32 { crate::m01::step(2) }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("tests/it.rs"),
+        "#[test]\nfn it() { many::m02::step(3); }\n",
+    )
+    .unwrap();
+    for i in 0..20 {
+        std::fs::write(
+            dir.join("web").join(format!("w{i:02}.ts")),
+            format!(
+                "export interface Shape {{ area(): number; }}\n\
+                 export class W{i} implements Shape {{\n  area(): number {{ return step({i}); }}\n}}\n\
+                 function step(x: number): number {{\n  if (x > 3) {{ return 0; }}\n  return x + 1; // TODO web {i}\n}}\n"
+            ),
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("web").join(format!("c{i:02}.cs")),
+            format!(
+                "class C{i} : Shape {{\n  int Area() {{ return Step({i}); }}\n  int Step(int x) {{ if (x > 2) return 0; return x; }}\n}}\n"
+            ),
+        )
+        .unwrap();
+    }
+    std::fs::write(dir.join("web/blob.bin"), b"step\0step\n").unwrap();
+    dir
+}
+
+/// Commands that read many files, with most options that change what is
+/// read, matched, parsed or printed.
+const MANY_COMMANDS: &[&[&str]] = &[
+    &["search", "step"],
+    &["search", "step", "--all", "--why"],
+    &["search", "step", "--budget", "2000"],
+    &["search", "TODO"],
+    &["search", "TODO", "--brief"],
+    &["search", "-e", "step", "-e", "area", "-e", "Mode3"],
+    &["search", "-e", "Mode17", "-e", "run_17"],
+    &["search", "Mode[0-9]::A"],
+    &["search", "Mode1?[0-9]::A"],
+    &[
+        "search",
+        "-e",
+        "Mode[0-9]::A",
+        "-e",
+        "Mode1[0-9]::A",
+        "-e",
+        "step",
+    ],
+    &["search", "step", "-C", "2", "--no-tests"],
+    &["search", "step", "--tests-only"],
+    &["search", "step", "-l"],
+    &["search", "step", "-v", "--budget", "3000"],
+    &["search", "step", "--not", "return"],
+    &["search", "step", "--plain"],
+    &["search", "step", "--plain", "--no-tests", "-A", "1"],
+    &["search", "st(ep", "web"],
+    &["search", "nothing\\|step"],
+    &["search", "-w", "x", "-k", "ref"],
+    &["callers", "step"],
+    &["callers", "step", "--depth", "3", "--budget", "100000"],
+    &["callers", "area", "--no-tests"],
+    &["def", "step", "Shape", "S7", "nothing"],
+    &["def", "Shape::area"],
+    &["impls", "Shape"],
+    &["impls", "Shape", "web"],
+    &["matches", "Mode5"],
+    &[
+        "outline",
+        "src/m05.rs",
+        "web/w03.ts",
+        "web/c04.cs",
+        "src/lib.rs",
+    ],
+    &["show", "run_9"],
+    &["show", "step"],
+    &["show", "src/m01.rs:1-5", "web/w01.ts", "src/m01.rs:7-9"],
+    &["files"],
+    &["files", "web", "--include", "*.ts"],
+    &[
+        "search",
+        "step",
+        "src",
+        "+",
+        "callers",
+        "run_3",
+        "+",
+        "def",
+        "Mode3",
+        "+",
+        "impls",
+        "Shape",
+        "+",
+        "outline",
+        "src/m00.rs",
+    ],
+];
+
+// "Code organisation and tests", item 4: on a tree of many files, every
+// command gives the same standard output, standard error and exit status
+// with GX_THREADS unset, 1, 2 and 7 (each run of `gx_in` checks it; every
+// other test of this file runs through `gx_in` too).
+#[test]
+fn spec7_many_files_same_output_for_every_thread_count() {
+    let dir = many_files("gx-spec7-many");
+    for args in MANY_COMMANDS {
+        let out = gx_in(&dir, args, None);
+        assert!(
+            !out.stdout.is_empty(),
+            "`gx {}` printed nothing",
+            args.join(" ")
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+// Item 4, on real code: gx's own source.
+#[test]
+fn spec7_own_source_same_output_for_every_thread_count() {
+    let dir = root();
+    for args in [
+        &["search", "parsed", "src"][..],
+        &["search", "fn ", "src", "--budget", "20000"],
+        &["search", "Kind::Def", "src"],
+        &["callers", "parse", "src", "--depth", "3"],
+        &["def", "Sym", "parse", "src"],
+        &["impls", "Syntax", "src"],
+        &["matches", "Kind", "src"],
+        &["outline", "src/main.rs", "src/files.rs"],
+        &["files", "src"],
+    ] {
+        gx_in(&dir, args, None);
+    }
+}
+
+// Item 5: a value of GX_THREADS that is not a whole number above 0 is
+// ignored: the output is that of GX_THREADS unset.
+#[test]
+fn spec7_bad_thread_counts_are_ignored() {
+    let dir = many_files("gx-spec7-bad");
+    for args in [
+        &["search", "step"][..],
+        &["search", "Mode4"],
+        &["callers", "step", "--depth", "3"],
+        &["def", "step"],
+        &["impls", "Shape"],
+        &["files"],
+    ] {
+        let want = gx_once(&dir, args, None, None);
+        for bad in ["0", "abc", "", "-1", "2.5", " 2"] {
+            let got = gx_once(&dir, args, None, Some(bad));
+            assert!(
+                got.stdout == want.stdout && got.stderr == want.stderr && got.status == want.status,
+                "`gx {}` with GX_THREADS={bad:?} differs from GX_THREADS unset",
+                args.join(" ")
+            );
+        }
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }

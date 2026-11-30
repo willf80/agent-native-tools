@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use crate::files::{load_rust, missing};
 use crate::lang::rust::{SiteKind, match_sites};
 use crate::opts::Opts;
+use crate::par;
 use crate::render::{clip, missing_notes, note_lines};
 use crate::symbols::{base_name, innermost};
 
@@ -26,7 +27,11 @@ pub fn cmd_matches(o: &Opts) -> Result<(String, bool), String> {
     // base name is that of `name`: either way the file's text holds that
     // base name.
     let base = base_name(&name);
-    for f in files.iter().filter(|f| f.may_hold(&base)) {
+    let per_file = par::map(&files, |f| {
+        let mut rows: Vec<(u8, String, usize, String)> = Vec::new();
+        if !f.may_hold(&base) {
+            return rows;
+        }
         let parsed = f.parsed();
         let where_ = |byte: usize| {
             let sym = innermost(&parsed.syms, byte);
@@ -78,7 +83,9 @@ pub fn cmd_matches(o: &Opts) -> Result<(String, bool), String> {
             };
             rows.push((rank, f.path.clone(), line, row));
         }
-    }
+        rows
+    });
+    rows.extend(per_file.into_iter().flatten());
     rows.sort_by(|a, b| (a.0, &a.1, a.2).cmp(&(b.0, &b.1, b.2)));
     let count = |r: u8| rows.iter().filter(|x| x.0 == r).count();
     let mut out = String::new();

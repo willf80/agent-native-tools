@@ -93,6 +93,8 @@ Short options without a value can be grouped (`-rniE`); an option with a value c
 
 Exit status: 0 whenever the command ran, whether or not it found anything; 2 for a usage error, and for `search`, `files`, `callers`, `impls` and `matches` when none of the paths named exists (in a `+` batch, such a segment counts as an error for the exit status, its output is printed as usual). When standard output is closed early (`gx search x | head -1`), gx stops quietly with status 0.
 
+Files are read, matched and parsed on several threads: `GX_THREADS=<n>` sets how many, else as many as the system reports available; at most 16 either way. `GX_THREADS=1` starts no thread; a value that is not a whole number above 0, written in digits, is ignored. The output is the same for every number of threads.
+
 ### Which files
 
 A glob without `/` is matched against the file's name, a glob with `/` against its path relative to the working directory. `*` and `?` do not match `/`; `**` matches across directories; `[...]`, `[!...]` and `{a,b}` are supported. A file is considered if it matches at least one `--include` (when any is given) and no `--exclude`, on top of the ignore rules (`.gitignore`, hidden files). A directory whose name (or, for a glob with `/`, whose path relative to the working directory) matches an `--exclude-dir` glob is not entered; this holds for a directory named on the command line too, except `.` and `..`. The `searched <F> files` of a header counts the files left after these filters.

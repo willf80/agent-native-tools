@@ -19,6 +19,7 @@ mod files;
 mod idents;
 mod lang;
 mod opts;
+mod par;
 mod query;
 mod reading;
 mod render;
