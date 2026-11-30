@@ -178,6 +178,10 @@ The spec was written from a Python port of `gx`, first checked against the real 
 
 That shows the implementation does what the spec says. Whether it helps an agent on such code has not been measured yet. Details in [`bench/analysis/languages/`](bench/analysis/languages/).
 
+### 14. Speed
+
+A structured answer parses every file it draws on. On a large repository that was seconds for a common name. [Spec 0007](docs/specs/0007-speed.md) does that work on several threads without changing a byte of any output: 24 commands on five repositories go from 63.7 s to 33.2 s on 2 cores, and `def` and `impls` on the largest repository use about 95 MB of memory where they used 850 MB. `callers` still holds about 1 GB there. Details in [`bench/analysis/speed/`](bench/analysis/speed/).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -193,7 +197,7 @@ The owner's order of work since 2026-11-30: cover what agents use these tools fo
 1. Cover grep's ground on any text file. Done: [spec 0004](docs/specs/0004-grep-perimeter.md) and [spec 0005](docs/specs/0005-no-silent-misreading.md).
 2. Structure for languages other than Rust. Done for TypeScript, JavaScript and C#: [spec 0006](docs/specs/0006-languages.md).
 3. A comparison with grep on a repository that is not Rust. Not run yet.
-4. Then optimise: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
+4. Then optimise. Started with speed ([spec 0007](docs/specs/0007-speed.md)); the memory of `callers` is next. After the comparison: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
 
 ## Repository layout
 
@@ -204,6 +208,7 @@ The owner's order of work since 2026-11-30: cover what agents use these tools fo
 | [`docs/research-log.md`](docs/research-log.md) | Dated log of what was tried and what came out |
 | [`docs/design/principles.md`](docs/design/principles.md) | What `gx` is for: how an agent reads, the design principles, and how progress is measured |
 | [`docs/specs/`](docs/specs/) | Specs handed from the research lead to the Rust implementer |
+| [`scripts/tour.sh`](scripts/tour.sh) | Builds `gx` and shows its answers on a project of yours |
 | [`AGENTS.md`](AGENTS.md) | Rules for the AI agents working here: who does what, and research integrity |
 
 ## Who made this

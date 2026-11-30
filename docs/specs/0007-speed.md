@@ -1,6 +1,6 @@
 # 0007 — The same answers, sooner
 
-- Status: ready
+- Status: implemented
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-30
 
@@ -120,3 +120,58 @@ With `GX_THREADS=1`, `search copy_on_select` peaks at 22 MB and `search TODO` at
 
 12. **Still read twice (for a ruling).** The similar-identifiers line needs every text, since words that contain the one matched word may be in files with no hit. That word is known only once every file has been searched. So when the line is printed (exactly one matched word, no `-v`), the inputs are read a second time, in parallel, each dropped once counted, as the build of spec 0006 did. The only way to read them once is to keep every text until the end, which is what the review rules out. This case is not covered by the relaxation the review allows.
 13. **`callers`: rule B of the review and section C contradict each other; I did not pick one.** The review asks `callers` to keep only the files that hold a call site or a definition to print. But level 2 and beyond (the default `--depth` is 2) look up the callers of names that are only known once level 1 is printed, in every file: their call sites and the count of functions with each name. If only the files of level 1 are kept, every other file has to be read and parsed again at each later level, against section C. If every file is kept, the memory stays as it is (971 MB for `callers refresh`). A middle course, keeping texts and symbols but not trees and parsing again at later levels only the files whose text holds the name, still parses some files twice. `callers` is left as it was, apart from no longer copying the text of the files hit, until this is ruled.
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-30. `cargo fmt --check`, the release build and the 191 tests pass with no warning and nothing ignored, five runs in a row. No golden file changed. Every test that runs the binary now runs it with `GX_THREADS` unset, 1, 2 and 7 and compares the four outputs.
+
+**Section A, checked on real code.** The 24 commands of `timing.py` on five repositories: every output identical to the build of spec 0006, with all threads and with one. The 311 commands of the earlier runs: 311 identical. The comparison with the prototype of spec 0006 again: outline identical on 7,808 files.
+
+**Time**, median of three runs, 2 cores:
+
+| Repository | Command | Spec 0006 | Spec 0007 |
+|---|---|---|---|
+| zed | `gx search copy_on_select` | 233 ms | 144 ms |
+| zed | `gx search TODO` | 3163 ms | 1563 ms |
+| zed | `gx search "fn new"` | 6405 ms | 3224 ms |
+| zed | `gx search "impl .* for"` | 7368 ms | 3534 ms |
+| zed | `gx search "fn new" --plain` | 236 ms | 196 ms |
+| zed | `gx def Workspace` | 4049 ms | 1838 ms |
+| zed | `gx def new` | 9455 ms | 4195 ms |
+| zed | `gx callers refresh` | 4664 ms | 3063 ms |
+| zed | `gx callers new` | 11799 ms | 7005 ms |
+| zed | `gx impls Render` | 4434 ms | 2060 ms |
+| zed | `gx show crates/editor/src/editor.rs:100-160` | 5 ms | 4 ms |
+| zed | `gx outline crates/editor/src/editor.rs` | 66 ms | 65 ms |
+| nushell | `gx search ShellError` | 1537 ms | 814 ms |
+| nushell | `gx callers eval_block` | 224 ms | 141 ms |
+| helix | `gx search Selection` | 214 ms | 129 ms |
+| helix | `gx callers apply` | 274 ms | 177 ms |
+| angular | `gx search Injectable packages` | 897 ms | 502 ms |
+| angular | `gx callers inject packages` | 2585 ms | 1559 ms |
+| angular | `gx def Router packages` | 801 ms | 368 ms |
+| angular | `gx impls OnInit packages` | 836 ms | 408 ms |
+| jellyfin | `gx search ILogger` | 772 ms | 446 ms |
+| jellyfin | `gx callers GetItemById` | 455 ms | 284 ms |
+| jellyfin | `gx def BaseItem` | 1532 ms | 738 ms |
+| jellyfin | `gx impls BaseItem` | 1728 ms | 776 ms |
+|---|---|---|---|
+
+With `GX_THREADS=1` the total is 60.3 s against 62.8 s for the build of spec 0006. The gain with two threads is close to what two cores allow; a machine with more cores should gain more, and that has not been measured.
+
+**Memory, added after review.** The first commit of this spec made `search` hold the text of every file searched (21 MB to 98 MB for a search with few hits on zed). The implementer was asked to undo that and, following a remark of its own, to free each file's syntax tree as soon as the file has given what the command needs. Peak resident memory on zed:
+
+| Command | Spec 0006 | Spec 0007 |
+|---|---|---|
+| `gx search copy_on_select` | 21 MB | 29 MB |
+| `gx search TODO` | 76 MB | 105 MB |
+| `gx def Workspace` | 846 MB | 90 MB |
+| `gx impls Render` | 888 MB | 96 MB |
+| `gx callers refresh` | 979 MB | 971 MB |
+| `gx callers new` | 2,042 MB | 1,981 MB |
+
+`def` and `impls` are also faster for it: freeing the trees one after another at the end was a quarter of their time.
+
+**Rulings.** Points 1 to 4 accepted. Point 12 accepted: the line of similar identifiers reads the files a second time, since holding every text until the end was ruled out. Section C is relaxed for it, and for a pattern tried under another reading.
+
+**Point 13 is left open, and is the gap of this spec.** `callers` still holds the tree of every file it looked at, because its second level asks, of every file, who calls names that are only known once the first level is done: about 1 GB for an ordinary name on zed, 2 GB for a name found everywhere. This was so before this spec and is unchanged. The way out is to keep, per file, a short list of its call sites and not its tree; it changes how `callers` is built and deserves a spec of its own.

@@ -616,6 +616,24 @@ What this does and does not show: two programs written apart agree, so the table
 
 **Speed, measured on the way.** On zed, a search with hits in many files takes seconds where grep takes tens of milliseconds (`search TODO` 3.2 s, `callers new` 11.9 s), and parsing is where the time goes: the 169 files that hold `TODO` are 21.9 MB and take 2.3 s to parse. On angular and jellyfin the same kind of command takes 0.4 to 1.1 s. Next spec.
 
+## 2026-11-30 — Speed: the same answers in half the time, and less memory
+
+[Spec 0007](specs/0007-speed.md) is implemented and merged (191 tests). Its contract is one sentence: no output changes. Files are read, matched, parsed and classified on several threads, and put back in order before anything is printed.
+
+| 24 commands on zed, nushell, helix, angular and jellyfin, 2 cores | Total |
+|---|---|
+| Build of spec 0006 | 63.7 s |
+| Build of spec 0007 | 33.2 s |
+| Build of spec 0007, one thread | 60.3 s |
+
+Every output is identical between the builds, on these 24 commands and on the 311 commands of the earlier runs. The slowest answers on zed: `callers new` from 11.5 s to 6.3 s, `search TODO` from 3.0 s to 1.5 s. On a repository of the size of angular or jellyfin every command of the list is now under 1.3 s.
+
+**Why threads and nothing cleverer.** The time of a structured answer is the parsing of the files it draws on (2.3 s of the 3.2 s of `search TODO`), at about 10 MB a second, one file independent of the next. Threads divide that by the number of cores without touching what is printed, which can be checked byte for byte. What would divide it further, keeping parse results between two commands, brings state to keep right; it waits for a measure of what agents lose to waiting.
+
+**Memory, which the spec had forgotten.** The first version held the text of every searched file. Asked to undo it, the implementer also freed each syntax tree as soon as its file had been used: `def` and `impls` on zed go from about 850 MB to about 95 MB. `callers` is unchanged, about 1 GB for an ordinary name and 2 GB for a very common one, because its second level needs every file again. That is the open gap.
+
+**The test suite now runs every command with four thread counts** and compares the outputs, so a result that depends on the order in which threads finish would fail a test.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
