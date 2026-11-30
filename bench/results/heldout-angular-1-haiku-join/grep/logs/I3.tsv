@@ -1,0 +1,5 @@
+1796026662.030911047	I3	0	2027	2027	grep -rn "onDestroy\|triggerCallback\|_onDestroy\|interface AnimationPlayer" --include=*.ts packages/animations/src
+1796026664.632943158	I3	0	8842	8842	sed -n 20,110p packages/animations/src/players/animation_player.ts; grep -rn "implements\|extends" --include=*.ts packages/animations | grep -v spec
+1796026667.682893533	I3	0	2013	2013	grep -rn "beforeDestroy\|triggerCallback" --include=*.ts packages/animations | grep -v "spec\.ts"
+1796026676.564126239	I3	0	4558	4558	grep -n "^export class\|^class\|^}" packages/animations/src/players/animation_player.ts packages/animations/src/animation_builder.ts packages/animations/browser/src/render/transition_animation_engine.ts packages/animations/browser/testing/src/mock_animation_driver.ts packages/animations/browser/src/render/web_animations/web_animations_player.ts
+1796026680.864917138	I3	0	549	549	grep -n "^export class\|^class\|^}" packages/animations/src/players/animation_group_player.ts; sed -n 158,172p packages/animations/browser/testing/src/mock_animation_driver.ts

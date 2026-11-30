@@ -1,0 +1,5 @@
+1796026973.331690900	L1	0	2179	2179	gx search "MaxResumePct|MinResumePct|MinResumeDurationSeconds|MaxResumePercent|MinResumeDuration" -i --all
+1796026975.655231257	L1	0	4218	4218	gx show Emby.Server.Implementations/Library/UserDataManager.cs:440-535
+1796026978.891488438	L1	0	6195	6195	gx search "MinAudiobookResume|MaxAudiobookResume|GetRunTimeTicksForPlayState|SupportsPlayedStatus|SupportsPositionTicksResume|UpdatePlayState\(" -i --all --not "^\s*//"
+1796026982.418863561	L1	0	3931	3931	gx show MediaBrowser.Controller/Entities/BaseItem.cs:3120-3135 + show MediaBrowser.Controller/Entities/Video.cs:50-90 + show MediaBrowser.Controller/Entities/AudioBook.cs:10-25 + search "UpdatePlayState" --all --no-tests
+1796026987.865123428	L1	0	4974	4974	gx show MediaBrowser.Model/Configuration/ServerConfiguration.cs:126-160 + show Emby.Server.Implementations/Session/SessionManager.cs:1183-1196 + search "MinResumePct|MaxResumePct|MinResumeDurationSeconds" --all --no-tests

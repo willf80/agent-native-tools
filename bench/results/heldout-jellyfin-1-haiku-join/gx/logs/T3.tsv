@@ -1,0 +1,9 @@
+1796026976.620601141	T3	0	4869	4869	gx search "datadir|DataDir" --no-tests -C 3
+1796026979.576101530	T3	0	9815	9815	gx show Jellyfin.Server/Helpers/StartupHelpers.cs:78-154 + search "jellyfin.db|DbFilePath|ConnectionString|SqliteConnection|data source" --no-tests -C 2
+1796026982.583888334	T3	0	6941	6941	gx show src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:1-80 + search "DbFilePath|jellyfin.db|ConnectionString|Filename|DataSource" src/Jellyfin.Database --no-tests -C 2
+1796026985.580095255	T3	0	7846	7846	gx show src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:80-104 + search "JellyfinDatabaseProviderKey|DatabaseConfigurationOptions|CustomProviderOptions" --no-tests -C 2 --brief
+1796026989.062663893	T3	0	6060	6060	gx show Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:29-45 + show Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:76-148 + search "CreateApplicationPaths|AddJellyfinDbContext|ServerApplicationPaths\(" Jellyfin.Server --no-tests --brief
+1796026992.518341876	T3	0	5118	5118	gx show Jellyfin.Server/Program.cs:85-100 + search "class ServerApplicationPaths|DataPath" --no-tests -k def,impl --brief + search "ParseArguments|StartupOptions" Jellyfin.Server/Program.cs --no-tests --brief
+1796026996.057528511	T3	0	1806	1806	gx search "class ServerApplicationPaths|public BaseApplicationPaths|DataPath = |dataPath" Emby.Server.Implementations/AppBase Jellyfin.Server.Implementations/ServerApplicationPaths.cs MediaBrowser.Common --no-tests -C 2 + search "\"database\"|database\.xml|GetConfiguration<DatabaseConfigurationOptions>" Jellyfin.Server.Implementations --no-tests -C 1 --brief
+1796026998.526539521	T3	0	4751	4751	gx search "ServerApplicationPaths\b" --no-tests --brief -l
+1796027000.656846687	T3	0	2016	2016	gx show Emby.Server.Implementations/ServerApplicationPaths.cs:1-40

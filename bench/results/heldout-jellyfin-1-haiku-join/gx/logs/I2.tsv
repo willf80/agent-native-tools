@@ -1,0 +1,5 @@
+1796026973.819960620	I2	0	4391	4391	gx search "IsEnabledFor" --no-tests + search "interface IMetadataSaver|IMetadataSaver" -F
+1796026977.343640951	I2	2	6147	6147	gx show MediaBrowser.Controller/Library/IMetadataSaver.cs + show MediaBrowser.LocalMetadata/Savers/BaseXmlSaver.cs:85-100 + show MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs:165-180 + search "IMetadataSaver" --all + search "IsSaverEnabledForItem|IsEnabledFor\(" --all --plain
+1796026981.898867615	I2	REFUSED	0	0	search "BaseXmlSaver|BaseNfoSaver|IMetadataFileSaver" --all + show MediaBrowser.Providers/Manager/ProviderManager.cs:876-895 + search "IsEnabledFor\(" --all --include "*.cs" --brief
+1796026985.545773315	I2	0	7617	7617	gx search "BaseXmlSaver|BaseNfoSaver|IMetadataFileSaver" --all + gx show MediaBrowser.Providers/Manager/ProviderManager.cs:876-895 + gx search "IsEnabledFor\(" --all --include "*.cs"
+1796026997.465982423	I2	0	926	926	gx callers IsSaverEnabledForItem --depth 1

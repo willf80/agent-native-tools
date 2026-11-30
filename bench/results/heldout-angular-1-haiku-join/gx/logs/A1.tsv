@@ -1,0 +1,7 @@
+1796026783.481339348	A1	0	3458	3458	gx search "skipTemplateCodegen|skipMetadataEmit" --no-tests + search "skipMetadataEmit|skipTemplateCodegen" packages
+1796026786.751970585	A1	0	2430	2430	gx search "skipTemplateCodegen|skipMetadataEmit" packages/compiler-cli/src packages/compiler-cli/linker packages/compiler-cli/private packages/compiler-cli/index.ts --brief + search "angularCompilerOptions" packages/compiler-cli/src --brief
+1796026790.894309972	A1	0	5646	5646	gx show packages/compiler-cli/src/perform_compile.ts:100-150 + show packages/compiler-cli/src/perform_compile.ts:176-262 + search "skipTemplateCodegen|skipMetadataEmit" packages/compiler-cli/src --all -k string,comment --brief
+1796026793.668855122	A1	0	4699	4699	gx search "emitFlags|EmitFlags\.(Metadata|Codegen)" packages/compiler-cli/src packages/compiler-cli/index.ts packages/compiler-cli/src/transformers --brief + search "readConfiguration" packages/compiler-cli packages/compiler-cli/src --brief
+1796026797.054186555	A1	0	5132	5132	gx show packages/compiler-cli/src/perform_compile.ts:319-391 + show packages/compiler-cli/src/ngtsc/program.ts:278-300 + show packages/compiler-cli/src/main.ts:22-40 + search "enum EmitFlags" packages/compiler-cli/src/transformers/api.ts -A 12
+1796026800.468435201	A1	0	2747	2747	gx search "EmitFlags" packages --brief --no-tests + show packages/compiler-cli/src/main.ts:52-60 + show packages/compiler-cli/src/perform_compile.ts:88-95
+1796026804.249522563	A1	0	533	533	gx search "skipTemplateCodegen|skipMetadataEmit" packages --no-tests -k string --all --brief
