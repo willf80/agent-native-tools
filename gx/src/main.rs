@@ -1,4 +1,5 @@
-//! gx — a code search tool shaped for AI agents (Rust sources).
+//! gx — a code search tool shaped for AI agents (Rust, TypeScript,
+//! JavaScript and C# sources).
 //!
 //! Design goals, each one a thing plain grep/sed makes an agent pay for:
 //!   1. Every line carries its line number (no counting from a `sed` range).
@@ -16,6 +17,7 @@ mod classify;
 mod commands;
 mod files;
 mod idents;
+mod lang;
 mod opts;
 mod query;
 mod reading;
@@ -25,6 +27,8 @@ mod symbols;
 use std::process::ExitCode;
 
 use std::io::Write as _;
+
+use std::path::Path;
 
 use commands::{callers, def, impls, list, matches, outline, search, show};
 use opts::{is_command, parse_args};
@@ -47,17 +51,19 @@ SEARCH (any text file)                            gx search <regex> [path...]
   -k <tags>  --all  --why  --brief  --no-tests  --tests-only
 
 READ                                              gx show <file> | <file>:120-160 | <name>
+  A first word that is a file, with or without :A-B, means show.
 LIST FILES, with line counts                      gx files [path...]
 
-ASK ABOUT RUST CODE
+ASK ABOUT CODE (Rust, TypeScript, JavaScript, C#)
   Who calls a function, and when?                 gx callers <name> [--depth 1-4]
   Where is a name defined, with what signature?   gx def <name>...
-  Which types implement a trait?                  gx impls <Trait>
-  What breaks if an enum gets a new variant?      gx matches <Enum>
+  Who implements this trait or interface, or extends this class?   gx impls <Type>
+  What breaks if an enum gets a new variant?      gx matches <Enum>   (Rust only)
   What is in a file?                              gx outline <file>...
 
 Several commands in one call: gx <cmd> ... + <cmd> ...
-<name> is a function, a type, or Type::function. Paths after a command narrow it.
+<name> is a function, a type, or Type::function (Type.function is read the same).
+Paths after a command narrow it.
 
 OUTPUT
   Lines are numbered and tagged: def impl call ref use comment string text,
@@ -69,6 +75,29 @@ OUTPUT
   --budget <bytes>   default 6000; show: 12000; def and --plain: none
   Finding nothing is not an error: exit status is 0. Usage errors exit with 2.
 ";
+
+/// Whether `word` is an existing file, or `<existing file>:<A>-<B>`
+/// (spec 0006, section H).
+fn is_file_word(word: &str) -> bool {
+    if Path::new(word).is_file() {
+        return true;
+    }
+    let Some((file, r)) = word.rsplit_once(':') else {
+        return false;
+    };
+    let digits = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
+    matches!(r.split_once('-'), Some((a, b)) if digits(a) && digits(b)) && Path::new(file).is_file()
+}
+
+/// A command whose first word is not a command and is a file, or a file
+/// with a line range, is `show` (spec 0006, section H).
+fn show_if_file(args: &mut Vec<String>) {
+    if let Some(first) = args.first() {
+        if !is_command(first) && is_file_word(first) {
+            args.insert(0, "show".into());
+        }
+    }
+}
 
 /// What one command printed: standard output, standard error, and whether
 /// it failed (spec 0005, section B: none of the paths named exists).
@@ -116,8 +145,9 @@ fn emit(s: &str) {
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
     if !args.iter().any(|a| a == "+") {
+        show_if_file(&mut args);
         return match run(args, false) {
             Ok((s, err, failed)) => {
                 emit(&s);
@@ -139,7 +169,9 @@ fn main() -> ExitCode {
     // A segment whose first word is not a command runs with the command
     // word of the segment before it (spec 0003, section C). A segment
     // whose first word is `gx` and whose second word is a command is read
-    // without its first word (spec 0005, section D).
+    // without its first word (spec 0005, section D). A segment whose first
+    // word is a file, with or without a line range, is `show` (spec 0006,
+    // section H), whatever the segment before.
     let mut code = 0u8;
     let mut prev: Option<String> = None;
     for seg in args.split(|a| a == "+") {
@@ -147,6 +179,7 @@ fn main() -> ExitCode {
         if seg.len() >= 2 && seg[0] == "gx" && is_command(&seg[1]) {
             seg.remove(0);
         }
+        show_if_file(&mut seg);
         if let (Some(first), Some(cmd)) = (seg.first(), &prev) {
             if !is_command(first) {
                 seg.insert(0, cmd.clone());

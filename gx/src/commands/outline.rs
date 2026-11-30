@@ -3,7 +3,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use crate::files::{display, in_test_dir, is_rust, read};
+use crate::files::{display, is_test_path, read};
+use crate::lang;
 use crate::opts::Opts;
 use crate::render::clip;
 use crate::symbols::parse;
@@ -59,12 +60,14 @@ pub fn outline_one(a: &str, out: &mut String, budget: usize) -> Result<(), Strin
             let _ = writeln!(out, "{}  ({n} lines)", display(p));
         }
     }
-    if !is_rust(p) {
-        // Spec 0004, section K.
-        out.push_str("  no outline: structure is read from Rust files only\n");
+    let Some(l) = lang::of_path(p) else {
+        // Spec 0004, section K, and spec 0006, section G.
+        out.push_str(
+            "  no outline: structure is read from Rust, TypeScript, JavaScript and C# files only\n",
+        );
         return Ok(());
-    }
-    let parsed = parse(&src, in_test_dir(p)).ok_or(format!("cannot parse {a}"))?;
+    };
+    let parsed = parse(l, &src, is_test_path(p)).ok_or(format!("cannot parse {a}"))?;
     let mut left = 0;
     let touches = |s: &crate::symbols::Sym| match range {
         Some((x, y)) => s.start_line <= y && s.end_line >= x,
@@ -77,7 +80,7 @@ pub fn outline_one(a: &str, out: &mut String, budget: usize) -> Result<(), Strin
             s.end_line,
             "  ".repeat(s.depth),
             clip(&s.label, 110),
-            if s.test && (s.depth == 0 || s.kind == "mod_item") {
+            if s.test && (s.depth == 0 || s.test_scope) {
                 "  (test)"
             } else {
                 ""

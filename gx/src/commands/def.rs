@@ -2,17 +2,18 @@
 
 use std::fmt::Write as _;
 
-use crate::files::{RustFile, load_rust};
+use crate::files::{CodeFile, load_code, word};
 use crate::opts::Opts;
 use crate::query::{Target, classify_args, find};
 use crate::render::{clip, one_line};
 use crate::symbols::Sym;
 
-/// The item's source from its first byte up to its `{` body, whitespace
-/// collapsed; for an item with no body, the whole item without its `;`.
-pub fn signature(f: &RustFile, s: &Sym) -> String {
+/// The item's source from the start of its signature up to its `{` body,
+/// whitespace collapsed; for an item with no body, the whole item without
+/// its `;`.
+pub fn signature(f: &CodeFile, s: &Sym) -> String {
     let end = s.body_start.unwrap_or(s.end_byte);
-    let raw = f.src.get(s.start_byte..end).unwrap_or("");
+    let raw = f.src.get(s.sig_start..end).unwrap_or("");
     let mut sig = one_line(raw);
     if s.body_start.is_none() {
         if let Some(t) = sig.strip_suffix(';') {
@@ -35,15 +36,16 @@ pub fn cmd_def(o: &Opts) -> Result<String, String> {
     if queries.is_empty() {
         return Err("def needs a symbol name (name or Owner::name)".into());
     }
-    let files = load_rust(&args.paths, &o.filter);
+    let files = load_code(&args.paths, &o.filter);
     let mut out = String::new();
     for q in queries {
         let found = find(&files, q);
         if found.is_empty() {
             let _ = writeln!(
                 out,
-                "def {q} — 0 definitions · searched {} Rust files",
-                files.len()
+                "def {q} — 0 definitions · searched {} {} files",
+                files.len(),
+                word(&files)
             );
             continue;
         }

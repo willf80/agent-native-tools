@@ -1,19 +1,19 @@
 # gx
 
-Code search shaped for an AI agent instead of a human. `search`, `show` and `files` work on any text file; the structural commands (`callers`, `def`, `impls`, `matches`, `outline`) read Rust only.
+Code search shaped for an AI agent instead of a human. `search`, `show` and `files` work on any text file; the structural commands (`callers`, `def`, `impls`, `outline`) and the tags of `search` read Rust, TypeScript, JavaScript and C# (see [Languages](#languages)); `matches` reads Rust only.
 
 ## What gx does that grep does not
 
 - Every line carries its line number, including when reading source (`show`).
 - Every match is classified (`def`, `impl`, `call`, `ref`, `use`, `comment`, `string`) and attached to the symbol that contains it, with that symbol's line range.
-- Test code is recognised (`#[cfg(test)]`, `#[test]`, `tests/`, `benches/` and `examples/` directories, and files declared by `#[cfg(test)] mod x;` anywhere in the same package, whatever paths were given) and listed after production code.
+- Test code is recognised (`#[cfg(test)]`, `#[test]`, `tests/`, `benches/` and `examples/` directories, and files declared by `#[cfg(test)] mod x;` anywhere in the same package, whatever paths were given; for the other languages, see [Languages](#languages)) and listed after production code.
 - Identical lines are collapsed (`423,431,439  call  ...`).
 - Output respects a byte budget and says what was left out, instead of being cut mid-way.
 - Comments and strings are counted but not listed by default. A search with at most 10 hit lines is printed in full instead: comments and strings listed, with the `cond` and `guard` lines of `--why` (`--brief` turns this off).
 - `search` says which identifiers it matched (`matched identifiers: load 6 · load_all 2`), or, when it matched a single one, which identifiers that start or end with it it did not match (`similar identifiers not matched: load_all 2`).
 - `callers` answers "who calls this function, under what conditions, and who calls those callers" in one call.
-- Code is addressed by name: `gx def Reader::map` and `gx show Reader::map` find the symbol in any file.
-- `search --why` shows the conditions under which each hit runs: the enclosing `if` / `else` / `match` arm / loop lines (`cond`) and the earlier statements that can leave early (`guard`).
+- Code is addressed by name: `gx def Reader::map` and `gx show Reader::map` find the symbol in any file; `Reader.map` is read the same.
+- `search --why` shows the conditions under which each hit runs: the enclosing `if` / `else` / `match` arm / `switch` case / loop / `catch` lines (`cond`) and the earlier statements that can leave early (`guard`).
 - `search`, `impls` and `matches` headers, and `def` / `show` names that match nothing, state how many files were searched (`· searched 4 files`), so that "nothing found" can be cited.
 - Several commands run in one call, separated by `+`.
 - What was typed is never misread in silence: a pattern that is not valid, or finds nothing, is tried as grep's basic syntax and as a fixed string, and a path that does not exist is named, each in a `note:` line.
@@ -24,7 +24,7 @@ Code search shaped for an AI agent instead of a human. `search`, `show` and `fil
 cargo build --release
 ```
 
-Dependencies: `tree-sitter`, `tree-sitter-rust`, `ignore`, `regex`. A C compiler is required for tree-sitter.
+Dependencies: `tree-sitter`, `tree-sitter-rust`, `tree-sitter-typescript`, `tree-sitter-c-sharp`, `ignore`, `regex`. A C compiler is required for tree-sitter.
 
 ## Commands
 
@@ -58,15 +58,18 @@ gx callers <name> [path...]     call sites of a function with their cond and gua
                                 saying at each level how many were left out
     --width <n>                 as for search
 gx def <name>... [path...]      each definition: file:range, symbol path, signature
-gx impls <Trait> [path...]      the trait's methods, then every impl with what it
-                                overrides and what it inherits by default
+gx impls <Type> [path...]       the trait's, interface's or class's methods, then every
+                                impl, implementer or subclass with what it overrides and
+                                what it inherits by default
 gx matches <Enum> [path...]     match / if-let / matches! sites on an enum:
                                 BREAKS, SILENT or CHECK if a variant is added
-gx outline <file>...            symbols of a Rust file with their line ranges
+gx outline <file>...            symbols of a Rust, TypeScript, JavaScript or C# file
+                                with their line ranges
 gx outline <file>:<A>-<B>       only the symbols of which at least one line is in A to B
 gx show <target>... [path...]   numbered source, targets in the order given
 gx show <file>...               whole files (an outline if a file does not fit the budget);
                                 with no name, a file can stand next to other targets
+gx <file> | gx <file>:<A>-<B>   the same as gx show <file> / gx show <file>:<A>-<B>
 --budget <bytes>                output budget (default 6000; 12000 for show; def and
                                 --plain have none)
 --include / --exclude /         also for files, callers, def, impls, matches, and show
@@ -123,15 +126,16 @@ The pattern of `--not` is read as extended if that is valid, else as basic if th
 
 ```
 $ gx search getUser -C 1 --include '*.ts'          # in tests/fixtures/text
-/getUser/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 1 files
+/getUser/ — 2 lines in 1 files [def 2] (in test/example code: 0) · searched 1 files
 matched identifiers: getUser 1 · getUserLegacy 1
 app.ts
-  (top level)
+  class UserService > method getUser  [2-4]
         1  ctx     export class UserService {
-        2  text    getUser(id: number) {
+        2  def     getUser(id: number) {
         3  ctx     return this.http.get(id);
+  class UserService > method getUserLegacy  [6-6]
         5  ctx
-        6  text    getUserLegacy(id: number) { return null; }
+        6  def     getUserLegacy(id: number) { return null; }
         7  ctx     }
 ```
 
@@ -177,9 +181,9 @@ Each argument is, in this order:
 1. `file:120-160` or `file:120` (an existing file): a line range in that file.
 2. `120-160` or `120`: a line range, `show` only, when exactly one argument is a file. So `gx show src/reader.rs 6-9` works as in version 0.
 3. An existing file or directory: a path. Paths restrict where names are looked up; the default is `.`.
-4. Anything else: a name. `map` matches every symbol named `map`; `Reader::map` only those inside a symbol named `Reader`. Earlier segments match enclosing symbols, outer to inner, not necessarily adjacent; an `impl` answers to its type and to its trait, so `Source::open` matches the trait's `open` and every impl's.
+4. Anything else: a name. `map` matches every symbol named `map`; `Reader::map` only those inside a symbol named `Reader`. `Reader.map` is the same query: segments are separated by `::` or `.`. Earlier segments match enclosing symbols, outer to inner, not necessarily adjacent; an `impl` answers to its type and to its trait, so `Source::open` matches the trait's `open` and every impl's.
 
-`show` shows up to 3 matches of a name, leaving out a match nested in another; with more it lists the candidates instead. A name that matches nothing says how many Rust files were searched.
+`show` shows up to 3 matches of a name, leaving out a match nested in another; with more it lists the candidates instead. A name that matches nothing says how many files were searched, and of which language (`· searched 4 C# files`; `code` when they are of several languages).
 
 When `show` has no name to look up, each file argument that no bare range applies to is shown whole, at its place among the targets, as `<file>:1-<last line>` would be: `gx show src/store.rs src/lib.rs:7-10` prints what `gx show src/store.rs:1-45 src/lib.rs:7-10` prints. With a name, files only narrow where it is looked up. A file too long for what remains of the budget is not cut: its outline is printed instead, with how to show a part of it. A `file:range` whose file does not exist, or an argument that contains `/` or ends in `.rs` and names nothing that exists, prints `── <argument>: no such file`.
 
@@ -227,7 +231,7 @@ src/lib.rs
 ...
 ```
 
-`cond` lines are the enclosing `if`, `else`, `match` (with the arm's first line) and `for` / `while` / `loop` up to the enclosing function or closure. `guard` lines are earlier statements of each enclosing block that contain a `return`, or a `break` / `continue` not inside their own loop (`?` does not count), tagged `(returns)`, `(breaks)` or `(continues)`. With `--why` identical lines are not collapsed.
+`cond` lines are the enclosing `if`, `else`, `match` (with the arm's first line) and `for` / `while` / `loop` up to the enclosing function or closure. `guard` lines are earlier statements of each enclosing block that contain a `return`, or a `break` / `continue` not inside their own loop (`?` does not count), tagged `(returns)`, `(breaks)` or `(continues)`. With `--why` identical lines are not collapsed. For TypeScript, JavaScript and C#, see [Languages](#languages).
 
 ### Small results, and the identifiers line
 
@@ -272,7 +276,7 @@ src/lib.rs
        33  call    store.load_all()
 ```
 
-A call site is a line holding a whole-word occurrence of the name (the part after the last `::`) tagged `call`, other than a macro name. Receivers are not resolved: when several functions share the name, the header says so, and a caller whose name is shared is not followed (`level 2 — open is not followed: 3 functions are named open`). Each further level lists who calls the production functions found at the level before, each name once; functions in test code are not followed. Lines where the name is only used as a value are counted (`other uses of <name> that are not calls`). Output stops at the first level-1 group or further-level section that does not fit the budget, and says what was not shown. With `--no-tests`, a level that leaves out call sites in test code ends with `not listed: <n> call site(s) in test code (drop --no-tests to list)`.
+A call site is a line holding a whole-word occurrence of the name (the part after the last `::` or `.`) tagged `call`, other than a macro name. Receivers are not resolved: when several functions share the name, the header says so, and a caller whose name is shared is not followed (`level 2 — open is not followed: 3 functions are named open`). Each further level lists who calls the production functions found at the level before, each name once; functions in test code are not followed. Lines where the name is only used as a value are counted (`other uses of <name> that are not calls`). Output stops at the first level-1 group or further-level section that does not fit the budget, and says what was not shown. With `--no-tests`, a level that leaves out call sites in test code ends with `not listed: <n> call site(s) in test code (drop --no-tests to list)`.
 
 ### Batching
 
@@ -284,7 +288,56 @@ $ gx def Reader::map + show src/lib.rs:46-48 + search -w break --why
 ...
 ```
 
-Each segment runs as its own invocation, under a `=== <arguments>` line. A segment that starts with `gx` followed by a command is read without the `gx` (`gx show f.rs:1-9 + gx def Square`). A segment whose first word is not a command runs with the command word of the segment before it (not its options), and the `===` line shows it: `gx show src/store.rs:36-37 + src/lib.rs:7-10` runs `show` twice. The first segment must name its command, and a later segment must too to look up a name that is also a command (`show`, `def`, …). A failing segment prints `gx: <error>` in its place and the next one still runs; the exit code is the highest of the segments'.
+Each segment runs as its own invocation, under a `=== <arguments>` line. A segment that starts with `gx` followed by a command is read without the `gx` (`gx show f.rs:1-9 + gx def Square`). A segment whose first word is not a command and is an existing file, or `<existing file>:<A>-<B>`, is `show`, whatever the segment before, as is a command whose first word is such a file (`gx src/lib.rs:7-10`). Another segment whose first word is not a command runs with the command word of the segment before it (not its options), and the `===` line shows it: `gx def load + show src/store.rs:36-37 + load_all` runs `show load_all`. Otherwise the first segment must name its command, and a later segment must too to look up a name that is also a command (`show`, `def`, …). A failing segment prints `gx: <error>` in its place and the next one still runs; the exit code is the highest of the segments'.
+
+## Languages
+
+| Language | Extensions | Grammar |
+|---|---|---|
+| Rust | `.rs` | `tree-sitter-rust` |
+| TypeScript | `.ts` `.mts` `.cts`, `.tsx` | `tree-sitter-typescript` (TypeScript, TSX) |
+| JavaScript | `.js` `.mjs` `.cjs`, `.jsx` | the TypeScript grammars |
+| C# | `.cs` | `tree-sitter-c-sharp` |
+
+`def`, `show <name>`, `callers` and `impls` look in the files of all of them; `outline` and `search` read each file by its language. A file with syntax errors is still read, as the grammar gives it. Messages say which files were read: `searched 4 C# files`, `searched 6 code files` when they are of several languages.
+
+**Symbols.** TypeScript and JavaScript: classes, interfaces, enums, type aliases, namespaces (`class X`, `interface X`, `enum X`, `type X`, `namespace X`), functions (`function f`), methods (`method m`, `get m`, `set m`, `constructor`, which has the name of its class), class fields whose value is a function (`method m`), and top-level variables (`function f` when the value is a function, else `const x` / `let x` / `var x`). A symbol begins at its first decorator or at its `export` keyword; a variable alone in its declaration takes the declaration's lines. C#: classes, structs, records, interfaces, enums, delegates, methods, local functions, constructors, destructors, operators, properties, events and indexers, attributes included; namespaces are not symbols. The signature of `def` starts after decorators and attributes.
+
+```
+$ gx outline dotnet/Shapes/Circle.cs                # in tests/fixtures/langs
+dotnet/Shapes/Circle.cs  (31 lines)
+      5-9     enum Kind
+     11-26    class Circle
+     15-18      constructor
+     20-20      property Diameter
+     22-25      method Area
+     28-31    record Square
+     30-30      method Area
+```
+
+**Tags.** As for Rust: `comment`, `string` (not inside a template substitution or an interpolation), `use` (`import`, `export … from`, `using`), `def` (the name of a symbol, of an enum member, of a field or an interface property), `call` (the function of a call, the class of `new`, a decorator `@X()`), `impl` (a type in `extends` / `implements` / a C# base list), `ref` for anything else, local variables and parameters included. A C# attribute is a `ref`; `require(...)` is a `ref`.
+
+**Test code.** For every language, a file under `tests`, `benches` or `examples`. TypeScript and JavaScript: a file named `*.spec.*` or `*.test.*`, or under `test`, `__tests__` or `e2e`. C#: a file under a directory named `test` (any case) or ending with `Tests` or `.Test`, and a symbol with an attribute `Fact`, `Theory`, `Test`, `TestMethod`, `TestCase`, `TestClass` or `TestFixture` (namespace and `Attribute` suffix dropped), with everything in it.
+
+**Conditions and guards.** `cond` rows: `if` and `else` (with the line of the `if`), each `case` of a `switch` (with the line of `switch`), each arm of a C# `switch` expression, `for` / `for … of` / `foreach` / `while` / `do` loops and `catch` blocks. `guard` rows: earlier statements of a block that contain a `return`, a `throw`, a `break` outside any loop and `switch`, or a `continue` outside any loop. The walk stops at the nearest function, method, arrow function, lambda or accessor, and its rows are kept whether or not a named function encloses it.
+
+**`callers`** follows the functions above; `gx callers Circle` lists the `new Circle(…)` sites and names the constructor. **`impls <Name>`** lists each interface, class, struct or record named `<Name>` (`required:` its methods without a body, `provided:` those with one, constructors left out), then each type whose heritage names it, with `defines:` (its methods that are among the subject's) and `inherits default:`.
+
+```
+$ gx impls IShape dotnet                            # in tests/fixtures/langs
+interface IShape  dotnet/Shapes/IShape.cs:3-11
+  required: Area
+  provided: Describe
+2 impls of IShape (2 production, 0 test) · searched 4 C# files
+  dotnet/Shapes/Circle.cs:11-26  class Circle
+      defines: Area
+      inherits default: Describe
+  dotnet/Shapes/Circle.cs:28-31  record Square
+      defines: Area
+      inherits default: Describe
+```
+
+Not read for these languages: `matches`; enum members, fields and interface properties as symbols (they are tagged `def` by `search`, not found by `def`); `describe` / `it` blocks as symbols; Angular templates; `module.exports.f = function`.
 
 ## Example
 
@@ -316,8 +369,8 @@ src/lib.rs
 - `matches` does not see variants imported with `use Enum::*`. Inside an `impl` of the enum, `Self::Variant` is read as `Enum::Variant`.
 - The arguments of a macro are not parsed: inside them, an identifier followed by `( … )` is tagged `call`, which also tags tuple-struct patterns and constructors such as `Some(x)`.
 - `callers` matches names: it cannot tell which of several functions with the same name a call reaches, and does not see a function passed as a value being called elsewhere.
-- `impls` compares the last segment of the trait name: two traits with the same name are merged.
-- Non-Rust files are searched as plain text (kind `text`); `outline` on them says `no outline: structure is read from Rust files only`.
+- `impls` compares the last segment of the trait name: two traits with the same name are merged. For the other languages a listed type is compared by its last identifier (`ns.Base<T>` is `Base`), and only what a declaration lists counts: a class that extends an implementer is not listed.
+- Files of other languages are searched as plain text (kind `text`); `outline` on them says `no outline: structure is read from Rust, TypeScript, JavaScript and C# files only`.
 - `-v` puts all of a file's lines in one group, and the first group of a search is always printed whole: `-v` on one long file prints all of its non-matching lines whatever the budget.
 - `def` and `show` match names; they do not know which `open` a call site reaches.
 - Back-references (`\1`) are not supported by the `regex` crate: such a pattern is read as a fixed string, and the note says so.

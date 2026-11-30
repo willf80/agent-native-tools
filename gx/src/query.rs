@@ -5,14 +5,14 @@ use std::path::Path;
 
 use regex::Regex;
 
-use crate::files::RustFile;
+use crate::files::CodeFile;
 use crate::symbols::{Sym, base_name};
 
 /// One target of `def` or `show`, in the order given.
 pub enum Target {
     /// Lines `a..=b` of `file`, `file` as typed.
     Range { file: String, a: usize, b: usize },
-    /// A symbol query: segments separated by `::`.
+    /// A symbol query: segments separated by `::` or `.`.
     Query(String),
     /// A whole file, as typed (spec 0003, section E; `show` only).
     File(String),
@@ -118,14 +118,25 @@ pub fn classify_args(args: &[String], ranges: bool) -> Result<Args, String> {
 /// The base names a symbol answers to as an enclosing segment: its own, and
 /// for an `impl`, also its trait's.
 fn owner_names(s: &Sym) -> [Option<String>; 2] {
-    [Some(base_name(&s.name)), s.trait_base.clone()]
+    [Some(base_name(&s.name)), s.alias.clone()]
+}
+
+/// The segments of a symbol query: `Owner::name` and `Owner.name` are the
+/// same query (spec 0006, section F).
+pub fn segments(query: &str) -> Vec<&str> {
+    query.split("::").flat_map(|s| s.split('.')).collect()
+}
+
+/// The last segment of a symbol query: the name it looks for.
+pub fn last_segment(query: &str) -> &str {
+    segments(query).pop().unwrap_or("")
 }
 
 /// Whether symbol `i` matches `query`: the last segment equals its base
 /// name, and each earlier segment equals the base name of an enclosing
 /// symbol, outer to inner, not necessarily adjacent.
 pub fn matches_query(syms: &[Sym], i: usize, query: &str) -> bool {
-    let segs: Vec<&str> = query.split("::").collect();
+    let segs = segments(query);
     let (last, owners) = segs.split_last().expect("split yields one segment");
     if base_name(&syms[i].name) != *last {
         return false;
@@ -157,8 +168,8 @@ pub fn matches_query(syms: &[Sym], i: usize, query: &str) -> bool {
 /// Every symbol matching `query`, as (file index, symbol index), ordered by
 /// file path, then by line. A file whose text cannot hold the last segment
 /// is not parsed.
-pub fn find(files: &[RustFile], query: &str) -> Vec<(usize, usize)> {
-    let last = query.rsplit("::").next().unwrap_or("");
+pub fn find(files: &[CodeFile], query: &str) -> Vec<(usize, usize)> {
+    let last = last_segment(query);
     let mut out = Vec::new();
     for (fi, f) in files.iter().enumerate() {
         if !f.may_hold(last) {

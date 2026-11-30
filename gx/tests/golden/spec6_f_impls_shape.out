@@ -1,0 +1,6 @@
+interface Shape  web/src/shapes.ts:3-6
+  required: area, name
+  provided: (none)
+1 impls of Shape (1 production, 0 test) · searched 6 code files
+  web/src/shapes.ts:15-21  class Base
+      defines: area, name

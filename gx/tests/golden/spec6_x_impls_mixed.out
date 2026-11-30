@@ -1,0 +1,11 @@
+trait Shape  mixed/shape.rs:1-6
+  required: area
+  provided: name
+interface Shape  mixed/shape.ts:1-3
+  required: area
+  provided: (none)
+2 impls of Shape (2 production, 0 test) · searched 2 code files
+  mixed/shape.rs:10-14  impl Shape for Square
+      defines: area
+  mixed/shape.ts:5-9  class Circle
+      defines: area

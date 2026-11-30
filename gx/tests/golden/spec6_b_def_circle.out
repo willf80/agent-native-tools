@@ -1,0 +1,9 @@
+def Circle — 4 definitions
+  dotnet/Shapes/Circle.cs:11-26  class Circle
+      public class Circle : IShape
+  dotnet/Shapes/Circle.cs:15-18  class Circle > constructor
+      public Circle(double radius)
+  web/src/shapes.ts:23-36  class Circle
+      export class Circle extends Base
+  web/src/shapes.ts:25-27  class Circle > constructor
+      constructor(private radius: number)

@@ -15,17 +15,19 @@ SEARCH (any text file)                            gx search <regex> [path...]
   -k <tags>  --all  --why  --brief  --no-tests  --tests-only
 
 READ                                              gx show <file> | <file>:120-160 | <name>
+  A first word that is a file, with or without :A-B, means show.
 LIST FILES, with line counts                      gx files [path...]
 
-ASK ABOUT RUST CODE
+ASK ABOUT CODE (Rust, TypeScript, JavaScript, C#)
   Who calls a function, and when?                 gx callers <name> [--depth 1-4]
   Where is a name defined, with what signature?   gx def <name>...
-  Which types implement a trait?                  gx impls <Trait>
-  What breaks if an enum gets a new variant?      gx matches <Enum>
+  Who implements this trait or interface, or extends this class?   gx impls <Type>
+  What breaks if an enum gets a new variant?      gx matches <Enum>   (Rust only)
   What is in a file?                              gx outline <file>...
 
 Several commands in one call: gx <cmd> ... + <cmd> ...
-<name> is a function, a type, or Type::function. Paths after a command narrow it.
+<name> is a function, a type, or Type::function (Type.function is read the same).
+Paths after a command narrow it.
 
 OUTPUT
   Lines are numbered and tagged: def impl call ref use comment string text,

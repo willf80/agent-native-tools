@@ -1,0 +1,15 @@
+def makeCircle — 1 definition
+  web/src/shapes.ts:40-46  function makeCircle
+      export const makeCircle = (radius: number): Circle =>
+def print — 1 definition
+  web/src/report.ts:20-26  class Report > method print
+      print = (): void =>
+def Report.Total — 1 definition
+  dotnet/Shapes/Report.cs:29-38  class Report > method Total
+      public double Total()
+def Diameter — 1 definition
+  dotnet/Shapes/Circle.cs:20-20  class Circle > property Diameter
+      public double Diameter => _radius * 2
+def Shape.area — 1 definition
+  web/src/shapes.ts:4-4  interface Shape > method area
+      area(): number

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use regex::Regex;
 
-use crate::files::{RustFile, display, load_rust, read};
+use crate::files::{CodeFile, display, load_code, read, word};
 use crate::opts::Opts;
 use crate::query::{Target, classify_args, find};
 use crate::render::clip;
@@ -72,7 +72,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
     }
     let budget = o.budget.unwrap_or(12000);
     let mut texts: HashMap<String, String> = HashMap::new();
-    let mut rust: Option<Vec<RustFile>> = None;
+    let mut code: Option<Vec<CodeFile>> = None;
     let mut chunks: Vec<Chunk> = Vec::new();
     for t in &args.targets {
         match t {
@@ -105,7 +105,7 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 chunks.push(Chunk::Note(format!("── {q}: no such file\n")));
             }
             Target::Query(q) => {
-                let files = rust.get_or_insert_with(|| load_rust(&args.paths, &o.filter));
+                let files = code.get_or_insert_with(|| load_code(&args.paths, &o.filter));
                 let mut found = find(files, q);
                 // A match inside another match of the same query is dropped.
                 let all = found.clone();
@@ -121,8 +121,9 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 });
                 if found.is_empty() {
                     chunks.push(Chunk::Note(format!(
-                        "── {q}: no such symbol · searched {} Rust files\n",
-                        files.len()
+                        "── {q}: no such symbol · searched {} {} files\n",
+                        files.len(),
+                        word(files)
                     )));
                 } else if found.len() > MAX_SHOWN {
                     let mut note = format!(

@@ -1,9 +1,10 @@
-/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files
+/getUser/ — 5 lines in 3 files [def 2, text 3] (in test/example code: 0) · searched 3 files
 matched identifiers: getUser 3 · getUserLegacy 2
 app.ts
-  (top level)
-        2  text    getUser(id: number) {
-        6  text    getUserLegacy(id: number) { return null; }
+  class UserService > method getUser  [2-4]
+        2  def     getUser(id: number) {
+  class UserService > method getUserLegacy  [6-6]
+        6  def     getUserLegacy(id: number) { return null; }
 conf/settings.json
   (top level)
         3  text    "getUser": true

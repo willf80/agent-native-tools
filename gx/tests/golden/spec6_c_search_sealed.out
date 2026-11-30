@@ -1,0 +1,9 @@
+/Sealed/ — 3 lines in 2 files [def 1, call 1, use 1] (in test/example code: 0) · searched 6 files
+web/src/util.ts
+  function Sealed  [5-9]
+        5  def     export function Sealed() {
+web/src/shapes.ts
+  (top level)
+        1  use     import { log, Sealed } from './util';
+  class Circle  [23-36]
+       23  call    @Sealed()

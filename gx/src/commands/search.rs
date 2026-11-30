@@ -8,8 +8,9 @@ use std::path::{Path, PathBuf};
 use regex::Regex;
 
 use crate::classify::{Kind, classify};
-use crate::files::{TestFiles, display, is_rust, line_of, line_starts, missing, read, walk};
+use crate::files::{TestFiles, display, line_of, line_starts, missing, read, walk};
 use crate::idents::{identifiers_line, similar_words, word_at};
+use crate::lang;
 use crate::opts::Opts;
 use crate::reading::choose;
 use crate::render::{WIDTH, clip, cut, missing_notes, note_lines, note_lines_stderr};
@@ -89,7 +90,7 @@ pub struct Scan<'a> {
     pub why: bool,
     /// `-v`: the hits are the lines that no pattern matches.
     pub invert: bool,
-    /// Parse Rust files to classify hits and find their symbols.
+    /// Parse code files to classify hits and find their symbols.
     pub classify: bool,
     /// `--not`: hit lines matching one of these are dropped.
     pub not: &'a [Regex],
@@ -120,14 +121,13 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
         }
         let starts = line_starts(&src);
         let lines: Vec<&str> = src.lines().collect();
-        let (file_test, rust) = match input {
-            Input::File(f) => (test_files.is_test(f), is_rust(f)),
-            Input::Stdin(_) => (false, false),
+        let (file_test, language) = match input {
+            Input::File(f) => (test_files.is_test(f), lang::of_path(f)),
+            Input::Stdin(_) => (false, None),
         };
-        let parsed = if rust && sc.classify && !sc.invert {
-            parse(&src, file_test)
-        } else {
-            None
+        let parsed = match language {
+            Some(l) if sc.classify && !sc.invert => parse(l, &src, file_test).map(|p| (l, p)),
+            _ => None,
         };
         let dropped_by_not = |line: usize| {
             let t = lines.get(line - 1).unwrap_or(&"");
@@ -172,8 +172,8 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
                         *f = (m.start(), m.end());
                     }
                     let kind = match &parsed {
-                        Some(p) => {
-                            classify(p.tree.root_node(), m.start(), m.end().max(m.start() + 1))
+                        Some((l, p)) => {
+                            classify(l, p.tree.root_node(), m.start(), m.end().max(m.start() + 1))
                         }
                         None => Kind::Text,
                     };
@@ -188,12 +188,15 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
                     dropped += 1;
                     continue;
                 }
-                let syms: &[Sym] = parsed.as_ref().map(|p| p.syms.as_slice()).unwrap_or(&[]);
+                let syms: &[Sym] = parsed
+                    .as_ref()
+                    .map(|(_, p)| p.syms.as_slice())
+                    .unwrap_or(&[]);
                 let sym = innermost(syms, byte);
                 let why = match &parsed {
-                    Some(p) if sc.why => {
+                    Some((l, p)) if sc.why => {
                         let (s, e) = trimmed(&src, byte, end);
-                        context(p.tree.root_node(), s, e, &lines, sc.width)
+                        context(l, p.tree.root_node(), s, e, &lines, sc.width)
                     }
                     _ => Vec::new(),
                 };
@@ -213,7 +216,7 @@ pub fn search_one(res: &[Regex], inputs: &[Input], test_files: &TestFiles, sc: &
         if hits.is_empty() {
             continue;
         }
-        let syms = parsed.map(|p| p.syms).unwrap_or_default();
+        let syms = parsed.map(|(_, p)| p.syms).unwrap_or_default();
         out.push(FileHits {
             input: input.clone(),
             path: input.path(),

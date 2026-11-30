@@ -1,27 +1,12 @@
-//! Symbols: the items of a Rust file, with their nesting and line ranges.
+//! Symbols: the items of a file, with their nesting and line ranges, as its
+//! language describes them (spec 0006, section B).
 
 use tree_sitter::{Node, Parser, Tree};
 
-use crate::render::{one_line, text};
-
-pub const SYM_KINDS: &[&str] = &[
-    "function_item",
-    "function_signature_item",
-    "impl_item",
-    "struct_item",
-    "enum_item",
-    "union_item",
-    "trait_item",
-    "mod_item",
-    "macro_definition",
-    "const_item",
-    "static_item",
-    "type_item",
-];
+use crate::lang::{Language, Syntax};
 
 #[derive(Clone, Debug, Default)]
 pub struct Sym {
-    pub kind: &'static str,
     pub label: String,
     pub path: String,
     pub name: String,
@@ -29,41 +14,31 @@ pub struct Sym {
     pub end_line: usize,
     pub start_byte: usize,
     pub end_byte: usize,
+    /// Where the signature printed by `def` begins.
+    pub sig_start: usize,
     pub depth: usize,
     pub test: bool,
-    pub trait_base: Option<String>,
-    pub methods: Vec<String>,
+    /// Whether `outline` marks it `(test)` below top level.
+    pub test_scope: bool,
+    /// Whether `callers` follows it.
+    pub is_fn: bool,
+    /// A constructor or a destructor.
+    pub ctor: bool,
+    /// Whether it can be the subject of `impls`.
+    pub subject: bool,
+    /// Another name a query segment may use for it (Rust: an impl's trait).
+    pub alias: Option<String>,
+    /// The names its heritage lists.
+    pub bases: Vec<String>,
+    /// For a subject of `impls`: its functions without and with a body.
     pub required: Vec<String>,
+    pub provided: Vec<String>,
+    /// For an implementer: its functions.
+    pub defines: Vec<String>,
     /// Index of the enclosing symbol, if any.
     pub parent: Option<usize>,
     /// Byte where the item's `{`-delimited body starts, if it has one.
     pub body_start: Option<usize>,
-}
-
-pub fn has_test_attr(n: Node, src: &[u8]) -> bool {
-    let mut p = n.prev_sibling();
-    while let Some(s) = p {
-        match s.kind() {
-            "attribute_item" => {
-                let t: String = text(s, src)
-                    .chars()
-                    .filter(|c| !c.is_whitespace())
-                    .collect();
-                if t.contains("cfg(test)")
-                    || t.contains("cfg(all(test")
-                    || t.contains("cfg(any(test")
-                    || t == "#[test]"
-                    || t.ends_with("::test]")
-                {
-                    return true;
-                }
-            }
-            "line_comment" | "block_comment" => {}
-            _ => break,
-        }
-        p = s.prev_sibling();
-    }
-    false
 }
 
 pub fn base_name(t: &str) -> String {
@@ -71,134 +46,99 @@ pub fn base_name(t: &str) -> String {
     s.rsplit("::").next().unwrap_or(s).trim().to_string()
 }
 
-pub fn body_fns(n: Node, src: &[u8], kind: &str) -> Vec<String> {
-    let mut v = Vec::new();
-    if let Some(body) = n.child_by_field_name("body") {
-        let mut c = body.walk();
-        for ch in body.children(&mut c) {
-            if ch.kind() == kind {
-                if let Some(name) = ch.child_by_field_name("name") {
-                    v.push(text(name, src).to_string());
-                }
+/// The collected symbols, and for each whether its language gave its
+/// members itself.
+struct Collect<'a> {
+    syn: &'a dyn Syntax,
+    src: &'a [u8],
+    out: Vec<Sym>,
+    members_given: Vec<bool>,
+}
+
+impl Collect<'_> {
+    fn walk(&mut self, node: Node, path: &str, depth: usize, test: bool, parent: Option<usize>) {
+        let mut cur = node.walk();
+        for ch in node.children(&mut cur) {
+            let Some(info) = self.syn.symbol(ch, self.src) else {
+                self.walk(ch, path, depth, test, parent);
+                continue;
+            };
+            let t = test || self.syn.test_attr(ch, self.src);
+            let p = if path.is_empty() {
+                info.label.clone()
+            } else {
+                format!("{path} > {}", info.label)
+            };
+            let (first, last) = self.syn.extent(ch);
+            let members = self.syn.members(ch, self.src);
+            let mut s = Sym {
+                label: info.label,
+                path: p.clone(),
+                name: info.name,
+                start_line: first.start_position().row + 1,
+                end_line: last.end_position().row + 1,
+                start_byte: first.start_byte(),
+                end_byte: last.end_byte(),
+                sig_start: self.syn.sig_start(ch),
+                depth,
+                test: t,
+                test_scope: self.syn.test_scope(ch),
+                is_fn: info.is_fn,
+                ctor: info.ctor,
+                subject: self.syn.subject(ch),
+                alias: self.syn.owner_alias(ch, self.src),
+                bases: self.syn.bases(ch, self.src),
+                parent,
+                body_start: self
+                    .syn
+                    .body(ch)
+                    .filter(|b| self.src.get(b.start_byte()) == Some(&b'{'))
+                    .map(|b| b.start_byte()),
+                ..Default::default()
+            };
+            self.members_given.push(members.is_some());
+            if let Some(m) = members {
+                s.required = m.required;
+                s.provided = m.provided;
+                s.defines = m.defines;
             }
+            self.out.push(s);
+            let me = Some(self.out.len() - 1);
+            self.walk(ch, &p, depth + 1, t, me);
         }
     }
-    v
-}
 
-pub fn sym_label(n: Node, src: &[u8]) -> Option<(String, String)> {
-    let f = |field: &str| n.child_by_field_name(field).map(|c| one_line(text(c, src)));
-    Some(match n.kind() {
-        "function_item" | "function_signature_item" => {
-            let x = f("name")?;
-            (format!("fn {x}"), x)
-        }
-        "impl_item" => {
-            let ty = f("type")?;
-            let tp = f("type_parameters").unwrap_or_default();
-            match f("trait") {
-                Some(tr) => (format!("impl{tp} {tr} for {ty}"), ty),
-                None => (format!("impl{tp} {ty}"), ty),
-            }
-        }
-        "struct_item" => {
-            let x = f("name")?;
-            (format!("struct {x}"), x)
-        }
-        "enum_item" => {
-            let x = f("name")?;
-            (format!("enum {x}"), x)
-        }
-        "union_item" => {
-            let x = f("name")?;
-            (format!("union {x}"), x)
-        }
-        "trait_item" => {
-            let x = f("name")?;
-            (format!("trait {x}"), x)
-        }
-        "mod_item" => {
-            let x = f("name")?;
-            (format!("mod {x}"), x)
-        }
-        "macro_definition" => {
-            let x = f("name")?;
-            (format!("macro {x}!"), x)
-        }
-        "const_item" => {
-            let x = f("name")?;
-            (format!("const {x}"), x)
-        }
-        "static_item" => {
-            let x = f("name")?;
-            (format!("static {x}"), x)
-        }
-        "type_item" => {
-            let x = f("name")?;
-            (format!("type {x}"), x)
-        }
-        _ => return None,
-    })
-}
-
-pub fn collect(
-    node: Node,
-    src: &[u8],
-    path: &str,
-    depth: usize,
-    test: bool,
-    parent: Option<usize>,
-    out: &mut Vec<Sym>,
-) {
-    let mut cur = node.walk();
-    for ch in node.children(&mut cur) {
-        if SYM_KINDS.contains(&ch.kind()) {
-            if let Some((label, name)) = sym_label(ch, src) {
-                let t = test || has_test_attr(ch, src);
-                let p = if path.is_empty() {
-                    label.clone()
-                } else {
-                    format!("{path} > {label}")
-                };
-                let mut s = Sym {
-                    kind: SYM_KINDS
-                        .iter()
-                        .copied()
-                        .find(|k| *k == ch.kind())
-                        .unwrap_or(""),
-                    label,
-                    path: p.clone(),
-                    name,
-                    start_line: ch.start_position().row + 1,
-                    end_line: ch.end_position().row + 1,
-                    start_byte: ch.start_byte(),
-                    end_byte: ch.end_byte(),
-                    depth,
-                    test: t,
-                    parent,
-                    body_start: ch
-                        .child_by_field_name("body")
-                        .filter(|b| src.get(b.start_byte()) == Some(&b'{'))
-                        .map(|b| b.start_byte()),
-                    ..Default::default()
-                };
-                if ch.kind() == "impl_item" {
-                    s.trait_base = ch
-                        .child_by_field_name("trait")
-                        .map(|t| base_name(text(t, src)));
-                    s.methods = body_fns(ch, src, "function_item");
-                }
-                if ch.kind() == "trait_item" {
-                    s.methods = body_fns(ch, src, "function_item");
-                    s.required = body_fns(ch, src, "function_signature_item");
-                }
-                out.push(s);
-                let me = Some(out.len() - 1);
-                collect(ch, src, &p, depth + 1, t, me, out);
+    /// The members of the symbols whose language did not give them: the
+    /// names of their child functions, constructors and destructors left
+    /// out, each once, in file order (spec 0006, section F).
+    fn members(&mut self) {
+        for i in 0..self.out.len() {
+            if self.members_given[i] || !(self.out[i].subject || !self.out[i].bases.is_empty()) {
                 continue;
             }
+            let (mut required, mut provided, mut defines) = (Vec::new(), Vec::new(), Vec::new());
+            for c in self
+                .out
+                .iter()
+                .filter(|c| c.parent == Some(i) && c.is_fn && !c.ctor)
+            {
+                let list: &mut Vec<String> = if c.body_start.is_some() {
+                    &mut provided
+                } else {
+                    &mut required
+                };
+                if !list.contains(&c.name) {
+                    list.push(c.name.clone());
+                }
+                if !defines.contains(&c.name) {
+                    defines.push(c.name.clone());
+                }
+            }
+            let s = &mut self.out[i];
+            s.required = required;
+            s.provided = provided;
+            s.defines = defines;
         }
-        collect(ch, src, path, depth, test, parent, out);
     }
 }
 
@@ -207,29 +147,24 @@ pub struct Parsed {
     pub syms: Vec<Sym>,
 }
 
-/// Whether the Rust grammar can be loaded into a parser.
-pub fn language_loads() -> bool {
-    Parser::new()
-        .set_language(&tree_sitter_rust::LANGUAGE.into())
-        .is_ok()
+/// Whether the grammar of `lang` can be loaded into a parser.
+pub fn language_loads(lang: &Language) -> bool {
+    Parser::new().set_language(&lang.grammar()).is_ok()
 }
 
-pub fn parse(src: &str, file_test: bool) -> Option<Parsed> {
+pub fn parse(lang: &Language, src: &str, file_test: bool) -> Option<Parsed> {
     let mut parser = Parser::new();
-    parser
-        .set_language(&tree_sitter_rust::LANGUAGE.into())
-        .ok()?;
+    parser.set_language(&lang.grammar()).ok()?;
     let tree = parser.parse(src, None)?;
-    let mut syms = Vec::new();
-    collect(
-        tree.root_node(),
-        src.as_bytes(),
-        "",
-        0,
-        file_test,
-        None,
-        &mut syms,
-    );
+    let mut c = Collect {
+        syn: lang.syntax,
+        src: src.as_bytes(),
+        out: Vec::new(),
+        members_given: Vec::new(),
+    };
+    c.walk(tree.root_node(), "", 0, file_test, None);
+    c.members();
+    let syms = c.out;
     Some(Parsed { tree, syms })
 }
 
@@ -243,12 +178,4 @@ pub fn innermost(syms: &[Sym], byte: usize) -> Option<usize> {
         }
     }
     best
-}
-
-pub fn walk_nodes<'a>(n: Node<'a>, f: &mut dyn FnMut(Node<'a>)) {
-    f(n);
-    let mut c = n.walk();
-    for ch in n.children(&mut c) {
-        walk_nodes(ch, f);
-    }
 }

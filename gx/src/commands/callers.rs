@@ -8,10 +8,10 @@ use std::path::PathBuf;
 use regex::Regex;
 
 use crate::classify::{Kind, classify_detail};
-use crate::files::{RustFile, line_of, line_starts, load_rust, missing};
+use crate::files::{CodeFile, line_of, line_starts, load_code, missing, word};
 use crate::idents::{similar_words, words_line};
 use crate::opts::Opts;
-use crate::query::find;
+use crate::query::{find, last_segment};
 use crate::render::{WIDTH, clip, cut, missing_notes, note_lines};
 use crate::symbols::{Sym, innermost};
 
@@ -20,10 +20,6 @@ use super::why::context;
 
 /// At most this many definition lines, and names on a budget line.
 const MAX_LISTED: usize = 5;
-
-fn is_fn(s: &Sym) -> bool {
-    matches!(s.kind, "function_item" | "function_signature_item")
-}
 
 /// `1 call site`, `2 call sites`, `0 call sites`.
 fn count(n: usize, one: &str) -> String {
@@ -35,12 +31,12 @@ fn count(n: usize, one: &str) -> String {
 }
 
 /// The number of functions in `files` named `name`, whatever their owner.
-fn named(files: &[RustFile], name: &str) -> usize {
+fn named(files: &[CodeFile], name: &str) -> usize {
     files
         .iter()
         .filter(|f| f.may_hold(name))
         .flat_map(|f| &f.parsed().syms)
-        .filter(|s| is_fn(s) && s.name == name)
+        .filter(|s| s.is_fn && s.name == name)
         .count()
 }
 
@@ -48,7 +44,7 @@ fn named(files: &[RustFile], name: &str) -> usize {
 /// whole-word occurrence of `name` classified `call` that is not the name of
 /// a macro; with `why`, its `cond` and `guard` lines. Also the number of
 /// lines holding an occurrence classified `ref` and none classified `call`.
-fn call_sites(files: &[RustFile], name: &str, why: bool, width: usize) -> (Vec<FileHits>, usize) {
+fn call_sites(files: &[CodeFile], name: &str, why: bool, width: usize) -> (Vec<FileHits>, usize) {
     let re = Regex::new(&format!(r"\b{}\b", regex::escape(name))).expect("escaped name");
     let mut out = Vec::new();
     let mut refs_only = 0;
@@ -64,7 +60,7 @@ fn call_sites(files: &[RustFile], name: &str, why: bool, width: usize) -> (Vec<F
         for m in re.find_iter(&f.src) {
             let line = line_of(&starts, m.start());
             let e = per_line.entry(line).or_insert((None, false));
-            match classify_detail(root, m.start(), m.end()) {
+            match classify_detail(f.lang, root, m.start(), m.end()) {
                 (Kind::Call, false) => {
                     if e.0.is_none() {
                         e.0 = Some((m.start(), m.end()));
@@ -91,7 +87,7 @@ fn call_sites(files: &[RustFile], name: &str, why: bool, width: usize) -> (Vec<F
                 test: sym.map(|i| syms[i].test).unwrap_or(f.file_test),
                 text: cut(lines.get(line - 1).unwrap_or(&"").trim(), width),
                 why: if why {
-                    context(root, s, e, &lines, width)
+                    context(f.lang, root, s, e, &lines, width)
                 } else {
                     Vec::new()
                 },
@@ -117,7 +113,7 @@ fn call_sites(files: &[RustFile], name: &str, why: bool, width: usize) -> (Vec<F
 /// not test code.
 fn enclosing_fn(syms: &[Sym], h: &Hit) -> Option<String> {
     syms.iter()
-        .filter(|s| is_fn(s) && s.start_byte <= h.byte && h.byte < s.end_byte)
+        .filter(|s| s.is_fn && s.start_byte <= h.byte && h.byte < s.end_byte)
         .max_by_key(|s| s.depth)
         .filter(|s| !s.test)
         .map(|s| s.name.clone())
@@ -134,7 +130,7 @@ pub fn cmd_callers(o: &Opts) -> Result<(String, bool), String> {
 fn callers(o: &Opts, failed: &mut bool) -> Result<String, String> {
     const NEEDS: &str = "callers needs a function name (name or Owner::name)";
     let query = o.args.first().ok_or(NEEDS)?.clone();
-    let name = query.rsplit("::").next().unwrap_or("").to_string();
+    let name = last_segment(&query).to_string();
     if name.is_empty() {
         return Err(NEEDS.into());
     }
@@ -147,7 +143,7 @@ fn callers(o: &Opts, failed: &mut bool) -> Result<String, String> {
     let depth = o.depth.unwrap_or(2);
     let budget = o.budget.unwrap_or(6000);
     let width = o.width.unwrap_or(WIDTH);
-    let files = load_rust(&paths, &o.filter);
+    let files = load_code(&paths, &o.filter);
 
     let (found, refs_only) = call_sites(&files, &name, true, width);
     let all: Vec<&Hit> = found.iter().flat_map(|f| &f.hits).collect();
@@ -155,17 +151,18 @@ fn callers(o: &Opts, failed: &mut bool) -> Result<String, String> {
     let mut out = String::new();
     let _ = writeln!(
         out,
-        "callers of {query} — {} in {} (in test/example code: {tests}) · searched {} Rust files",
+        "callers of {query} — {} in {} (in test/example code: {tests}) · searched {} {} files",
         count(all.len(), "call site"),
         count(found.len(), "file"),
-        files.len()
+        files.len(),
+        word(&files)
     );
     out.push_str(&note_lines(&missing_notes(&gone)));
 
     // Definitions.
     let defs: Vec<(usize, usize)> = find(&files, &query)
         .into_iter()
-        .filter(|&(fi, si)| is_fn(&files[fi].parsed().syms[si]))
+        .filter(|&(fi, si)| files[fi].parsed().syms[si].is_fn)
         .collect();
     if defs.is_empty() {
         let _ = writeln!(

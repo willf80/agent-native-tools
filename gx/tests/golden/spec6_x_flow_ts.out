@@ -1,0 +1,11 @@
+/ignite/ — 4 lines in 1 files [def 1, call 3] (in test/example code: 0) · searched 7 files
+flow.ts
+  class Engine > method start  [9-26]
+       11  guard   if (level > 2) {  (returns)
+       13  cond    } else if (level > 1) {
+       14  call    ignite(level);
+       15  cond    } else {
+       16  call    ignite(0);
+       24  call    ignite(level);
+  function ignite  [29-31]
+       29  def     export function ignite(level: number): void {

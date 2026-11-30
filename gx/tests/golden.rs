@@ -178,15 +178,16 @@ golden!(
 golden!(help, "mini", 0, ["help"]);
 
 // The limit, 1600 bytes in spec 0001, 2200 bytes in spec 0004, section L,
-// is 2300 bytes since spec 0005, section F.
+// and 2300 bytes in spec 0005, section F, is 2500 bytes since spec 0006,
+// section I.
 #[test]
-fn help_is_under_2300_bytes() {
+fn help_is_under_2500_bytes() {
     let out = Command::new(env!("CARGO_BIN_EXE_gx"))
         .arg("help")
         .output()
         .expect("run gx");
     assert!(
-        out.stdout.len() < 2300,
+        out.stdout.len() < 2500,
         "help is {} bytes",
         out.stdout.len()
     );
@@ -521,22 +522,22 @@ fn spec3_c_command_of_the_segment_before() {
     ));
 }
 
-// Acceptance test: a first segment without a command still fails as today.
+// Acceptance test: a first segment without a command still fails as today,
+// unless its first word is a file (since spec 0006, section H, which makes
+// `src/store.rs:36-37` alone a `show`; see spec6_h_* below).
 #[test]
 fn spec3_c_first_segment_needs_a_command() {
-    let (stdout, code, stderr) = run_flow(&["src/store.rs:36-37"]);
+    let (stdout, code, stderr) = run_flow(&["load_all"]);
     assert_eq!(code, Some(2));
     assert!(stdout.is_empty());
-    // The help text after the error is that of spec 0004, section L.
-    assert!(
-        stderr.starts_with("gx: unknown command: src/store.rs:36-37\n\ngx — search and read code")
-    );
-    let (stdout, code, _) = run_flow(&["src/store.rs:36-37", "+", "show", "src/lib.rs:7-8"]);
+    // The help text after the error is that of spec 0006, section I.
+    assert!(stderr.starts_with("gx: unknown command: load_all\n\ngx — search and read code"));
+    let (stdout, code, _) = run_flow(&["load_all", "+", "show", "src/lib.rs:7-8"]);
     assert_eq!(code, Some(2));
     assert!(
-        String::from_utf8(stdout).unwrap().starts_with(
-            "=== src/store.rs:36-37\ngx: unknown command: src/store.rs:36-37\n=== show"
-        )
+        String::from_utf8(stdout)
+            .unwrap()
+            .starts_with("=== load_all\ngx: unknown command: load_all\n=== show")
     );
 }
 
@@ -618,10 +619,18 @@ fn spec4_fixture_files() {
     }
 }
 
+/// Writes `input` to the standard input of a child. A child that exits
+/// before reading its input closes the pipe: that is not a test failure,
+/// and only that error is tolerated.
+fn write_stdin(w: &mut impl std::io::Write, input: &str) {
+    if let Err(e) = w.write_all(input.as_bytes()) {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "write stdin: {e}");
+    }
+}
+
 /// Runs gx in the `text` fixture, with `stdin` as standard input if given:
 /// (standard output, exit code, standard error).
 fn run_text(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
-    use std::io::Write as _;
     use std::process::Stdio;
     let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
         .args(args)
@@ -637,7 +646,7 @@ fn run_text(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String)
         .expect("run gx");
     if let Some(input) = stdin {
         let mut w = child.stdin.take().expect("stdin");
-        w.write_all(input.as_bytes()).expect("write stdin");
+        write_stdin(&mut w, input);
     }
     let out = child.wait_with_output().expect("wait for gx");
     (
@@ -812,7 +821,7 @@ fn spec4_c_include_exclude() {
     assert_eq!(out, "conf/settings.json:2:  \"token\": \"abc\",\n");
     let (out, _, _) = run_text(&["search", "getUser", "--exclude", "*.md"], None);
     assert!(out.starts_with(
-        "/getUser/ — 3 lines in 2 files [text 3] (in test/example code: 0) · searched 2 files\n"
+        "/getUser/ — 3 lines in 2 files [def 2, text 1] (in test/example code: 0) · searched 2 files\n"
     ));
 }
 
@@ -903,9 +912,9 @@ fn spec4_e_not_twice() {
     assert_eq!(code, Some(0));
     assert_eq!(
         out,
-        "/getUser/ — 2 lines in 2 files [text 2] (in test/example code: 0) · searched 3 files · 3 lines dropped by --not\n\
+        "/getUser/ — 2 lines in 2 files [def 1, text 1] (in test/example code: 0) · searched 3 files · 3 lines dropped by --not\n\
          similar identifiers not matched: getUserLegacy 2\n\
-         app.ts\n  (top level)\n        2  text    getUser(id: number) {\n\
+         app.ts\n  class UserService > method getUser  [2-4]\n        2  def     getUser(id: number) {\n\
          conf/settings.json\n  (top level)\n        3  text    \"getUser\": true\n"
     );
 }
@@ -931,11 +940,10 @@ fn spec4_f_budget() {
     assert_eq!(code, Some(0));
     assert_eq!(
         out,
-        "/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files\n\
+        "/getUser/ — 5 lines in 3 files [def 2, text 3] (in test/example code: 0) · searched 3 files\n\
          matched identifiers: getUser 3 · getUserLegacy 2\n\
          app.ts  (2)\n\
-         conf/settings.json  (1)\n\
-         budget reached, 1 files not shown\n"
+         budget reached, 2 files not shown\n"
     );
 }
 
@@ -1101,7 +1109,7 @@ fn spec4_k_head_one() {
         .expect("run sh");
     assert_eq!(
         String::from_utf8(out.stdout).unwrap(),
-        "/getUser/ — 5 lines in 3 files [text 5] (in test/example code: 0) · searched 3 files\n"
+        "/getUser/ — 5 lines in 3 files [def 2, text 3] (in test/example code: 0) · searched 3 files\n"
     );
     assert_eq!(String::from_utf8_lossy(&out.stderr), "");
 }
@@ -1179,7 +1187,6 @@ fn run_reading(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, Stri
 /// Runs gx in `dir`, a directory under `tests/fixtures`, or an absolute
 /// directory.
 fn run_in(dir: &str, args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
-    use std::io::Write as _;
     use std::process::Stdio;
     let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
         .args(args)
@@ -1195,7 +1202,7 @@ fn run_in(dir: &str, args: &[&str], stdin: Option<&str>) -> (String, Option<i32>
         .expect("run gx");
     if let Some(input) = stdin {
         let mut w = child.stdin.take().expect("stdin");
-        w.write_all(input.as_bytes()).expect("write stdin");
+        write_stdin(&mut w, input);
     }
     let out = child.wait_with_output().expect("wait for gx");
     (
@@ -1617,9 +1624,554 @@ fn spec5_e_outline_range_not_rust() {
     assert_eq!(
         out,
         "log.txt  (8 lines; items that touch lines 2-3)\n\
-         \x20 no outline: structure is read from Rust files only\n"
+         \x20 no outline: structure is read from Rust, TypeScript, JavaScript and C# files only\n"
     );
 }
 
 // Section F: help.
 golden!(spec5_f_help, "reading", 0, ["help"]);
+
+// Spec 0006: every example is a golden test on the `langs` fixture, and its
+// golden file equals the text of the spec.
+
+// The fixture files have the SHA-256 values given in spec 0006.
+#[test]
+fn spec6_fixture_files() {
+    for (file, want) in [
+        (
+            "web/src/util.ts",
+            "f4d11b13200c75ac4add327d271e6280653558ac34d8ac4b03f78278f64c378f",
+        ),
+        (
+            "web/src/shapes.ts",
+            "c88ecfb0460998087fad634e28982951d51fbab2fbef0514c9022bf328498564",
+        ),
+        (
+            "web/src/report.ts",
+            "0b416ac95c7bc0f235048aa3cb690e0a82895732efd117d5df8ce9df08bda3c6",
+        ),
+        (
+            "web/src/report.spec.ts",
+            "85c2753f9341e4214748110bf248317f950f2a26a0ee479601ed8a4ab1db0e0a",
+        ),
+        (
+            "web/src/legacy.js",
+            "3fab4aa571ad3d35cc137522ccc05d7542cece982bca3622c1ae70cd25aee355",
+        ),
+        (
+            "web/src/Badge.tsx",
+            "f4904f7904d5907fd33f1486b54411d63a9f21482de690cb4dd2b9fb69ea3314",
+        ),
+        (
+            "dotnet/Shapes/IShape.cs",
+            "3bb0d2e8f204035550c9ce884f88f2e9871943e740fbc3a4fe501b8d819f5c38",
+        ),
+        (
+            "dotnet/Shapes/Circle.cs",
+            "6c7f6204498d58c2840d783d6866eac397458b6122ed1bc9ea49505feb967370",
+        ),
+        (
+            "dotnet/Shapes/Report.cs",
+            "de90e27054f7374de822e198a30fc935bb104fab95b85a5044ca0c02c0f1760f",
+        ),
+        (
+            "dotnet/Shapes.Tests/ReportTests.cs",
+            "3b435300a87b062b0b00c51dcccf56290fc626bbaf0d0357656c7d959ddadb24",
+        ),
+    ] {
+        let bytes =
+            std::fs::read(root().join("tests/fixtures/langs").join(file)).expect("read fixture");
+        assert_eq!(sha256_hex(&bytes), want, "SHA-256 of fixture {file}");
+    }
+    // The fixture is these ten files and nothing else.
+    let (out, _, _) = run_in("langs", &["files"], None);
+    assert!(out.starts_with("10 files, "), "{out}");
+}
+
+// Section B: symbols.
+golden!(
+    spec6_b_outline_shapes,
+    "langs",
+    0,
+    ["outline", "web/src/shapes.ts"]
+);
+golden!(
+    spec6_b_outline_circle_tests,
+    "langs",
+    0,
+    [
+        "outline",
+        "dotnet/Shapes/Circle.cs",
+        "dotnet/Shapes.Tests/ReportTests.cs"
+    ]
+);
+golden!(spec6_b_def_circle, "langs", 0, ["def", "Circle"]);
+golden!(
+    spec6_b_def_several,
+    "langs",
+    0,
+    [
+        "def",
+        "makeCircle",
+        "print",
+        "Report.Total",
+        "Diameter",
+        "Shape.area"
+    ]
+);
+golden!(spec6_b_show_make_circle, "langs", 0, ["show", "makeCircle"]);
+
+// Section C: tags.
+golden!(
+    spec6_c_search_total_area,
+    "langs",
+    0,
+    ["search", "totalArea", "web"]
+);
+golden!(
+    spec6_c_search_sealed,
+    "langs",
+    0,
+    ["search", "Sealed", "web"]
+);
+golden!(
+    spec6_c_search_area,
+    "langs",
+    0,
+    ["search", "Area", "dotnet"]
+);
+
+// Section D: test code.
+golden!(
+    spec6_d_search_kind_no_tests,
+    "langs",
+    0,
+    ["search", "Kind", "dotnet", "--no-tests"]
+);
+
+// Section E: conditions and guards.
+golden!(
+    spec6_e_callers_make_circle,
+    "langs",
+    0,
+    ["callers", "makeCircle", "web"]
+);
+golden!(
+    spec6_e_callers_area,
+    "langs",
+    0,
+    ["callers", "Area", "dotnet"]
+);
+
+// Section F: impls.
+golden!(spec6_f_impls_shape, "langs", 0, ["impls", "Shape", "web"]);
+golden!(spec6_f_impls_base, "langs", 0, ["impls", "Base", "web"]);
+golden!(
+    spec6_f_impls_ishape,
+    "langs",
+    0,
+    ["impls", "IShape", "dotnet"]
+);
+
+// Section G: the `text` fixture's TypeScript file.
+golden!(spec6_g_outline_app, "text", 0, ["outline", "app.ts"]);
+golden!(spec6_g_search_get_user, "text", 0, ["search", "getUser"]);
+
+// Section H: a first word that is a file.
+golden!(
+    spec6_h_file_first_batch,
+    "langs",
+    0,
+    ["web/src/util.ts:1-3", "+", "def", "log"]
+);
+
+// Section I: help.
+golden!(spec6_i_help, "langs", 0, ["help"]);
+
+/// Runs gx in the `langs` fixture.
+fn run_langs(args: &[&str]) -> (String, Option<i32>, String) {
+    run_in("langs", args, None)
+}
+
+/// Runs gx in the `langmix` fixture (written for the tests of spec 0006,
+/// "Code organisation and tests", item 6).
+fn run_mix(args: &[&str]) -> (String, Option<i32>, String) {
+    run_in("langmix", args, None)
+}
+
+// Item 6: a `.jsx` and a `.mts` file; several variables in one declaration
+// keep their own lines; a file with a syntax error keeps the symbols before
+// the error; decorators before `export` and on a method begin the symbol.
+golden!(
+    spec6_x_outline_mix,
+    "langmix",
+    0,
+    [
+        "outline",
+        "app.jsx",
+        "lib.mts",
+        "broken.ts",
+        "flow.ts",
+        "Flow.cs"
+    ]
+);
+
+#[test]
+fn spec6_x_jsx_and_mts() {
+    let (out, code, _) = run_mix(&["def", "render", "distance", "app.jsx", "lib.mts"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "def render — 1 definition\n\
+         \x20 app.jsx:5-5  function render\n\
+         \x20     const render = (items) => items.map((i) => <span>{i}</span>)\n\
+         def distance — 1 definition\n\
+         \x20 lib.mts:3-5  namespace Geometry > function distance\n\
+         \x20     export function distance(a: number, b: number): number\n"
+    );
+    let (out, _, _) = run_mix(&["search", "render", "app.jsx"]);
+    assert!(
+        out.contains("  function App  [1-3]\n        2  call    "),
+        "{out}"
+    );
+}
+
+#[test]
+fn spec6_x_syntax_error() {
+    let (out, code, _) = run_mix(&["outline", "broken.ts"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "broken.ts  (10 lines)\n\
+         \x20     1-3     function first\n\
+         \x20     5-7     class Second\n\
+         \x20     6-6       method run\n"
+    );
+}
+
+#[test]
+fn spec6_x_several_variables() {
+    let (out, _, _) = run_mix(&["outline", "lib.mts"]);
+    assert!(out.ends_with("      8-8     let counter\n      9-9     let limit\n"));
+    let (out, _, _) = run_mix(&["def", "limit", "ORIGIN"]);
+    assert_eq!(
+        out,
+        "def limit — 1 definition\n\
+         \x20 lib.mts:9-9  let limit\n\
+         \x20     limit = 10\n\
+         def ORIGIN — 1 definition\n\
+         \x20 lib.mts:2-2  namespace Geometry > const ORIGIN\n\
+         \x20     export const ORIGIN = 0\n"
+    );
+}
+
+#[test]
+fn spec6_x_decorators() {
+    // The class begins at its decorator, before `export`; the method at its
+    // own decorator; the signature starts after the decorators.
+    let (out, _, _) = run_mix(&["def", "Engine.start", "flow.ts"]);
+    assert_eq!(
+        out,
+        "def Engine.start — 1 definition\n\
+         \x20 flow.ts:9-26  class Engine > method start\n\
+         \x20     start(level: number): string\n"
+    );
+    let (out, _, _) = run_mix(&["search", "Track", "flow.ts"]);
+    assert!(
+        out.contains("  class Engine  [5-27]\n        5  call    @Track()\n"),
+        "{out}"
+    );
+    assert!(
+        out.contains("  class Engine > method start  [9-26]\n        9  call    @Track()\n"),
+        "{out}"
+    );
+}
+
+// Item 6: `else` and `else if` in both languages, a C# switch expression,
+// and a `break` inside a `switch` that is not a guard.
+golden!(spec6_x_flow_ts, "langmix", 0, ["search", "-w", "ignite"]);
+golden!(
+    spec6_x_flow_cs,
+    "langmix",
+    0,
+    ["search", "Ignite", "Flow.cs"]
+);
+
+#[test]
+fn spec6_x_break_in_switch_is_not_a_guard() {
+    for (args, line) in [
+        (
+            ["search", "-w", "ignite"],
+            "       24  call    ignite(level);\n",
+        ),
+        (
+            ["search", "Ignite", "Flow.cs"],
+            "       48  call    Ignite(level);\n",
+        ),
+    ] {
+        let (out, _, _) = run_mix(&args);
+        assert!(out.contains(line), "{out}");
+        assert!(!out.contains("switch (level)"), "{out}");
+    }
+}
+
+// Item 6: `callers` of a constructor, in both languages.
+golden!(
+    spec6_x_callers_constructor,
+    "langmix",
+    0,
+    ["callers", "Engine"]
+);
+
+#[test]
+fn spec6_x_callers_constructor_langs() {
+    let (out, code, _) = run_langs(&["callers", "Circle", "--depth", "1"]);
+    assert_eq!(code, Some(0));
+    assert!(out.starts_with(
+        "callers of Circle — 2 call sites in 2 files (in test/example code: 0) · searched 10 code files\n\
+         \x20 defined  dotnet/Shapes/Circle.cs:15-18  class Circle > constructor\n\
+         \x20 defined  web/src/shapes.ts:25-27  class Circle > constructor\n"
+    ), "{out}");
+    assert!(
+        out.contains("       45  call    return new Circle(radius);\n"),
+        "{out}"
+    );
+    assert!(
+        out.contains("       21  call    _shapes.Add(new Circle(size));\n"),
+        "{out}"
+    );
+}
+
+// Item 6: a C# attribute that makes a symbol test code.
+#[test]
+fn spec6_x_csharp_test_attribute() {
+    let (out, _, _) = run_mix(&["search", "Ignite", "Flow.cs", "--no-tests"]);
+    assert!(out.contains("(in test/example code: 1)"), "{out}");
+    assert!(!out.contains("EngineChecks"), "{out}");
+    assert!(out.ends_with("not listed: 1 test (--all, -k <kind> or drop --no-tests to list)\n"));
+    let (out, _, _) = run_mix(&["def", "Starts"]);
+    assert!(
+        out.contains("  Flow.cs:54-58  class EngineChecks > method Starts  (test)\n"),
+        "{out}"
+    );
+}
+
+// Item 6: `impls` of a name that is a Rust trait and a TypeScript interface
+// in the same directory.
+golden!(
+    spec6_x_impls_mixed,
+    "langmix",
+    0,
+    ["impls", "Shape", "mixed"]
+);
+
+// Item 6: `def Owner.name`, the same as `def Owner::name`.
+#[test]
+fn spec6_x_owner_dot_name() {
+    let (dot, code, _) = run_langs(&["def", "Circle.area", "Report.add"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        dot,
+        "def Circle.area — 1 definition\n\
+         \x20 web/src/shapes.ts:29-31  class Circle > method area\n\
+         \x20     area(): number\n\
+         def Report.add — 1 definition\n\
+         \x20 web/src/report.ts:7-18  class Report > method add\n\
+         \x20     add(kind: Kind, size: number): void\n"
+    );
+    let (colons, _, _) = run_langs(&["def", "Circle::area", "Report::add"]);
+    assert_eq!(
+        colons,
+        dot.replace("Circle.area", "Circle::area")
+            .replace("Report.add", "Report::add")
+    );
+    let (out, _, _) = run_langs(&["show", "IShape.Describe"]);
+    assert!(
+        out.starts_with("── dotnet/Shapes/IShape.cs:7-10  interface IShape > method Describe\n")
+    );
+    let (out, _, _) = run_langs(&["callers", "Report.Total", "--depth", "1"]);
+    assert!(
+        out.starts_with("callers of Report.Total — 1 call site in 1 file"),
+        "{out}"
+    );
+    assert!(
+        out.contains("  defined  dotnet/Shapes/Report.cs:29-38  class Report > method Total\n")
+    );
+}
+
+// Item 6: the word for the files read.
+#[test]
+fn spec6_x_word_in_messages() {
+    let (out, _, _) = run_mix(&["def", "nope"]);
+    assert_eq!(out, "def nope — 0 definitions · searched 7 code files\n");
+    let (out, _, _) = run_mix(&["def", "nope", "app.jsx"]);
+    assert_eq!(
+        out,
+        "def nope — 0 definitions · searched 1 JavaScript files\n"
+    );
+    let (out, _, _) = run_langs(&["show", "nope", "web/src/util.ts"]);
+    assert_eq!(
+        out,
+        "── nope: no such symbol · searched 1 TypeScript files\n"
+    );
+    let (out, _, _) = run_langs(&["impls", "Nope", "dotnet"]);
+    assert_eq!(
+        out,
+        "0 impls of Nope (0 production, 0 test) · searched 4 C# files\n"
+    );
+    // No file read: Rust, as today.
+    let (out, _, _) = run_text(&["def", "nope", "conf"], None);
+    assert_eq!(out, "def nope — 0 definitions · searched 0 Rust files\n");
+    // `matches` always says Rust, and reads Rust files only.
+    let (out, _, _) = run_mix(&["matches", "Kind"]);
+    assert!(out.starts_with(
+        "sites that pattern-match on Kind:: — if a variant is added: 0 break, 0 stay silent, 0 to check · searched 1 Rust files\n"
+    ), "{out}");
+}
+
+// Section H alone: a file, with or without a range, means show.
+#[test]
+fn spec6_h_file_first_alone() {
+    let (out, code, _) = run_langs(&["web/src/util.ts:1-3"]);
+    let (want, _, _) = run_langs(&["show", "web/src/util.ts:1-3"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, want);
+    let (out, code, _) = run_langs(&["web/src/util.ts"]);
+    let (want, _, _) = run_langs(&["show", "web/src/util.ts"]);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, want);
+    // A word that is not a file is still an unknown command.
+    let (out, code, err) = run_langs(&["web/src/nope.ts:1-3"]);
+    assert_eq!((out.as_str(), code), ("", Some(2)));
+    assert!(err.starts_with("gx: unknown command: web/src/nope.ts:1-3\n"));
+}
+
+// Section H in a batch: also after a segment of another command.
+#[test]
+fn spec6_h_file_first_in_batch() {
+    let (out, code, _) = run_langs(&[
+        "def",
+        "log",
+        "+",
+        "web/src/util.ts:1-3",
+        "+",
+        "show",
+        "web/src/util.ts:5-5",
+        "+",
+        "web/src/util.ts:6-6",
+    ]);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "=== def log\n\
+         def log — 1 definition\n\
+         \x20 web/src/util.ts:1-3  function log\n\
+         \x20     export function log(message: string): void\n\
+         === show web/src/util.ts:1-3\n\
+         ── web/src/util.ts:1-3  lines 1-3\n\
+         1 export function log(message: string): void {\n\
+         2   console.log(message);\n\
+         3 }\n\
+         === show web/src/util.ts:5-5\n\
+         ── web/src/util.ts:5-5  lines 5-5\n\
+         5 export function Sealed() {\n\
+         === show web/src/util.ts:6-6\n\
+         ── web/src/util.ts:6-6  lines 6-6\n\
+         6   return (target: Function) => {\n"
+    );
+}
+
+// Section F: `defines` keeps only the subject's names when a subject is
+// found, and the heritage is read by its last identifier.
+#[test]
+fn spec6_f_heritage_last_identifier() {
+    let dir = std::env::temp_dir().join(format!("gx-spec6-heritage-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("a.ts"),
+        "namespace ns { export class Base { run(): void {} } }\n\
+         class A extends ns.Base { run(): void {} extra(): void {} }\n\
+         interface I<T> { go(): void; }\n\
+         class B implements ns.I<number> { go(): void {} }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("b.cs"),
+        "class C : Lib.Base<int>, global::IThing { void Run() {} }\n\
+         record R(int X) : Base(X);\n",
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(["impls", "Base"])
+        .current_dir(&dir)
+        .output()
+        .expect("run gx");
+    let out = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(
+        out,
+        "class Base  a.ts:1-1\n\
+         \x20 required: (none)\n\
+         \x20 provided: run\n\
+         3 impls of Base (3 production, 0 test) · searched 2 code files\n\
+         \x20 a.ts:2-2  class A\n\
+         \x20     defines: run\n\
+         \x20     inherits default: (none)\n\
+         \x20 b.cs:1-1  class C\n\
+         \x20     defines: (none)\n\
+         \x20     inherits default: run\n\
+         \x20 b.cs:2-2  record R\n\
+         \x20     defines: (none)\n\
+         \x20     inherits default: run\n"
+    );
+    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(["impls", "IThing"])
+        .current_dir(&dir)
+        .output()
+        .expect("run gx");
+    let out = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(
+        out,
+        "1 impls of IThing (1 production, 0 test) · searched 2 code files\n\
+         \x20 b.cs:1-1  class C\n\
+         \x20     defines: Run\n"
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+// After review of spec 0006: the long form of `defines:` names the kind
+// of the subject, the first word of its label.
+#[test]
+fn spec6_f_long_defines_names_the_subject() {
+    let dir = std::env::temp_dir().join(format!("gx-spec6-long-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let names: Vec<String> = (1..=13).map(|i| format!("m{i:02}")).collect();
+    let sigs: String = names.iter().map(|n| format!("  {n}(): void;\n")).collect();
+    let bodies: String = names
+        .iter()
+        .map(|n| format!("  {n}(): void {{}}\n"))
+        .collect();
+    std::fs::write(
+        dir.join("a.ts"),
+        format!("interface Big {{\n{sigs}}}\n\nclass Full implements Big {{\n{bodies}}}\n"),
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(["impls", "Big"])
+        .current_dir(&dir)
+        .output()
+        .expect("run gx");
+    let out = String::from_utf8(out.stdout).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(
+        out,
+        format!(
+            "interface Big  a.ts:1-15\n\
+             \x20 required: {}\n\
+             \x20 provided: (none)\n\
+             1 impls of Big (1 production, 0 test) · searched 1 TypeScript files\n\
+             \x20 a.ts:17-31  class Full\n\
+             \x20     defines: 13 methods (all of the interface)\n",
+            names.join(", ")
+        )
+    );
+}

@@ -1,0 +1,16 @@
+web/src/shapes.ts  (54 lines)
+      3-6     interface Shape
+      4-4       method area
+      5-5       method name
+      8-11    enum Kind
+     13-13    type Sized
+     15-21    class Base
+     16-16      method area
+     18-20      method name
+     23-36    class Circle
+     25-27      constructor
+     29-31      method area
+     33-35      get diameter
+     38-38    const DEFAULT_RADIUS
+     40-46    function makeCircle
+     48-54    function totalArea

@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use regex::Regex;
 
+use crate::lang::{self, Language};
 use crate::symbols::{Parsed, language_loads, parse};
 
 pub fn display(p: &Path) -> String {
@@ -237,6 +238,32 @@ pub fn in_test_dir(p: &Path) -> bool {
     })
 }
 
+/// Whether a file is test code by its path (spec 0006, section D): under
+/// `tests`, `benches` or `examples`, or by the rule of its language, on
+/// the directories of the path as gx prints it.
+pub fn is_test_path(p: &Path) -> bool {
+    if in_test_dir(p) {
+        return true;
+    }
+    let Some(l) = lang::of_path(p) else {
+        return false;
+    };
+    let shown = PathBuf::from(display(p));
+    let dirs: Vec<String> = shown
+        .parent()
+        .map(|d| {
+            d.components()
+                .map(|c| c.as_os_str().to_string_lossy().to_string())
+                .collect()
+        })
+        .unwrap_or_default();
+    let name = shown
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    l.syntax.test_path(&dirs, &name)
+}
+
 /// The directory of the package that contains `p`: the nearest directory,
 /// from `p` upwards, holding a `Cargo.toml`; `.` if there is none.
 fn package_root(p: &Path) -> PathBuf {
@@ -317,19 +344,21 @@ impl TestFiles {
     }
 
     pub fn is_test(&self, f: &Path) -> bool {
-        in_test_dir(f)
+        is_test_path(f)
             || std::fs::canonicalize(f)
                 .map(|c| self.declared.contains(&c))
                 .unwrap_or(false)
     }
 }
 
-pub struct RustFile {
+/// A file of a language gx reads the structure of.
+pub struct CodeFile {
     /// The path for display (no leading `./`).
     pub path: String,
     /// The path as walked, usable as an argument to gx.
     pub arg: String,
     pub src: String,
+    pub lang: &'static Language,
     /// Whether the whole file is test code.
     pub file_test: bool,
     /// The parse, made the first time it is asked for (spec 0003,
@@ -337,14 +366,14 @@ pub struct RustFile {
     parsed: OnceCell<Parsed>,
 }
 
-impl RustFile {
+impl CodeFile {
     /// The file's syntax tree and symbols, parsed on first use.
     pub fn parsed(&self) -> &Parsed {
         self.parsed.get_or_init(|| {
-            // With the language set (checked in `load_rust`) and neither a
+            // With the language set (checked in `load`) and neither a
             // timeout nor a cancellation flag, tree-sitter always returns a
             // tree.
-            parse(&self.src, self.file_test).expect("tree-sitter returns a tree")
+            parse(self.lang, &self.src, self.file_test).expect("tree-sitter returns a tree")
         })
     }
 
@@ -357,32 +386,60 @@ impl RustFile {
     }
 }
 
-/// See [`RustFile::may_hold`].
+/// See [`CodeFile::may_hold`].
 pub fn may_hold(src: &str, name: &str) -> bool {
     name.split_whitespace().all(|piece| src.contains(piece))
 }
 
-/// Every Rust file under `paths` that `filter` lets through and that can be
-/// read as text. Files are parsed lazily, by [`RustFile::parsed`].
-pub fn load_rust(paths: &[String], filter: &Filter) -> Vec<RustFile> {
-    if !language_loads() {
-        // Every parse would fail, and a file that cannot be parsed is not
-        // listed.
-        return Vec::new();
-    }
+/// The word for `files` in messages (spec 0006, section A).
+pub fn word(files: &[CodeFile]) -> &'static str {
+    lang::word(files.iter().map(|f| f.lang))
+}
+
+/// Every file under `paths` that `filter` lets through, that `keep` keeps
+/// by its language, and that can be read as text. Files are parsed lazily,
+/// by [`CodeFile::parsed`]. A language whose grammar does not load has no
+/// file listed: every parse would fail.
+fn load(paths: &[String], filter: &Filter, keep: impl Fn(&Language) -> bool) -> Vec<CodeFile> {
     let files = walk(paths, filter);
     let test_files = TestFiles::for_paths(paths);
+    let mut loads: Vec<(*const Language, bool)> = Vec::new();
     let mut out = Vec::new();
-    for f in files.iter().filter(|f| is_rust(f)) {
+    for f in &files {
+        let Some(l) = lang::of_path(f).filter(|l| keep(l)) else {
+            continue;
+        };
+        let ok = match loads.iter().find(|(p, _)| std::ptr::eq(*p, l)) {
+            Some(&(_, ok)) => ok,
+            None => {
+                let ok = language_loads(l);
+                loads.push((l, ok));
+                ok
+            }
+        };
+        if !ok {
+            continue;
+        }
         let Some(src) = read(f) else { continue };
         let file_test = test_files.is_test(f);
-        out.push(RustFile {
+        out.push(CodeFile {
             path: display(f),
             arg: f.to_string_lossy().to_string(),
             src,
+            lang: l,
             file_test,
             parsed: OnceCell::new(),
         });
     }
     out
+}
+
+/// Every file of a language gx reads the structure of, under `paths`.
+pub fn load_code(paths: &[String], filter: &Filter) -> Vec<CodeFile> {
+    load(paths, filter, |_| true)
+}
+
+/// Every Rust file under `paths` (for `matches`, which reads Rust only).
+pub fn load_rust(paths: &[String], filter: &Filter) -> Vec<CodeFile> {
+    load(paths, filter, |l| l.is_rust())
 }

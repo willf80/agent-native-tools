@@ -776,3 +776,51 @@ OUTPUT
 ## Open questions
 
 None. If an example in this spec contradicts a rule in this spec, or a rule of this spec contradicts another, stop and report it; do not pick one.
+
+## Implementation notes
+
+Implemented on branch `impl/0006-languages` by claude-opus-5-5. The languages are `gx/src/lang/{rust,typescript,csharp}.rs` behind the `Syntax` trait of `gx/src/lang/mod.rs`; a new language is one module and one line in its `EXTENSIONS` list. The Rust node kinds of `matches` moved into `lang/rust.rs` too, so no command names a node kind. Both grammar crates load with `tree-sitter` 0.27.2. Every golden file of the examples was extracted from this spec's text by a script, not produced by the build; the ten fixture files were extracted the same way and match the SHA-256 values given.
+
+### Points where the spec does not settle something, for a ruling
+
+1. **`Owner.name`.** Section F says both forms mean "the symbol `name` whose parent symbol is named `Owner`". `Owner::name` already meant something wider for Rust (each earlier segment names an enclosing symbol, outer to inner, not necessarily adjacent; an `impl` also answers to its trait's name). To keep the Rust output unchanged, both forms keep that meaning, for every language. `.` now separates segments in Rust queries too.
+2. **Section H against spec 0003, section C.** A segment whose first word is a file is `show` even after a segment of another command (`gx def log + web/src/util.ts:1-3` runs `show` for the second part), because H says "the command is show" without condition. H is read strictly: a file, or `<file>:<A>-<B>` with both numbers; `<file>:<A>` and a directory are not, and stay an unknown command when they come first.
+3. **`defines:` when the subject has no function.** Section F filters `defines:` by the subject's names unless "no subject was found". The prototype filters unless the subject's lists are empty. I followed the spec: a subject found with no function gives `defines: (none)`.
+4. **Long lists in `impls`.** "As for a Rust impl" was read as including the existing rule for more than 12 names (`defines: 26 methods`, `… (all of the trait)`, `N provided methods (every one not listed in defines)`), now applied to every language; the word `trait` then appears for interfaces and classes. The prototype lists every name. This is the only difference found with the prototype on the samples below.
+5. **The last identifier of a listed type.** The prototype finds no name in `extends ns.Base` (the last part is a `property_identifier`) nor in C# `global::IThing` (`alias_qualified_name`). I followed the spec's rule (`ns.Base<T>` is `Base`) and take `Base` and `IThing`.
+6. **A constructor in a class with no name** (a class expression): its name falls back to `constructor`, as in the prototype; the spec says "the name of the class".
+7. **`required` and `provided` across languages.** When several subjects are found (a Rust trait and a TypeScript interface of the same name), `inherits default:` and the filter of `defines:` use the lists of the last one in file order, as `impls` did for several Rust traits. Rust impl rows keep listing all their functions, as today.
+8. **Directories of a test path.** The language rules of section D (TypeScript `test`, `__tests__`, `e2e`; C# `test`, `*Tests`, `*.Test`) are applied to the directories of the path as printed. The rule for every language (`tests`, `benches`, `examples`) is applied as before, to every component of the path.
+9. **The word in messages** is computed from the files loaded for the command (after `--include` and `--exclude`), not from those actually parsed.
+
+### Existing tests that changed
+
+Golden files:
+
+- `help.out`, `spec2_g_help.out`, `spec4_l_help.out`, `spec5_f_help.out`: the help text of section I.
+- `spec4_b_search_rn.out` (the same text as section G's `gx search getUser`), `spec4_e_search_not.out`: the rows of `app.ts` are tagged `def` and grouped under `class UserService > method getUser` / `getUserLegacy`, and the header counts change accordingly.
+- `spec4_d_search_context.out`: the same, the `ctx` rows going with the group of their hit.
+- `spec4_f_search_files_only.out`: the header's counts only.
+- `spec4_k_outline_ts.out`: the outline of section G.
+
+No `cond` or `guard` row appeared and no file order changed on the `text` fixture. No golden file of `mini`, `flow`, `many` or `reading` changed.
+
+Assertions written in `tests/golden.rs` that this spec changes:
+
+- `spec4_c_include_exclude`, `spec4_e_not_twice`, `spec4_k_head_one`: the counts and groups of `app.ts`, as above.
+- `spec4_f_budget`: with `--budget 180`, the header is 7 bytes longer (`[def 2, text 3]` for `[text 5]`), so one file fewer fits: `app.ts  (2)` then `budget reached, 2 files not shown`.
+- `spec5_e_outline_range_not_rust`: the message of section G.
+- `help_is_under_2300_bytes` became `help_is_under_2500_bytes` (section I); the help is 2,364 bytes.
+- `spec3_c_first_segment_needs_a_command`: its first segment was `src/store.rs:36-37`, which section H now runs as `show`. It now checks the same error with a word that is not a file (`load_all`).
+
+### Limits noticed
+
+- The Rust rule for files declared by `#[cfg(test)] mod x;` stays in `files.rs`: it reads files, not syntax, and applies to `.rs` files only.
+- `search` now parses every TypeScript, JavaScript and C# file it finds a hit in; on angular's `packages/` (5,523 files) `gx outline` of every file takes about 5 s.
+- Checked against `bench/analysis/languages/proto.py`: `gx outline` gives the same output, byte for byte, on all 5,523 TypeScript and JavaScript files under angular `packages/` (all eight extensions, `node_modules` left out) and all 2,292 `.cs` files of jellyfin, 7,815 files in all (the spec counts 7,808; I did not find which file set it used). `search -w`, `def`, `callers` and `impls` gave the same output on 14 sampled names, except for point 4.
+- Rust output was compared with the `main` build on ripgrep, nushell, helix and zed (`search`, `--why`, `callers`, `def`, `impls`, `matches`, `show`, `outline`). The output is the same, except that on nushell the header says `searched 2016 code files` where it said `searched 2015 Rust files`: the repository holds one JavaScript or TypeScript file.
+
+### After review
+
+- Point 4: the long form of `defines:` is now `N methods (all of the <word>)`, where `<word>` is the first word of the subject's label (`trait`, `interface`, `class`, `struct`, `record`); Rust output is unchanged. Test: `spec6_f_long_defines_names_the_subject` (a TypeScript interface of 13 functions, all defined by one class).
+- The test helpers `run_text` and `run_in` in `gx/tests/golden.rs` no longer panic when the child exits before reading its standard input: a `BrokenPipe` error on that write is tolerated, any other error still fails the test. `cargo test --release` then passed 20 runs out of 20 in a row, and 10 out of 10 with four CPU-bound processes running beside it.
