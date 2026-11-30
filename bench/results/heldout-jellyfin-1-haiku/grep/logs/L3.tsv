@@ -1,0 +1,6 @@
+1796021448.564451316	L3	0	1073	1073	grep -rn "KeepUpTo" --include=*.cs .
+1796021451.122787446	L3	0	1940	1940	sed -n 330,375p ./src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796021451.259512551	L3	0	2662	2662	sed -n 645,725p ./src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796021456.283745966	L3	0	1412	1412	grep -n "private async Task\|public async Task\|private void DeleteLibraryItemsForTimers\|void DeleteLibraryItemsForTimers\|DeleteLibraryItemsForTimers(\|seriesPath =\|string? seriesPath\|RecordingStatus.Completed\|_disposed = \|Status = RecordingStatus" ./src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796021456.490288639	L3	0	871	871	sed -n 725,760p ./src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796021459.146724062	L3	0	717	717	sed -n 495,512p ./src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs

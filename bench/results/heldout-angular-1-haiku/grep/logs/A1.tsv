@@ -1,0 +1,8 @@
+1796021270.815639000	A1	0	2101	2101	grep -rn "skipTemplateCodegen\|skipMetadataEmit" --include=*.ts packages/
+1796021273.148296071	A1	0	6193	6193	sed -n 1,200p packages/compiler-cli/src/perform_compile.ts
+1796021276.414828978	A1	0	1343	1343	sed -n 200,240p packages/compiler-cli/src/perform_compile.ts
+1796021276.536858809	A1	0	1902	1902	grep -rn "emitFlags\|EmitFlags\.Codegen\|EmitFlags\.Metadata" --include=*.ts packages/ --exclude=*_spec.ts
+1796021279.976644491	A1	0	1662	1662	sed -n 270,310p packages/compiler-cli/src/ngtsc/program.ts; echo ----; grep -n -A12 "export enum EmitFlags" packages/compiler-cli/src/transformers/api.ts
+1796021280.122738151	A1	0	2641	2641	sed -n 160,185p packages/compiler-cli/src/main.ts; echo ----; sed -n 320,380p packages/compiler-cli/src/perform_compile.ts
+1796021284.757020291	A1	0	1999	1999	grep -rn "Codegen\|\.Metadata\b\|flatModuleOutFile" --include=*.ts packages/compiler-cli/src | grep -v _spec.ts
+1796021284.918238498	A1	0	1771	1771	sed -n 30,100p packages/compiler-cli/src/main.ts

@@ -1,0 +1,4 @@
+1796021557.238345815	I1	0	1515	1515	gx search "EncodingThreadCount" --no-tests
+1796021562.194344718	I1	0	701	701	gx show MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7276-7291
+1796021562.430414988	I1	0	871	871	gx show MediaBrowser.Model/Configuration/EncodingOptions.cs:68-72 Jellyfin.Api/Helpers/ConfigurationMapper.cs:153-157 Jellyfin.Api/Helpers/ConfigurationMapper.cs:214-218
+1796021564.526442843	I1	0	1832	1832	gx search "CpuCoreLimit" --no-tests

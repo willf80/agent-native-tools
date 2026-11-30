@@ -1,0 +1,17 @@
+1796021356.190309395	A1	0	1620	1620	gx search "skipTemplateCodegen|skipMetadataEmit" packages/
+1796021359.153763424	A1	0	1379	1379	gx search "skipTemplateCodegen|skipMetadataEmit" packages/ --no-tests --all
+1796021359.440092058	A1	0	3516	3516	gx show packages/compiler-cli/src/transformers/api.ts:21-98
+1796021361.830551717	A1	0	2677	2677	gx show packages/compiler-cli/src/perform_compile.ts:75-154
+1796021361.955575067	A1	0	4780	4780	gx callers readConfiguration --depth 2
+1796021366.084483924	A1	0	432	432	gx search "EmitFlags\.(Metadata|Codegen)|emitFlags" packages/ --no-tests -l
+1796021366.417659811	A1	0	1922	1922	gx show packages/compiler-cli/src/perform_compile.ts:156-200
+1796021368.627952980	A1	0	1927	1927	gx search "EmitFlags\.(Metadata|Codegen)|emitFlags" packages/compiler-cli/src/main.ts packages/compiler-cli/src/perform_compile.ts packages/compiler-cli/src/ngtsc/program.ts packages/compiler-cli/src/extract_i18n.ts packages/compiler-cli/src/transformers/api.ts --no-tests --all
+1796021372.650021520	A1	0	2666	2666	gx show packages/compiler-cli/src/perform_compile.ts:319-391
+1796021372.777582522	A1	0	930	930	gx show packages/compiler-cli/src/ngtsc/program.ts:278-300
+1796021372.921702049	A1	0	290	290	gx search "EmitFlags" packages/compiler-cli/src/transformers/api.ts --all
+1796021376.778248864	A1	0	321	321	gx show packages/compiler-cli/src/transformers/api.ts:129-138
+1796021376.902757926	A1	0	3631	3631	gx show packages/compiler-cli/src/ngtsc/program.ts:300-387
+1796021377.017419996	A1	0	656	656	gx search "EmitFlags|emitFlags|skipMetadata|skipTemplate" packages/compiler-cli/src packages/compiler/src packages/core/schematics --no-tests -l
+1796021379.471347744	A1	0	1049	1049	gx search "EmitFlags|emitFlags|skipMetadata|skipTemplate" packages/compiler-cli/src/ngtsc/annotations/component/src/handler.ts packages/compiler-cli/src/ngtsc/transform/src/declaration.ts packages/compiler-cli/src/ngtsc/program.ts --all --no-tests
+1796021383.542474046	A1	0	1218	1218	gx show packages/compiler-cli/src/main.ts:145-180
+1796021383.670230043	A1	0	600	600	gx show packages/compiler-cli/src/main.ts:22-40

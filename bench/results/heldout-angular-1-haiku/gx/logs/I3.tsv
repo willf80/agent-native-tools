@@ -1,0 +1,8 @@
+1796021356.309066448	I3	0	692	692	gx search "interface AnimationPlayer|onDestroy\?|triggerCallback\?" packages/animations --no-tests
+1796021359.554500722	I3	0	2519	2519	gx show packages/animations/src/players/animation_player.ts:24-110
+1796021359.685372465	I3	0	1308	1308	gx search "implements AnimationPlayer|implements .*AnimationPlayer|extends (NoopAnimationPlayer|AnimationGroupPlayer|[A-Za-z]*Player)" packages/animations --no-tests
+1796021362.965931296	I3	0	2389	2389	gx search "beforeDestroy|triggerCallback|extends NoopAnimationPlayer|extends AnimationGroupPlayer|extends WebAnimationsPlayer|extends TransitionAnimationPlayer|extends RendererAnimationPlayer" packages/animations --no-tests --include "*.ts" --exclude "*.spec.ts"
+1796021368.652597210	I3	0	2802	2802	gx show packages/animations/src/players/animation_player.ts:124-214
+1796021368.811500889	I3	0	1920	1920	gx show packages/animations/src/animation_builder.ts:158-234
+1796021368.991780957	I3	0	3636	3636	gx show packages/animations/browser/src/render/transition_animation_engine.ts:1631-1757
+1796021369.157345295	I3	0	5606	5606	gx search "NoopAnimationPlayer|RendererAnimationPlayer|TransitionAnimationPlayer" packages/animations --no-tests --include "*.ts" --exclude "*.spec.ts"

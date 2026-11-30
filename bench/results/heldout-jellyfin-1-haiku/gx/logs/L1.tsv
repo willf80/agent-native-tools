@@ -1,0 +1,6 @@
+1796021557.943614712	L1	0	1409	1409	gx search "MaxResumePercentage|MinResumePercentage|MinResumeDurationSeconds" --include "*.cs"
+1796021560.582531378	L1	0	3422	3422	gx show Emby.Server.Implementations/Library/UserDataManager.cs:455-529
+1796021560.708692355	L1	0	1584	1584	gx search "MinResumePct|MaxResumePct|PlayedThreshold" --include "*.cs"
+1796021564.946900591	L1	0	983	983	gx show MediaBrowser.Model/Configuration/ServerConfiguration.cs:130-146
+1796021565.085725110	L1	0	1790	1790	gx search "MinAudiobookResume|MaxAudiobookResume" --include "*.cs"
+1796021565.246819739	L1	0	1289	1289	gx callers UpdatePlayState --depth 1

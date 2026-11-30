@@ -1,0 +1,8 @@
+1796021273.458539921	I3	0	16623	16623	grep -rn "AnimationPlayer" --include=*.ts packages/animations
+1796021275.293817413	I3	0	2144	2144	sed -n 20,100p packages/animations/src/players/animation_player.ts
+1796021277.445669995	I3	0	350	350	sed -n 100,116p packages/animations/src/players/animation_player.ts
+1796021281.562868329	I3	0	768	768	grep -rn -E "implements AnimationPlayer|extends NoopAnimationPlayer|extends AnimationGroupPlayer|implements .*AnimationPlayer|extends (WebAnimationsPlayer|TransitionAnimationPlayer|RendererAnimationPlayer)" --include=*.ts packages/animations | grep -v "_spec.ts"
+1796021281.709338927	I3	0	6580	6580	grep -rn -E "beforeDestroy|triggerCallback|disabled" --include=*.ts packages/animations | grep -v "_spec.ts"
+1796021288.214841083	I3	0	1209	1209	sed -n 124,140p packages/animations/src/players/animation_player.ts; echo ----; sed -n 196,215p packages/animations/src/players/animation_player.ts
+1796021288.452266139	I3	0	4766	4766	sed -n 158,172p packages/animations/src/animation_builder.ts; echo ----; grep -n -E "^(export )?(abstract )?class |^}" packages/animations/src/animation_builder.ts packages/animations/browser/src/render/transition_animation_engine.ts packages/animations/browser/testing/src/mock_animation_driver.ts
+1796021291.616928582	I3	0	623	623	grep -n -E "^(export )?(abstract )?class |^}" packages/animations/src/players/animation_group_player.ts packages/animations/browser/src/render/web_animations/web_animations_player.ts; echo ----; sed -n 150,158p packages/animations/browser/testing/src/mock_animation_driver.ts

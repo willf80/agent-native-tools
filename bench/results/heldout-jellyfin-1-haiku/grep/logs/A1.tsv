@@ -1,0 +1,17 @@
+1796021450.658427830	A1	0	1744	1744	grep -rn "RestartRequired" --include=*.cs .
+1796021450.796721430	A1	0	7856	7856	grep -rn "RestartRequired\|PluginUninstalled\|PluginInstalled\|IsRestartRequired\|RestartRequired" --include=*.cs .
+1796021454.519607308	A1	0	1054	1054	cat ./Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs
+1796021454.666467412	A1	0	4300	4300	grep -rn "PendingRestart\|PendingRestartNotifier\|IEventConsumer<PendingRestart\|RestartRequired" --include=*.cs . 
+1796021454.827561045	A1	0	2342	2342	cat ./Jellyfin.Server.Implementations/Events/Consumers/Updates/PluginInstalledNotifier.cs ./Jellyfin.Server.Implementations/Events/Consumers/Updates/PluginUninstalledNotifier.cs
+1796021459.979210863	A1	0	621	621	grep -rn "PendingRestartEventArgs" --include=*.cs .
+1796021460.120445514	A1	0	705	705	sed -n 855,880p ./Emby.Server.Implementations/ApplicationHost.cs
+1796021460.251040266	A1	0	528	528	sed -n 1608,1622p ./Emby.Server.Implementations/Session/SessionManager.cs
+1796021460.381525363	A1	0	1400	1400	sed -n 940,970p ./Emby.Server.Implementations/Plugins/PluginManager.cs
+1796021460.504924545	A1	0	820	820	sed -n 335,346p ./Emby.Server.Implementations/Updates/InstallationManager.cs; echo ----; sed -n 400,410p ./Emby.Server.Implementations/Updates/InstallationManager.cs
+1796021465.273466785	A1	0	970	970	grep -rn "HasPendingRestartChanged\|HasPendingRestart\b" --include=*.cs .
+1796021465.444122538	A1	0	1416	1416	sed -n 40,70p ./Emby.Server.Implementations/SystemManager.cs
+1796021465.594101273	A1	0	228	228	grep -rn "SystemInfo\b" --include=*.cs . | grep -i "websocket\|Message\|Outbound" | head -20
+1796021469.731448356	A1	0	857	857	grep -rn "GetSystemInfo(\|GetPublicSystemInfo(" --include=*.cs .
+1796021469.888007800	A1	0	1433	1433	grep -rn "HasPendingRestart\|pendingRestart\|PendingRestart" --include=*.cs --include=*.json --include=*.ts --include=*.js . | grep -v "^./Emby.Server.Implementations/ApplicationHost.cs\|IApplicationHost.cs\|SystemInfo.cs"
+1796021474.180120414	A1	0	532	532	grep -rn "PluginStatus.Restart\|GetPlugins()\|GetAllPlugins" --include=*.cs . | head -20
+1796021474.340105395	A1	0	623	623	sed -n 110,122p ./MediaBrowser.Common/Plugins/LocalPlugin.cs

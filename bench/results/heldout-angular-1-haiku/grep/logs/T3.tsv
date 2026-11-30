@@ -1,0 +1,15 @@
+1796021273.780181901	T3	0	209	209	grep -rln "HttpTransferCache\|HTTP_TRANSFER_CACHE_ORIGIN_MAP" --include=*.ts packages/common/http/src packages/platform-browser/src packages/core/src 2>/dev/null | head -50
+1796021275.816664734	T3	0	16065	16065	nl -ba packages/common/http/src/transfer_cache.ts | head -400
+1796021281.294523032	T3	0	4783	4783	nl -ba packages/common/http/src/transfer_cache.ts | sed -n 400,520p
+1796021281.441898828	T3	0	6781	6781	grep -n "isCacheActive\|APP_BOOTSTRAP_LISTENER\|ApplicationRef\|whenStable\|removeState\|makeCacheKey\|withHttpTransferCacheOptions\|function \|CACHE_OPTIONS\|readCache\|HttpTransferCache" packages/common/http/src/transfer_cache.ts packages/common/http/src/resource.ts packages/common/http/src/request.ts
+1796021286.407186360	T3	0	4014	4014	grep -n "withHttpTransferCache\|HttpTransferCache\|export function provideClientHydration\|withHttpTransferCacheOptions\|function withNoHttpTransferCache\|function withIncrementalHydration\|features" packages/platform-browser/src/hydration.ts packages/platform-browser/src/platform-browser.ts
+1796021286.543591346	T3	0	659	659	grep -rn "ng-state\|serializeTransferStateFor\|escapeTransferStateContent\|\\bTransferState\\b.*toJson\|function appendTransferStateToHtml\|function retrieveTransferState\|transferState.get\|ngServerMode" packages/platform-browser/src packages/core/src/application --include=*.ts | grep -v spec | grep -v test | head -60
+1796021289.596283898	T3	0	416	416	grep -rln "ng-state\|NG_STATE\|appendTransferStateContents\|TRANSFER_STATE_SCRIPT\|transferState" packages --include=*.ts | grep -v "spec\|test\|golden" | head -40
+1796021292.348270872	T3	0	4347	4347	nl -ba packages/platform-server/src/transfer_state.ts | sed -n 1,200p
+1796021292.505215402	T3	0	6433	6433	nl -ba packages/core/src/transfer_state.ts | sed -n 1,200p
+1796021298.848229581	T3	0	2458	2458	nl -ba packages/platform-browser/src/hydration.ts | sed -n 244,300p
+1796021298.984123733	T3	0	814	814	grep -rn "BEFORE_APP_SERIALIZED" packages/platform-server/src --include=*.ts | grep -v spec
+1796021303.430386613	T3	0	1607	1607	nl -ba packages/platform-server/src/utils.ts | sed -n 190,225p
+1796021303.567367026	T3	0	823	823	grep -rn "CACHE_ACTIVE" packages --include=*.ts | grep -v "spec\|test" | head -20
+1796021305.455714881	T3	0	442	442	nl -ba packages/platform-browser/src/hydration.ts | sed -n 298,315p
+1796021308.822707098	T3	0	360	360	grep -rn "renderInternal\|whenStable\|isStable" packages/platform-server/src/utils.ts | head; grep -rn "ng-state\|ngState\|-state\"" packages/core/src/hydration/*.ts | head -5

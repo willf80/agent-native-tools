@@ -1,0 +1,13 @@
+1796021270.933597109	A3	0	330	330	grep -rn "websocket" --include=*.ts -i packages/ -l
+1796021275.254614617	A3	0	1981	1981	grep -rn "websocket\|WebSocket" packages/zone.js/test/browser_entry_point.ts packages/zone.js/test/zone_worker_entry_point.ts packages/zone.js/lib/browser/property-descriptor.ts packages/zone.js/lib/zone.configurations.api.ts packages/zone.js/test/browser/browser.spec.ts
+1796021275.421889167	A3	1	0	0	grep -rn "patchWebSocket\|lib/browser/websocket\|browser/websocket\|websocket\"" packages/ --include=*.ts
+1796021279.518591338	A3	0	2452	2452	cat packages/zone.js/lib/browser/websocket.ts
+1796021279.643120249	A3	0	7283	7283	grep -rn "__load_patch\|WebSocket" packages/zone.js/lib --include=*.ts
+1796021283.630314396	A3	0	242	242	grep -rn "websocket\"\|websocket'\|/websocket\|from './websocket\|import.*websocket" packages/ --include=*.ts --include=*.js --include=*.mjs --include=*.json
+1796021283.899506613	A3	0	1350	1350	sed -n 55,92p packages/zone.js/lib/browser/browser.ts
+1796021284.093556799	A3	0	634	634	sed -n 90,125p packages/zone.js/lib/browser/property-descriptor.ts
+1796021289.743603993	A3	0	621	621	grep -rli "websocket" packages/ --exclude-dir=node_modules
+1796021290.057919669	A3	0	1062	1062	grep -n "export function\|patchFilteredProperties(\|function patchOnProperties\|eventTargetPatch\|getOnEventNames(" packages/zone.js/lib/browser/property-descriptor.ts packages/zone.js/lib/browser/browser.ts
+1796021293.381849466	A3	0	1309	1309	sed -n 38,75p packages/zone.js/lib/browser/property-descriptor.ts
+1796021293.533839248	A3	0	609	609	grep -n -i "websocket" packages/zone.js/karma-build-mocha.conf.js packages/zone.js/STANDARD-APIS.md packages/zone.js/DEVELOPER.md packages/zone.js/test/browser_entry_point.ts
+1796021297.667962696	A3	0	595	595	grep -rn "patchBrowser\|eventTargetPatch(" packages/zone.js/lib packages/zone.js/*.ts --include=*.ts

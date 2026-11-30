@@ -1,0 +1,12 @@
+1796021356.314678211	L3	0	1763	1763	gx search "missingTranslation|MissingTranslationStrategy" --no-tests -l
+1796021359.886101892	L3	0	3650	3650	gx search "missingTranslation" packages/localize/tools/src packages/compiler/src/i18n/translation_bundle.ts packages/compiler-cli/src/main.ts packages/localize/tools/src/translate/cli.ts packages/localize/tools/src/translate/index.ts
+1796021360.098512905	L3	0	5699	5699	gx show packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts
+1796021363.501289798	L3	0	1627	1627	gx show packages/localize/tools/src/translate/source_files/es2015_translate_plugin.ts:29-67
+1796021363.639955190	L3	0	1452	1452	gx show packages/localize/tools/src/source_file_utils.ts:405-443
+1796021363.805729106	L3	0	1052	1052	gx search "missingTranslation|-m|DiagnosticHandlingStrategy" packages/localize/tools/src/translate/cli.ts packages/localize/tools/src/diagnostics.ts
+1796021366.326160283	L3	0	1808	1808	gx show packages/localize/tools/src/translate/cli.ts:66-115
+1796021366.460265104	L3	0	1366	1366	gx show packages/localize/tools/src/diagnostics.ts:1-40
+1796021369.975634524	L3	0	1017	1017	gx search "function translate|MissingTranslationError|ɵisMissingTranslationError" packages/localize/src --no-tests
+1796021370.205889157	L3	0	1578	1578	gx show packages/localize/tools/src/translate/index.ts:86-134
+1796021372.822719303	L3	0	1489	1489	gx show packages/localize/src/utils/src/translations.ts:55-87
+1796021372.975976916	L3	0	840	840	gx search "missingTranslation|sourceLocale" packages/localize/tools/src/translate/translator.ts packages/localize/tools/test/translate/source_files/es2015_translate_plugin_spec.ts --no-tests

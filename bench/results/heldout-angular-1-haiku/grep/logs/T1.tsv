@@ -1,0 +1,17 @@
+1796021269.655902428	T1	0	3277	3277	grep -rn "unrecoverable" --include=*.ts packages/service-worker packages/service-worker/worker
+1796021271.844547121	T1	0	7544	7544	sed -n 320,470p packages/service-worker/worker/src/assets.ts
+1796021274.939074417	T1	0	1630	1630	grep -rn "SwUnrecoverableStateError\|SwCriticalError\|notifyClientsAboutUnrecoverableState\|UNRECOVERABLE_STATE\|onUnrecoverableState\|clearCaches\|\.unrecoverable" --include=*.ts packages/service-worker/worker/src packages/service-worker/src
+1796021278.151346624	T1	0	3525	3525	sed -n 560,640p packages/service-worker/worker/src/driver.ts
+1796021278.320919126	T1	0	1193	1193	sed -n 1205,1245p packages/service-worker/worker/src/driver.ts
+1796021278.491061399	T1	0	579	579	sed -n 1,40p packages/service-worker/worker/src/error.ts
+1796021278.680269822	T1	0	2649	2649	sed -n 40,120p packages/service-worker/src/update.ts
+1796021282.196118261	T1	0	2373	2373	grep -rn "fetchFromNetwork\|async handleFetch\|getFromCache\|cacheBustedFetchFromNetwork\|fetchAndCacheOnce(" packages/service-worker/worker/src
+1796021282.356959577	T1	0	508	508	grep -n "eventsOfType\|postMessage\|onmessage\|messages" packages/service-worker/src/low_level.ts
+1796021286.444751515	T1	0	2696	2696	sed -n 121,175p packages/service-worker/worker/src/assets.ts
+1796021286.608042402	T1	0	1410	1410	sed -n 146,175p packages/service-worker/worker/src/app-version.ts
+1796021286.760998368	T1	0	558	558	sed -n 236,252p packages/service-worker/src/low_level.ts
+1796021286.922119527	T1	0	707	707	grep -rn "UNRECOVERABLE_STATE\|messages.subscribe\|serviceWorker, .message\|addEventListener(.message" packages/service-worker/src packages/service-worker/worker/src/driver.ts
+1796021289.111695515	T1	0	573	573	sed -n 186,206p packages/service-worker/src/low_level.ts
+1796021301.831143095	T1	0	1213	1213	grep -n "clientVersionMap.set\|versionFailed(appVersion\|return this.safeFetch(event.request);\|client.postMessage\|scope.clients.get" packages/service-worker/worker/src/driver.ts
+1796021301.988220531	T1	0	495	495	grep -n "const res = await fetchOp\|const fetchOp = this.fetchFromNetwork\|throw new SwUnrecoverableStateError\|if (!response.ok && response.status === 404)\|let makeCacheBustedRequest = response.ok\|if (this.hashes.has(url))\|const response = await\|let response = await this.safeFetch" packages/service-worker/worker/src/assets.ts
+1796021302.155195465	T1	0	213	213	grep -n "messageListener = \|_events.next(data)\|addEventListener(.message\|this.events = " packages/service-worker/src/low_level.ts

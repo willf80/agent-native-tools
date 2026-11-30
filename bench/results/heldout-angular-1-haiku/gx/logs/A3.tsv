@@ -1,0 +1,15 @@
+1796021357.114603494	A3	0	2719	2719	gx search "WebSocket" packages/zone.js --no-tests
+1796021357.593790957	A3	0	6059	6059	gx files packages/zone.js
+1796021360.503864555	A3	0	2684	2684	gx show packages/zone.js/lib/browser/websocket.ts
+1796021360.759758362	A3	0	285	285	gx search "websocket" packages/zone.js/lib packages/zone.js/bundles packages/zone.js/test packages/zone.js/rollup* --include "*.ts" --include "*.js" --include "*.mjs" --no-tests --all
+1796021364.505300905	A3	0	1558	1558	gx search "websocket|WebSocket" -i packages/zone.js/lib packages/zone.js/bundles packages/zone.js/*.ts packages/zone.js/*.js --all
+1796021364.752884087	A3	0	2294	2294	gx def apply
+1796021370.597297152	A3	0	6509	6509	gx callers apply --depth 2 packages/zone.js
+1796021370.846719748	A3	0	6517	6517	gx search "websocket|WebSocket|__load_patch" -i packages/zone.js --all --include "*.ts" --include "*.js" --include "*.mjs" --include "*.bzl" --include "*.json" --include "*.bazel"
+1796021375.011570119	A3	0	1035	1035	gx search "websocket'|/websocket\"|apply as|\bpatchWebSocket" -i packages --all --include "*.ts" --include "*.js" --include "*.mjs" --include "*.json" --include "*.bzl" --include "*.bazel"
+1796021375.308223145	A3	0	1712	1712	gx show packages/zone.js/lib/browser/property-descriptor.ts:63-116
+1796021378.711961814	A3	0	2636	2636	gx search "propertyDescriptorPatch|patchEventTarget\(|patchOnProperties\(" packages/zone.js/lib --no-tests
+1796021378.915603471	A3	0	1665	1665	gx show packages/zone.js/lib/browser/browser.ts:31-66
+1796021382.928466874	A3	0	614	614	gx show packages/zone.js/lib/browser/browser.ts:76-90
+1796021383.075560245	A3	0	847	847	gx search "patchBrowser|browser/rollup-main|lib/browser" packages/zone.js --no-tests --include "*.ts" --include "*.js" --include "*.bzl" --include "*.bazel" --include "*.json"
+1796021385.572584804	A3	0	1187	1187	gx show packages/zone.js/lib/browser/event-target.ts:9-35

@@ -1,0 +1,16 @@
+1796021449.114236871	T1	0	51	51	grep -rln "FileSystemWatcher" --include=*.cs .
+1796021449.273842529	T1	0	1966	1966	grep -rn "LibraryMonitorDelay\|LibraryUpdateDuration\|libraryUpdateDuration" --include=*.cs .
+1796021451.613651132	T1	0	17610	17610	nl -ba Emby.Server.Implementations/IO/LibraryMonitor.cs | sed -n 1,400p
+1796021451.834804163	T1	0	8018	8018	nl -ba Emby.Server.Implementations/IO/FileRefresher.cs
+1796021454.827733343	T1	0	4713	4713	nl -ba Emby.Server.Implementations/IO/LibraryMonitor.cs | sed -n 400,520p
+1796021454.970490353	T1	0	1069	1069	grep -rn "ChangedExternally\|class IgnorePatterns\|static bool ShouldIgnore\|class DotIgnoreIgnoreRule\|_fileRefreshers\|new FileRefresher" --include=*.cs .
+1796021458.563521620	T1	0	1892	1892	nl -ba Emby.Server.Implementations/Library/IgnorePatterns.cs | sed -n 1,30p; echo ----; nl -ba Emby.Server.Implementations/Library/IgnorePatterns.cs | sed -n 130,170p
+1796021458.704529261	T1	0	4073	4073	nl -ba Emby.Server.Implementations/Library/DotIgnoreIgnoreRule.cs | sed -n 17,60p; echo ----; nl -ba MediaBrowser.Controller/Entities/BaseItem.cs | sed -n 2320,2360p
+1796021462.862121028	T1	0	238	238	grep -rn "public BaseItem FindByPath\|BaseItem? FindByPath\|FindByPath(string" --include=*.cs Emby.Server.Implementations MediaBrowser.Controller
+1796021462.987634724	T1	0	155	155	grep -rn "void QueueRefresh\|public void QueueRefresh" --include=*.cs Emby.Server.Implementations MediaBrowser.Controller MediaBrowser.Common
+1796021463.125065352	T1	0	4551	4551	grep -rn "ReportFileSystemChang\|ReportFileSystemChangeComplete" --include=*.cs . | grep -v tests/
+1796021465.649309949	T1	0	2453	2453	nl -ba Emby.Server.Implementations/Library/LibraryManager.cs | sed -n 1195,1260p
+1796021465.791805253	T1	0	109	109	grep -rn "QueueRefresh(" --include=*.cs MediaBrowser.Providers/Manager/ProviderManager.cs
+1796021468.830458320	T1	0	1826	1826	nl -ba MediaBrowser.Providers/Manager/ProviderManager.cs | sed -n 1150,1200p
+1796021468.967683189	T1	0	1524	1524	grep -rn "_refreshQueue\|RefreshItem(\|Task<ItemUpdateType> RefreshItem\|public Task RefreshMetadata\|class RefreshQueue" --include=*.cs MediaBrowser.Providers/Manager/ProviderManager.cs Emby.Server.Implementations/ | head -40
+1796021470.914302325	T1	0	4560	4560	nl -ba MediaBrowser.Providers/Manager/ProviderManager.cs | sed -n 1200,1290p

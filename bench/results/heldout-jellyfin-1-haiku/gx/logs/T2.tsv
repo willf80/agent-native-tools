@@ -1,0 +1,11 @@
+1796021558.035857050	T2	0	1018	1018	gx search "QuickConnect" --no-tests -l
+1796021560.718213383	T2	0	5073	5073	gx show Jellyfin.Api/Controllers/QuickConnectController.cs
+1796021560.856503918	T2	0	9353	9353	gx show Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs
+1796021563.228707580	T2	0	4871	4871	gx search "AuthenticateWithQuickConnect|AuthenticateDirect|GetAuthorizedRequest|AuthenticateNewSession|GetAuthorizedRequest" --no-tests -C 3
+1796021565.550314862	T2	0	3277	3277	gx show Emby.Server.Implementations/Session/SessionManager.cs:1716-1782
+1796021565.707394115	T2	0	1150	1150	gx show Jellyfin.Api/Controllers/UserController.cs:240-262
+1796021568.966581521	T2	0	607	607	gx def GetAuthorizationToken SessionManager.GetAuthorizationToken
+1796021569.175608177	T2	0	2893	2893	gx show MediaBrowser.Model/QuickConnect/QuickConnectResult.cs
+1796021571.007992110	T2	0	1447	1447	gx show Emby.Server.Implementations/Session/SessionManager.cs:1784-1813
+1796021573.987023218	T2	0	597	597	gx def GetUserId RequestHelpers.GetUserId
+1796021576.727838307	T2	0	764	764	gx show Jellyfin.Api/Helpers/RequestHelpers.cs:67-85

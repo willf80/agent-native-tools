@@ -1,0 +1,21 @@
+1796021557.462229769	L2	0	6784	6784	gx search "RemoteClientBitrateLimit|MaxStreamingBitrate|EnableRemoteAccess|IsInLocalNetwork|LocalNetworkSubnets" --brief
+1796021562.199775411	L2	0	1221	1221	gx search "RemoteClientBitrateLimit" Jellyfin.Api/Helpers Jellyfin.Api/Controllers src --no-tests --brief
+1796021562.731535038	L2	0	922	922	gx def IsInLocalNetwork NetworkManager.ShouldAllowServerAccess
+1796021565.523710738	L2	0	2079	2079	gx show Jellyfin.Api/Helpers/MediaInfoHelper.cs:500-545
+1796021565.690362651	L2	0	1713	1713	gx show src/Jellyfin.Networking/Manager/NetworkManager.cs:989-1030
+1796021569.157238241	L2	0	446	446	gx search "GetMaxBitrate\(" Jellyfin.Api --no-tests --brief
+1796021569.356259540	L2	0	444	444	gx def CheckIfLanAndNotExcluded NetworkManager.InitializeLan
+1796021572.051626079	L2	0	3149	3149	gx show src/Jellyfin.Networking/Manager/NetworkManager.cs:1037-1056 + src/Jellyfin.Networking/Manager/NetworkManager.cs:308-350
+1796021572.164587081	L2	0	1929	1929	gx show Jellyfin.Api/Helpers/MediaInfoHelper.cs:182-200 + Jellyfin.Api/Helpers/MediaInfoHelper.cs:240-262
+1796021575.770872753	L2	0	906	906	gx search "ipAddress" Jellyfin.Api/Helpers/MediaInfoHelper.cs Jellyfin.Api/Controllers/MediaInfoController.cs --no-tests
+1796021575.908725196	L2	0	1818	1818	gx search "SetDeviceSpecificData\(|MaxStreamingBitrate" Jellyfin.Api/Controllers/MediaInfoController.cs Jellyfin.Api/Helpers/MediaInfoHelper.cs Jellyfin.Api/Controllers/UniversalAudioController.cs --no-tests
+1796021578.602391281	L2	0	2912	2912	gx show Jellyfin.Api/Controllers/MediaInfoController.cs:140-205
+1796021578.734519089	L2	0	1127	1127	gx search "RemoteClientBitrateLimit|EnableRemoteAccess|LocalNetworkSubnets" Jellyfin.Api/Helpers/ConfigurationMapper.cs Jellyfin.Api/Controllers/UserController.cs --no-tests -n
+1796021582.007398353	L2	0	114	114	gx search "RemoteIpAddress|GetRequestIp|RemoteIp" Jellyfin.Api --no-tests --brief
+1796021582.145234845	L2	0	1386	1386	gx show Jellyfin.Api/Helpers/MediaInfoHelper.cs:426-456
+1796021584.918814433	L2	0	964	964	gx search "ipAddress|IPAddress" Jellyfin.Api/Helpers/MediaInfoHelper.cs Jellyfin.Api/Helpers/StreamingHelpers.cs Jellyfin.Api/Controllers/UniversalAudioController.cs --no-tests -n --all
+1796021585.054242170	L2	0	723	723	gx search "GetPlaybackInfo|SetDeviceSpecificData" Jellyfin.Api/Helpers/MediaInfoHelper.cs --no-tests -n --all
+1796021587.267088630	L2	0	1782	1782	gx show Jellyfin.Api/Controllers/MediaInfoController.cs:205-212 + Jellyfin.Api/Controllers/UniversalAudioController.cs:145-165 + Jellyfin.Api/Helpers/MediaInfoHelper.cs:456-460
+1796021589.921535700	L2	0	796	796	gx show Jellyfin.Api/Controllers/MediaInfoController.cs:212-216 + Jellyfin.Api/Helpers/MediaInfoHelper.cs:460-466
+1796021590.043045212	L2	0	4141	4141	gx search "GetNormalizedRemoteIP" --all --no-tests -n
+1796021592.006764990	L2	0	2698	2698	gx show MediaBrowser.Common/Extensions/HttpContextExtensions.cs:20-40 + src/Jellyfin.Networking/Manager/NetworkManager.cs:731-767

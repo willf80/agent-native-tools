@@ -1,0 +1,9 @@
+1796021557.999475058	L3	0	6660	6660	gx search "RecordCount|KeepUpTo" --no-tests
+1796021561.197134057	L3	0	3467	3467	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:640-730
+1796021561.311425005	L3	0	1510	1510	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:340-370
+1796021565.122619972	L3	0	1022	1022	gx search "EnforceKeepUpTo|seriesPath =|string\? seriesPath|OnStarted" src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796021565.294069451	L3	0	1996	1996	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:300-340
+1796021568.537301951	L3	0	1690	1690	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:476-510
+1796021568.673289986	L3	0	95	95	gx search "onStarted|OnStarted" -F src/Jellyfin.LiveTv
+1796021570.833484554	L3	0	5578	5578	gx search "onStarted" -F --no-tests
+1796021574.404767790	L3	0	1026	1026	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:730-760

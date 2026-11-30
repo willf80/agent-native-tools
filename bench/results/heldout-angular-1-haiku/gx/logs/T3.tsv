@@ -1,0 +1,20 @@
+1796021355.794062770	T3	0	6738	6738	gx search "provideClientHydration" --no-tests
+1796021358.822186165	T3	0	2655	2655	gx show packages/platform-browser/src/hydration.ts:244-312
+1796021358.971240163	T3	0	2000	2000	gx search "TRANSFER_CACHE|HttpTransferCache|transferCache" packages/http packages/platform-browser/src packages/platform-server/src --no-tests -k def,impl,call,use,ref
+1796021360.799493995	T3	0	3060	3060	gx search "withHttpTransferCache|TRANSFER_CACHE|HttpTransferState|transferCache" packages/common --no-tests
+1796021363.102993174	T3	0	5553	5553	gx show packages/common/http/src/transfer_cache.ts:1-150
+1796021363.225875021	T3	0	7567	7567	gx show packages/common/http/src/transfer_cache.ts:149-344
+1796021366.076591367	T3	0	573	573	gx search "function makeCacheKey|function withHttpTransferCache|function hasOutgoingCredentials" packages/common/http/src/transfer_cache.ts
+1796021366.286919603	T3	0	1484	1484	gx show packages/common/http/src/transfer_cache.ts:460-500
+1796021369.412369177	T3	0	1394	1394	gx show packages/common/http/src/transfer_cache.ts:405-436
+1796021369.530578072	T3	0	942	942	gx search "TransferState|serializeTransferStateFor|NG_DATA_SYMBOL|ng-state|transferState" packages/platform-server/src packages/core/src/application --no-tests -k def,call,ref
+1796021372.150905891	T3	0	3964	3964	gx show packages/platform-server/src/transfer_state.ts:1-111
+1796021372.294612911	T3	0	478	478	gx search "application/json|ng-state|NG_DATA|getTransferState|TransferState" packages/core/src/transfer_state.ts packages/platform-browser/src --no-tests -k def,call,ref
+1796021374.764902738	T3	0	3304	3304	gx show packages/core/src/transfer_state.ts:60-156
+1796021374.922727980	T3	0	2019	2019	gx search "transferState|TransferState|ng-state|appId.*-state" packages/platform-browser/src packages/core/src/application packages/core/src/hydration --no-tests -k def,call,ref
+1796021378.028367354	T3	0	259	259	gx search "function retrieveTransferredState" packages/core/src
+1796021378.218522492	T3	0	1146	1146	gx search "appendMissingHeadersDetection|HTTP_ROOT_INTERCEPTOR_FNS" packages/common/http/src --no-tests -k def,call
+1796021380.851488020	T3	0	1034	1034	gx show packages/core/src/transfer_state.ts:156-180
+1796021381.051037038	T3	0	1547	1547	gx search "HTTP_ROOT_INTERCEPTOR_FNS|HTTP_INTERCEPTOR_FNS" packages/common/http/src/backend.ts packages/common/http/src/client.ts packages/common/http/src/interceptor.ts packages/common/http/src/provider.ts --no-tests -k ref,use,call,def
+1796021384.189153716	T3	0	1154	1154	gx search "BEFORE_APP_SERIALIZED" packages/platform-server/src --no-tests -k ref,call,use,def
+1796021386.126808618	T3	0	1336	1336	gx show packages/platform-server/src/utils.ts:205-235

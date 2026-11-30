@@ -1,0 +1,10 @@
+1796021558.218639587	I2	0	4185	4185	gx search "IsEnabledFor" --no-tests
+1796021562.167963307	I2	0	3223	3223	gx show MediaBrowser.Controller/Library/IMetadataSaver.cs && gx search "IMetadataSaver" --no-tests
+1796021568.535383638	I2	0	1290	1290	gx search "IMetadataSaver|IMetadataFileSaver|IsEnabledFor|BaseXmlSaver|BaseNfoSaver" --tests-only
+1796021570.949304290	I2	0	1831	1831	gx search "IsEnabledFor|IMetadataSaver|NfoSaver|XmlSaver" --tests-only --all
+1796021573.618891425	I2	0	266	266	gx search "IsEnabledFor" --tests-only --all
+1796021576.056791465	I2	0	89	89	gx search "IsEnabledFor" tests --all
+1796021578.674586659	I2	0	1158	1158	gx search ": *(BaseNfoSaver|BaseXmlSaver|IMetadataFileSaver|IMetadataSaver)\b" --plain
+1796021583.271946990	I2	0	893	893	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:881-900
+1796021594.884062774	I2	0	2254	2254	gx search "IsSaverEnabledForItem|class LibraryOptions|GetMetadataSavers\(" --plain
+1796021599.057456721	I2	0	1178	1178	gx show MediaBrowser.Model/Configuration/LibraryOptions.cs:1-10 + gx show MediaBrowser.LocalMetadata/Savers/BaseXmlSaver.cs:88-93 + gx show MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs:171-175

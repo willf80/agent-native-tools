@@ -1,0 +1,20 @@
+1796021448.822351158	L2	0	24484	24484	grep -rn "RemoteClientBitrate\|MaxStreamingBitrate\|EnableRemoteAccess\|LocalNetworkSubnets\|RemoteIPFilter" --include=*.cs .
+1796021452.407692811	L2	0	5304	5304	sed -n 430,560p Jellyfin.Api/Helpers/MediaInfoHelper.cs
+1796021452.545468041	L2	2	89	89	sed -n 730,770p MediaBrowser.Common/Net/NetworkConfiguration.cs Jellyfin.Networking/Manager/NetworkManager.cs
+1796021452.664400713	L2	0	1737	1737	sed -n 140,170p Jellyfin.Api/Helpers/StreamingHelpers.cs
+1796021457.342197668	L2	0	3267	3267	grep -rn "GetMaxBitrate\|IsInLocalNetwork(\|LocalNetworkAddresses\|\.IsInLocalNetwork" --include=*.cs Jellyfin.Api MediaBrowser.Controller src/Jellyfin.Networking Jellyfin.Server.Implementations 2>/dev/null
+1796021457.477439701	L2	0	2944	2944	sed -n 700,780p src/Jellyfin.Networking/Manager/NetworkManager.cs
+1796021457.616531673	L2	0	2220	2220	sed -n 300,345p src/Jellyfin.Networking/Manager/NetworkManager.cs
+1796021461.721087911	L2	0	1608	1608	sed -n 1005,1050p src/Jellyfin.Networking/Manager/NetworkManager.cs
+1796021461.848180028	L2	0	1319	1319	sed -n 225,262p Jellyfin.Api/Helpers/MediaInfoHelper.cs
+1796021461.992808712	L2	2	82	82	grep -n "GetNormalizedRemoteIP" -A12 Jellyfin.Api/Extensions/HttpContextExtensions.cs
+1796021465.845383965	L2	0	141	141	grep -rn "GetNormalizedRemoteIP()$\|static IPAddress GetNormalizedRemoteIP\|GetNormalizedRemoteIP(this" --include=*.cs . | head -20
+1796021465.988224392	L2	0	1304	1304	sed -n 345,372p src/Jellyfin.Networking/Manager/NetworkManager.cs
+1796021466.106915573	L2	0	1534	1534	grep -rn "MaxBitrate" --include=*.cs MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs MediaBrowser.Model/Dlna/StreamBuilder.cs MediaBrowser.Model/Dlna/StreamInfo.cs 2>/dev/null | head -40
+1796021469.998557471	L2	0	611	611	sed -n 120,150p MediaBrowser.Model/Dlna/MediaOptions.cs
+1796021470.119818340	L2	0	786	786	sed -n 20,50p MediaBrowser.Common/Extensions/HttpContextExtensions.cs
+1796021470.286620372	L2	0	42	42	grep -rn "TryParseToSubnets" -A6 --include=*.cs src/Jellyfin.Networking/Configuration/NetworkUtils.cs 2>/dev/null | head -60; grep -rln "static bool TryParseToSubnets" --include=*.cs .
+1796021474.154423539	L2	0	1346	1346	grep -n "TryParseToSubnets" -A40 MediaBrowser.Common/Net/NetworkUtils.cs | head -90
+1796021474.299936744	L2	0	1066	1066	grep -n "int? maxBitrate\|maxBitrate,\|ipAddress\|private async\|public async\|GetPlaybackInfo\|SetDeviceSpecificData(" Jellyfin.Api/Helpers/MediaInfoHelper.cs | head -40
+1796021478.061531662	L2	0	1790	1790	grep -n "_excludedSubnets = \|SetDeviceSpecificData\|GetNormalizedRemoteIP\|maxBitrate" Jellyfin.Api/Helpers/MediaInfoHelper.cs src/Jellyfin.Networking/Manager/NetworkManager.cs Jellyfin.Api/Controllers/MediaInfoController.cs | head -40
+1796021481.559518854	L2	0	2067	2067	sed -n 148,156p Jellyfin.Api/Controllers/MediaInfoController.cs; echo ---; sed -n 192,216p Jellyfin.Api/Controllers/MediaInfoController.cs; echo ---; sed -n 334,344p src/Jellyfin.Networking/Manager/NetworkManager.cs

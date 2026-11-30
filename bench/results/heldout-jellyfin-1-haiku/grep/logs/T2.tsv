@@ -1,0 +1,25 @@
+1796021450.748767466	T2	0	689	689	grep -rln "QuickConnect" --include=*.cs .
+1796021453.275549083	T2	0	4628	4628	cat ./Jellyfin.Api/Controllers/QuickConnectController.cs
+1796021453.400388545	T2	0	8483	8483	cat ./Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs
+1796021458.150741720	T2	0	7556	7556	grep -n "QuickConnect\|GetAuthorizedRequest\|AuthenticateDirect\|_currentRequests\|_authorizedSecrets\|GenerateCode()\|GenerateSecureRandom(\|Timeout = \|CodeLength = \|AuthorizeRequest(" ./Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs ./Jellyfin.Api/Controllers/QuickConnectController.cs ./Jellyfin.Api/Controllers/UserController.cs
+1796021458.257615199	T2	0	659	659	grep -n "QuickConnect\|quickConnect" ./Jellyfin.Api/Controllers/UserController.cs
+1796021458.380696719	T2	0	1856	1856	cat ./MediaBrowser.Controller/QuickConnect/IQuickConnect.cs
+1796021461.962354470	T2	0	1060	1060	sed -n 236,262p ./Jellyfin.Api/Controllers/UserController.cs
+1796021462.096150911	T2	0	921	921	grep -rn "AuthenticateDirect\|public async Task<AuthenticationResult> AuthenticateNewSession\|GetAuthenticationResult\|AuthenticateNewSession(" --include=*.cs .
+1796021462.261604856	T2	0	2599	2599	cat ./MediaBrowser.Model/QuickConnect/QuickConnectResult.cs
+1796021464.753929166	T2	0	2802	2802	sed -n 1695,1760p ./Emby.Server.Implementations/Session/SessionManager.cs
+1796021464.918937129	T2	0	1683	1683	sed -n 195,235p ./Jellyfin.Api/Controllers/UserController.cs
+1796021468.545932077	T2	0	1584	1584	sed -n 1760,1800p ./Emby.Server.Implementations/Session/SessionManager.cs
+1796021468.655411370	T2	1	0	0	grep -n -A12 "public static Guid GetUserId" ./Jellyfin.Api/Helpers/RequestHelpers.cs
+1796021471.125104280	T2	0	1552	1552	grep -rn -A10 "GetUserId(" ./Jellyfin.Api/Helpers/RequestHelpers.cs
+1796021471.247802857	T2	0	1057	1057	sed -n 1800,1830p ./Emby.Server.Implementations/Session/SessionManager.cs
+1796021475.836064793	T2	0	1011	1011	grep -n "AuthenticateDirect\|enforcePassword\|AuthenticateUser(\|GetAuthorizationToken(\|CreateDevice(\|AccessToken = token\|AuthenticateNewSessionInternal(" ./Emby.Server.Implementations/Session/SessionManager.cs
+1796021475.970579288	T2	0	132	132	grep -rn "public async Task<Device> CreateDevice\|public Task<Device> CreateDevice\|AccessToken = \|Guid.NewGuid\|GenerateAccessToken\|Guid.NewGuid().ToString(\"N\")" --include=*.cs ./Emby.Server.Implementations/Devices ./MediaBrowser.Controller/Devices ./Jellyfin.Api/Controllers/QuickConnectController.cs ./MediaBrowser.Model/Devices 2>/dev/null
+1796021476.112342206	T2	0	167	167	grep -rln "CreateDevice" --include=*.cs .
+1796021478.873970267	T2	0	614	614	grep -n -A14 "public async Task<Device> CreateDevice" ./Jellyfin.Server.Implementations/Devices/DeviceManager.cs
+1796021479.023394016	T2	2	473	473	grep -n "AccessToken\|GenerateAccessToken\|CreateDevice" ./Jellyfin.Server.Implementations/Devices/DeviceManager.cs ./MediaBrowser.Model/Devices/Device.cs
+1796021483.809448694	T2	0	91	91	grep -rn "AccessToken" --include=*.cs ./MediaBrowser.Controller/Devices ./Jellyfin.Server.Implementations/Entities ./Jellyfin.Data 2>/dev/null | head -30
+1796021483.927247963	T2	0	86	86	grep -rln "class Device\b" --include=*.cs .
+1796021488.033008069	T2	0	249	249	grep -n "AccessToken\|public Device(\|Guid.NewGuid\|GenerateAccessToken\|Password" ./src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/Security/Device.cs
+1796021488.142629580	T2	0	979	979	grep -n "Secret\|Code\|QuickConnect" ./MediaBrowser.Model/QuickConnect/QuickConnectResult.cs ./Jellyfin.Api/Models/UserDtos/QuickConnectDto.cs
+1796021495.977921071	T2	0	643	643	grep -n "minTime = \|if (result.Authenticated)\|return result.AuthenticationResult\|if (!_authorizedSecrets\|private void ExpireRequests\|result.Authenticated = true" ./Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs; grep -n "HttpPost(\"Initiate\")\|HttpGet(\"Connect\")\|HttpPost(\"Authorize\")\|\[Authorize\]" ./Jellyfin.Api/Controllers/QuickConnectController.cs; grep -n "Secret\|DateAdded" ./MediaBrowser.Model/QuickConnect/QuickConnectResult.cs | head -3

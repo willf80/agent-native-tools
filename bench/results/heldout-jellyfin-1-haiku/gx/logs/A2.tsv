@@ -1,0 +1,9 @@
+1796021557.426413001	A2	2	27	27	gx search "DisabledLocalMetadataReaders|LocalMetadataReader" -k --budget 12000
+1796021559.286536155	A2	0	1864	1864	gx search "DisabledLocalMetadataReaders|LocalMetadataReader"
+1796021561.441594990	A2	2	26	26	gx search "DisabledLocalMetadataReaders|DisabledMetadataFetchers|DisabledImageFetchers|DisabledSubtitleFetchers" --include "*.cs" --not "Test" -k --brief
+1796021563.499389762	A2	0	4063	4063	gx search "DisabledLocalMetadataReaders|DisabledMetadataFetchers|DisabledImageFetchers|DisabledSubtitleFetchers" --include "*.cs" --exclude-dir tests
+1796021565.791621659	A2	0	3507	3507	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:527-600
+1796021567.802881567	A2	0	3130	3130	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:600-680
+1796021569.727804541	A2	0	3181	3181	gx search "ILocalMetadataProvider|GetOrCreateOrderedProviders|IsLocalMetadataProvider" --exclude-dir tests --include "*.cs"
+1796021572.163873391	A2	0	6186	6186	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:505-526 + MediaBrowser.Providers/Manager/MetadataService.cs:647-715 + MediaBrowser.Providers/Manager/MetadataService.cs:795-815
+1796021576.191072507	A2	0	2050	2050	gx show MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:26-47 + MediaBrowser.Model/Configuration/LibraryOptions.cs:88-98 + MediaBrowser.XbmcMetadata/Providers/BaseNfoProvider.cs:14-20

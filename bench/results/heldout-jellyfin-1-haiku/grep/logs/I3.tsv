@@ -1,0 +1,10 @@
+1796021447.950479784	I3	0	1609	1609	grep -rn "IsExtra" --include=*.cs .
+1796021450.077383575	I3	0	17060	17060	grep -rniE "extras?\b.*(static|bool|Is)|class .*Name.*Parser|Extra.*rootFolder|rootPath = \"\"|string rootPath|string root.* = \"\"" --include=*.cs .
+1796021452.776217415	I3	0	664	664	grep -rnE "static .*(Extra|IsExtra|GetExtraType|ExtraType)[A-Za-z]*\(" --include=*.cs Emby.Naming src MediaBrowser.Controller MediaBrowser.Common Emby.Server.Implementations
+1796021454.512798895	I3	0	3559	3559	cat -n Emby.Naming/Video/ExtraRuleResolver.cs
+1796021456.410327126	I3	0	877	877	grep -rn "GetExtraInfo" --include=*.cs .
+1796021458.633551157	I3	0	7693	7693	cat -n Emby.Naming/Video/VideoResolver.cs
+1796021461.067928433	I3	0	5680	5680	cat -n Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs
+1796021464.619222998	I3	0	26277	26277	grep -rnE "TryGetExtraTypeForOwner|VideoResolver\.(Resolve|ResolveFile|ResolveDirectory)\(|libraryRoot" --include=*.cs .
+1796021470.280977023	I3	0	4878	4878	sed -n "3461,3500p" Emby.Server.Implementations/Library/LibraryManager.cs | nl -ba -v3461; echo ---; sed -n "95,112p" Emby.Server.Implementations/Library/Resolvers/BaseVideoResolver.cs | nl -ba -v95; echo ---; sed -n "266,280p" Emby.Server.Implementations/Library/Resolvers/Movies/MovieResolver.cs | nl -ba -v266; echo ---; sed -n "146,170p" tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs | nl -ba -v146
+1796021478.947264903	I3	0	1926	1926	grep -rnE "ContainingFolderPath\b.*(=>|\{|get)|ExtraRuleType.DirectoryName" --include=*.cs Emby.Naming MediaBrowser.Controller MediaBrowser.Model src Emby.Server.Implementations | head -20

@@ -1,0 +1,14 @@
+1796021357.097374095	T1	0	2378	2378	gx search "unrecoverable" --no-tests
+1796021360.326299863	T1	0	1998	1998	gx search "UNRECOVERABLE_STATE|unrecoverable" packages/service-worker/src --no-tests --all -C 3
+1796021360.766647522	T1	0	4055	4055	gx show packages/service-worker/worker/src/driver.ts:1-60 + outline packages/service-worker/worker/src/driver.ts
+1796021363.684722809	T1	0	6659	6659	gx show packages/service-worker/worker/src/driver.ts:579-643 + packages/service-worker/worker/src/driver.ts:1167-1240
+1796021363.808937523	T1	0	1126	1126	gx callers notifyClientsAboutUnrecoverableState --depth 2 + gx show packages/service-worker/worker/src/driver.ts:1335-1340
+1796021367.411926844	T1	0	2852	2852	gx search "isUnrecoverableState|unrecoverable" packages/service-worker/worker/src --no-tests --all -C 4
+1796021367.614247260	T1	0	3467	3467	gx def NgswCommChannel + gx show packages/service-worker/src/low_level.ts:1-90
+1796021371.360210408	T1	0	7946	7946	gx show packages/service-worker/worker/src/assets.ts:389-467 + packages/service-worker/src/low_level.ts:141-213
+1796021371.540105586	T1	0	2493	2493	gx search "cacheBustedFetchFromNetwork|fetchAndCacheOnce|async handle|eventsOfType" packages/service-worker/worker/src/assets.ts packages/service-worker/src/low_level.ts packages/service-worker/worker/src/app-version.ts --no-tests --all
+1796021374.812077223	T1	0	4025	4025	gx show packages/service-worker/worker/src/assets.ts:121-176 + packages/service-worker/worker/src/assets.ts:366-384
+1796021374.985392859	T1	0	3734	3734	gx show packages/service-worker/worker/src/app-version.ts:146-210 + packages/service-worker/src/low_level.ts:242-250
+1796021378.877630620	T1	0	4864	4864	gx show packages/service-worker/worker/src/assets.ts:300-364 + packages/service-worker/worker/src/driver.ts:550-577
+1796021379.006712664	T1	0	2242	2242	gx show packages/service-worker/worker/src/driver.ts:798-830 + packages/service-worker/worker/src/app-version.ts:1-5
+1796021383.423223089	T1	0	2600	2600	gx show packages/service-worker/worker/src/error.ts:1-23 + packages/service-worker/worker/src/driver.ts:975-1006

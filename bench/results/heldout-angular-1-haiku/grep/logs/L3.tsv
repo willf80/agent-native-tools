@@ -1,0 +1,14 @@
+1796021270.220846660	L3	0	47	47	grep -rln "localize-translate" --include=*.ts .
+1796021274.199044107	L3	0	10721	10721	grep -rn "missingTranslation\|MissingTranslation\|missing-translation\|diagnostics" --include=*.ts packages/localize/src packages/localize/tools/src | head -n 80
+1796021278.493138203	L3	0	1859	1859	grep -n "missingTranslation\|missing-translation\|DiagnosticHandlingStrategy\|default" packages/localize/tools/src/translate/cli.ts packages/localize/tools/src/translate/index.ts packages/localize/tools/src/source_file_utils.ts packages/localize/tools/src/diagnostics.ts
+1796021278.683092263	L3	0	2181	2181	grep -rn "missingTranslation" --include=*.ts packages/compiler-cli/src packages/localize/tools/src packages/localize/src | head -n 60
+1796021282.875216912	L3	0	595	595	nl -ba packages/localize/tools/src/translate/cli.ts | sed -n 70,90p
+1796021283.026997813	L3	0	3273	3273	nl -ba packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts | sed -n 25,110p
+1796021283.210161427	L3	0	1485	1485	nl -ba packages/localize/tools/src/source_file_utils.ts | sed -n 405,442p
+1796021283.373445570	L3	0	1925	1925	nl -ba packages/localize/src/utils/src/translations.ts | sed -n 40,75p
+1796021287.452962241	L3	0	2665	2665	nl -ba packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts | sed -n 107,140p; nl -ba packages/localize/tools/src/diagnostics.ts | sed -n 10,40p
+1796021287.601099464	L3	0	2884	2884	nl -ba packages/localize/tools/src/translate/source_files/es2015_translate_plugin.ts | sed -n 28,60p; nl -ba packages/localize/tools/src/translate/source_files/es5_translate_plugin.ts | sed -n 30,56p
+1796021287.778084782	L3	0	1138	1138	nl -ba packages/localize/tools/src/translate/index.ts | sed -n 84,118p
+1796021291.423746109	L3	0	989	989	nl -ba packages/localize/src/utils/src/translations.ts | sed -n 14,32p; grep -rn "parsedMessage" --include=*.ts packages/localize/src | head -n 12
+1796021293.817645170	L3	0	2273	2273	grep -rn "export function parseMessage\|export function makeTemplateObject\|export function ɵmakeTemplateObject\|messageParts" --include=*.ts packages/localize/src/utils/src/messages.ts packages/localize/src/utils/src/*.ts | head -n 20; grep -rn "messageParts" packages/localize/src/utils/src/messages.ts | head -n 15
+1796021295.955236269	L3	0	2275	2275	nl -ba packages/localize/src/utils/src/messages.ts | sed -n 171,220p

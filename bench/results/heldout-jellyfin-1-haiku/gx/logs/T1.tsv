@@ -1,0 +1,9 @@
+1796021557.736848802	T1	0	1481	1481	gx search "FileSystemWatcher|LibraryMonitor" --include "*.cs" --no-tests -l
+1796021560.286690363	T1	0	1161	1161	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs
+1796021562.234400185	T1	0	3989	3989	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:360-460
+1796021564.616171721	T1	0	3396	3396	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:233-292 + Emby.Server.Implementations/IO/LibraryMonitor.cs:115-125
+1796021566.476546094	T1	0	8285	8285	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:62-80 + Emby.Server.Implementations/IO/FileRefresher.cs
+1796021569.066319681	T1	0	1812	1812	gx search "LibraryMonitorDelay|void ChangedExternally|bool ShouldIgnore\(|ContainsParentFolder\(" --include "*.cs" --no-tests --plain
+1796021570.933331366	T1	0	2555	2555	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:128-160 + Emby.Server.Implementations/IO/LibraryMonitor.cs:189-195 + MediaBrowser.Controller/Entities/BaseItem.cs:2329-2345
+1796021573.467616220	T1	0	1651	1651	gx def QueueRefresh FindByPath ShouldIgnore
+1796021575.513219042	T1	0	2095	2095	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:1155-1182 + Emby.Server.Implementations/Library/LibraryManager.cs:1202-1219

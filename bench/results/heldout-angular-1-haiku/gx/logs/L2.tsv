@@ -1,0 +1,11 @@
+1796021355.769424677	L2	0	6948	6948	gx search "providedIn" --no-tests --include "*.ts" -C 2
+1796021360.323161062	L2	0	2672	2672	gx search "providedIn|INJECTOR_SCOPE|scope" packages/core/src/di/r3_injector.ts -C 3
+1796021360.676825904	L2	0	5978	5978	gx search "INJECTOR_SCOPE|providedIn|scope" packages/core/src/di/ -C 3 --no-tests
+1796021364.562295597	L2	0	2925	2925	gx search "new Set\(\[.*(root|platform|environment)|createOrReuseEnvironmentInjector|internalCreateApplication|createPlatformInjector|'platform'\]|\[.*'root'" packages/core/src --no-tests -C 2
+1796021364.884204264	L2	0	2370	2370	gx search "scopes|INJECTOR_SCOPE" packages/core/src/application packages/core/src/platform packages/core/src/bootstrap.ts packages/core/src/di/create_injector.ts packages/core/src/di/r3_injector.ts --no-tests -C 1
+1796021368.898281385	L2	0	3002	3002	gx search "INJECTOR_SCOPE|useValue: .root.|provide: INJECTOR_SCOPE" packages/core/src packages/platform-browser/src packages/core/primitives --no-tests -C 2
+1796021369.165235839	L2	0	2405	2405	gx show packages/core/src/di/r3_injector.ts:200-215 packages/core/src/di/r3_injector.ts:520-566
+1796021371.992968035	L2	0	5476	5476	gx search "injectableDefInScope|this.parent.get|injectRootLimpMode|NullInjector|scopes" packages/core/src/di/r3_injector.ts packages/core/src/di/inject_switch.ts --no-tests --all -C 4
+1796021374.834405342	L2	0	3593	3593	gx show packages/core/src/di/r3_injector.ts:328-400
+1796021378.755588965	L2	0	4197	4197	gx search "createEnvironmentInjector|createOrReusePlatformInjector|Injector.create|createInjector" packages/core/src/application packages/core/src/platform packages/core/src/di/create_injector.ts packages/core/src/render3/ng_module_ref.ts --no-tests -C 2
+1796021382.483552405	L2	0	3076	3076	gx search "BROWSER_MODULE_PROVIDERS|BROWSER_MODULE_PROVIDERS_MARKER|createEnvironmentInjector\(|appProviders" packages/platform-browser/src/browser.ts packages/core/src/application/create_application.ts -C 2 --no-tests

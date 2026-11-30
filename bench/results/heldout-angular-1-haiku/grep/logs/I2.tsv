@@ -1,0 +1,7 @@
+1796021270.118674335	I2	0	3905	3905	grep -rn "historyGo" --include=*.ts packages/
+1796021274.088370450	I2	0	5796	5796	grep -rn -E "PlatformLocation|class .*extends (PlatformLocation|LocationStrategy)|implements .*PlatformLocation" --include=*.ts packages/ --exclude-dir=test
+1796021274.308659656	I2	0	2913	2913	sed -n 20,110p packages/common/src/location/platform_location.ts
+1796021281.709551392	I2	0	1714	1714	sed -n 1,60p packages/platform-server/src/location.ts
+1796021281.873032128	I2	0	1601	1601	grep -n -E "^export (abstract )?class|^class|^  (override )?(historyGo|back|forward)\b|implements|extends" packages/common/testing/src/mock_platform_location.ts packages/platform-server/src/location.ts packages/common/src/location/platform_location.ts
+1796021282.027844987	I2	0	295	295	sed -n 180,195p packages/common/src/location/platform_location.ts
+1796021286.111374673	I2	0	802	802	grep -rn -E "extends BrowserPlatformLocation|extends PlatformLocation|PlatformLocation\)? *\{|useExisting: PlatformLocation|provide: PlatformLocation" --include=*.ts packages/ --exclude-dir=test

@@ -1,0 +1,8 @@
+1796021557.156885280	I3	0	6001	6001	gx search "Extra" --include "*.cs" --no-tests -l
+1796021560.803398805	I3	0	125	125	gx outline Emby.Naming/Video/ExtraRuleResolver.cs
+1796021562.910333166	I3	0	3328	3328	gx show Emby.Naming/Video/ExtraRuleResolver.cs
+1796021565.235895672	I3	0	1864	1864	gx callers GetExtraInfo --depth 3
+1796021569.678471888	I3	0	7999	7999	gx show Emby.Naming/Video/VideoResolver.cs:45-111 + Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:1-100
+1796021573.065469014	I3	0	8480	8480	gx show Emby.Server.Implementations/Library/LibraryManager.cs:3461-3500 + gx search "VideoResolver\.Resolve\(|VideoListResolver|VideoInfo.*libraryRoot|libraryRoot" --include "*.cs" --no-tests -n
+1796021578.550011941	I3	0	4876	4876	gx show Emby.Server.Implementations/Library/Resolvers/BaseVideoResolver.cs:56-115 + tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:146-170 + Emby.Naming/Video/ExtraRuleType.cs
+1796021585.878310261	I3	0	6829	6829	gx search "DirectoryName|TestWithLibraryRoot" --include "*.cs" --no-tests -n -C 2

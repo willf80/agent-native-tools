@@ -1,0 +1,11 @@
+1796021448.654488172	I2	0	2883	2883	grep -rn "IsEnabledFor" --include=*.cs .
+1796021451.619294552	I2	0	1180	1180	cat MediaBrowser.Controller/Library/IMetadataSaver.cs
+1796021451.850747611	I2	0	4818	4818	grep -rn "IMetadataSaver\|: BaseNfoSaver\|: BaseXmlSaver\|BaseNfoSaver\b\|BaseXmlSaver\b" --include=*.cs .
+1796021458.339190393	I2	0	5031	5031	sed -n "815,940p" MediaBrowser.Providers/Manager/ProviderManager.cs
+1796021458.468233940	I2	0	4360	4360	grep -rn -A3 "override bool IsEnabledFor\|abstract bool IsEnabledFor\|bool IsEnabledFor(BaseItem" --include=*.cs MediaBrowser.XbmcMetadata MediaBrowser.LocalMetadata MediaBrowser.Controller
+1796021458.608400672	I2	0	403	403	cat MediaBrowser.Controller/Library/IMetadataFileSaver.cs
+1796021469.268863961	I2	0	3272	3272	grep -rn "IsSaverEnabledForItem\|GetMetadataSavers(\|SaveMetadataAsync(\|IProviderManager.SaveMetadata\|\.SaveMetadata(" --include=*.cs .
+1796021469.416331701	I2	0	1348	1348	sed -n "505,530p" MediaBrowser.Providers/Manager/ProviderManager.cs
+1796021469.526272768	I2	0	201	201	grep -rln "IMetadataSaver\|IsEnabledFor\|NfoSaver\|XmlSaver" --include=*.cs tests
+1796021474.364748317	I2	0	1130	1130	grep -n "NfoSaver\|XmlSaver\|IMetadataSaver\|IsEnabledFor" tests/Jellyfin.XbmcMetadata.Tests/Location/MovieNfoLocationTests.cs tests/Jellyfin.Providers.Tests/Manager/ProviderManagerTests.cs tests/Jellyfin.Providers.Tests/Manager/MetadataServiceRefreshTests.cs
+1796021474.483835077	I2	0	1315	1315	grep -rn "IsEnabledFor\|IMetadataSaver" --include=*.cs -l . | sort

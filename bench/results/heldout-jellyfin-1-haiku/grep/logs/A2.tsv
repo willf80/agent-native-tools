@@ -1,0 +1,13 @@
+1796021447.670932218	A2	0	4184	4184	grep -rn "LocalMetadataReader\|localMetadataReader\|DisabledLocalMetadataReaders\|DisabledMetadataFetchers\|DisabledImageFetchers" --include=*.cs .
+1796021451.399995880	A2	0	245	245	grep -rn "DisabledLocalMetadataReaders\|disabledLocalMetadataReaders" .
+1796021451.623436531	A2	0	3557	3557	sed -n 520,600p ./MediaBrowser.Providers/Manager/ProviderManager.cs
+1796021454.402998875	A2	0	2018	2018	sed -n 600,660p ./MediaBrowser.Providers/Manager/ProviderManager.cs
+1796021454.447462714	A2	0	1921	1921	grep -n "GetConfiguredOrder\|GetDefaultOrder\|ILocalMetadataProvider\|GetMetadataProviders\|GetLocalMetadataProviders" ./MediaBrowser.Providers/Manager/ProviderManager.cs
+1796021454.503666808	A2	0	1065	1065	sed -n 30,60p ./MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs
+1796021461.167112023	A2	0	649	649	grep -rln "ILocalMetadataProvider" --include=*.cs .
+1796021461.224380565	A2	0	395	395	grep -rn "class .*Nfo.*ILocalMetadataProvider\|class .*Nfo.*: \|public string Name" ./MediaBrowser.XbmcMetadata/Providers/BaseNfoProvider.cs ./MediaBrowser.XbmcMetadata/Providers/MovieNfoProvider.cs
+1796021461.264635351	A2	0	902	902	grep -rn "GetMetadataProviders<" --include=*.cs ./MediaBrowser.Providers ./MediaBrowser.Controller ./Emby.Server.Implementations
+1796021464.169289977	A2	0	1512	1512	sed -n 636,665p ./MediaBrowser.Providers/Manager/MetadataService.cs
+1796021464.212050344	A2	0	98	98	grep -n "SaverName" ./MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs
+1796021464.253974088	A2	0	816	816	sed -n 14,40p ./MediaBrowser.XbmcMetadata/Providers/BaseNfoProvider.cs
+1796021478.166349528	A2	0	1506	1506	grep -n "CanRefreshMetadataForCache\|private bool CanRefreshMetadata\|IsMetadataFetcherEnabled\|IsImageFetcherEnabled\|libraryTypeOptions.MetadataFetchers\|return forceEnable\|if (forceEnableInternetMetadata || provider is not IRemoteMetadataProvider)" ./MediaBrowser.Providers/Manager/ProviderManager.cs ./MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs
