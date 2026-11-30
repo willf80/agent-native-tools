@@ -1,0 +1,9 @@
+1796037066.361755000	T1	0	175	175	grep -rln "FileSystemWatcher" --include=*.cs .; grep -rn "class LibraryMonitor" --include=*.cs .
+1796037070.237703000	T1	0	17610	17610	nl -ba Emby.Server.Implementations/IO/LibraryMonitor.cs | sed -n 1,400p
+1796037073.079116000	T1	0	5616	5616	nl -ba Emby.Server.Implementations/IO/LibraryMonitor.cs | sed -n 400,600p; grep -rn "class FileRefresher" --include=*.cs .; grep -rn "ShouldIgnore" --include=*.cs Emby.Server.Implementations/IO/ | head -20; grep -rn "class IgnorePatterns" --include=*.cs .
+1796037076.208981000	T1	0	8018	8018	nl -ba Emby.Server.Implementations/IO/FileRefresher.cs | sed -n 1,260p
+1796037079.579732000	T1	0	1456	1456	grep -rn "LibraryMonitorDelay" --include=*.cs . | grep -v tests; grep -rn "void ChangedExternally" --include=*.cs .; grep -rn "FindByPath(" --include=*.cs . | grep -v tests | grep -E "public|ILibraryManager|LibraryManager.cs" | head; grep -rn "class DotIgnoreIgnoreRule" --include=*.cs .
+1796037083.540145000	T1	0	6749	6749	nl -ba MediaBrowser.Controller/Entities/BaseItem.cs | sed -n 2320,2365p; nl -ba Emby.Server.Implementations/Library/LibraryManager.cs | sed -n 1195,1240p; nl -ba Emby.Server.Implementations/Library/IgnorePatterns.cs | sed -n 1,80p
+1796037087.739988000	T1	0	4663	4663	nl -ba Emby.Server.Implementations/Library/IgnorePatterns.cs | sed -n 80,140p; nl -ba Emby.Server.Implementations/Library/DotIgnoreIgnoreRule.cs | sed -n 17,60p; grep -rn "void QueueRefresh" --include=*.cs . | grep -v tests
+1796037091.147665000	T1	0	3682	3682	nl -ba MediaBrowser.Providers/Manager/ProviderManager.cs | sed -n 1150,1185p; grep -rn "ItemRefreshQueue\|class RefreshQueue" --include=*.cs MediaBrowser.Providers/Manager/ProviderManager.cs | head -5; grep -rn "LibraryMonitorDelay\|ILibraryMonitor\|ReportFileSystemChanged" --include=*.cs . | grep -v tests | grep -v "IO/" | head -20
+1796037095.472764000	T1	0	2533	2533	nl -ba MediaBrowser.Providers/Manager/ProviderManager.cs | sed -n 1184,1240p

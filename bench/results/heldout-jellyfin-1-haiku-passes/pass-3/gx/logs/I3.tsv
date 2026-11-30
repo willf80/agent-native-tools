@@ -1,0 +1,3 @@
+1796037245.090657000	I3	0	14112	14112	gx search "ExtraType|IsExtra|extras?\b" --no-tests -C 3 + search "Extra" --include "*Naming*" --include "*Extra*" + search "static.*\(string.*string.*string" --include "*Naming*"
+1796037249.081871000	I3	0	15007	15007	gx show Emby.Naming/Video/ExtraRuleResolver.cs:1-68 + show Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:40-105 + callers GetExtraInfo --depth 2 + search "GetExtraInfo|TryGetExtraTypeForOwner|libraryRoot" --no-tests --all
+1796037258.400870000	I3	0	6640	6640	gx show tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:145-170 + show Emby.Naming/Video/VideoResolver.cs:49-62 + search "ContainingFolderPath" --no-tests -k def + callers ResolveFile --depth 1 + callers ResolveDirectory --depth 1

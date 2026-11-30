@@ -1,0 +1,4 @@
+1796037068.845099000	L3	0	3689	3689	gx search "KeepUpTo" --no-tests + search "KeepUpTo|keep_up_to|DeleteOldRecordings|OldRecordings" --all
+1796037072.523016000	L3	0	5820	5820	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:340-370 + show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:650-730 + search "EnforceKeepUpTo|KeepUpTo" src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs --all
+1796037076.490806000	L3	0	7828	7828	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:730-760 + show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:300-340 + search "onStarted|OnStarted" src/Jellyfin.LiveTv --all + search "seriesPath" src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs --all
+1796037081.194487000	L3	0	3009	3009	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:476-510 + search "IsProgramSeries" src/Jellyfin.LiveTv --all --no-tests

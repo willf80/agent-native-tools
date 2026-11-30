@@ -1,0 +1,5 @@
+1796037222.593984000	L3	0	244	244	grep -rln "KeepUpTo" --include=*.cs .
+1796037226.344250000	L3	0	3869	3869	grep -n "KeepUpTo\|DeleteOldRecordings\|Cleanup\|Delete\|private\|public\|async\|Task\b" src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796037226.457350000	L3	0	365	365	grep -n "KeepUpTo" src/Jellyfin.LiveTv/DefaultLiveTvService.cs src/Jellyfin.LiveTv/LiveTvDtoService.cs MediaBrowser.Controller/LiveTv/SeriesTimerInfo.cs
+1796037229.087384000	L3	0	8615	8615	sed -n 304,427p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs; sed -n 653,770p src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs
+1796037236.957725000	L3	0	3834	3834	grep -rn "onStarted\|OnStarted" --include=*.cs src MediaBrowser.Controller MediaBrowser.Model | head -40; grep -rn "EnforceKeepUpTo" --include=*.cs src

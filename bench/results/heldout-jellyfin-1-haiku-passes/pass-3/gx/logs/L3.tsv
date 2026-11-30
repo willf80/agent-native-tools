@@ -1,0 +1,5 @@
+1796037222.025969000	L3	0	3703	3703	gx search "KeepUpTo" --no-tests + search "RecordingCleanup|CleanupRecordings|DeleteOldest|KeepUpTo" -i --no-tests
+1796037225.607927000	L3	0	4731	4731	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:340-370 + show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:650-730
+1796037229.591631000	L3	0	5853	5853	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:730-750 + show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:300-340 + search "onStarted|OnStarted" src/Jellyfin.LiveTv --no-tests
+1796037235.046256000	L3	0	2632	2632	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:750-775 + search "seriesPath" src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs --no-tests
+1796037238.591408000	L3	0	1690	1690	gx show src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:476-510

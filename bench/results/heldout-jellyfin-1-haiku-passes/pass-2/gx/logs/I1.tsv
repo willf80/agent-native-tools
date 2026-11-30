@@ -1,0 +1,2 @@
+1796037157.004651000	I1	0	5052	5052	gx search "ThreadCount" --no-tests + search "threads" -i --no-tests --brief
+1796037164.263768000	I1	0	5177	5177	gx show MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7276-7290 + search "CpuCoreLimit" --all --brief + show Jellyfin.Api/Helpers/ConfigurationMapper.cs:151-158 + show MediaBrowser.Model/Configuration/EncodingOptionsDto.cs:10-20 + search "EncodingThreadCount" --all

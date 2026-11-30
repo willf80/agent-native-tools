@@ -1,0 +1,4 @@
+1796037132.652384000	L1	0	2182	2182	gx search "MinResumePct|MaxResumePct|MinResumeDurationSeconds|MinResumeDuration" -w
+1796037136.046246000	L1	0	5242	5242	gx show Emby.Server.Implementations/Library/UserDataManager.cs:455-530 + show MediaBrowser.Model/Configuration/ServerConfiguration.cs:128-150 + search "UpdatePlayState|MarkPlayed|IsPlayed" Emby.Server.Implementations/Library/UserDataManager.cs --brief
+1796037141.504284000	L1	0	3247	3247	gx search "MinAudiobookResume|MaxAudiobookResume" -w + search "GetRunTimeTicksForPlayState" --brief + search "UpdatePlayState\(" --plain
+1796037144.888930000	L1	0	3446	3446	gx show MediaBrowser.Controller/Entities/BaseItem.cs:3126-3132 + show Emby.Server.Implementations/Session/SessionManager.cs:970-990 + show MediaBrowser.Model/Configuration/ServerConfiguration.cs:150-160 + search "class AudioBook|class Book\b" --plain

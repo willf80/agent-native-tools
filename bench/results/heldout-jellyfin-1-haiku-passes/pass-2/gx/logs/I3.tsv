@@ -1,0 +1,4 @@
+1796037157.758173000	I3	0	6725	6725	gx search "ExtraRule|ExtraType|rootPath" --include "*.cs" -n
+1796037160.979211000	I3	0	5537	5537	gx show Emby.Naming/Video/ExtraRuleResolver.cs + callers GetExtraInfo --depth 3 + def GetExtraInfo
+1796037166.064587000	I3	0	9435	9435	gx show Emby.Naming/Video/VideoResolver.cs:40-111 + show Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:1-100 + show Emby.Naming/Video/ExtraTests.cs:145-170 + callers TryGetExtraTypeForOwner
+1796037170.257872000	I3	0	16237	16237	gx show tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:145-170 + show Emby.Server.Implementations/Library/LibraryManager.cs:3461-3500 + callers VideoResolver.Resolve --depth 2 + callers FindExtras

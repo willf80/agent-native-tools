@@ -1,0 +1,9 @@
+1796037156.040969000	T1	0	1735	1735	gx search "LibraryMonitor|FileSystemWatcher" --no-tests -l + search "class .*LibraryMonitor" -l
+1796037159.540199000	T1	0	13933	13933	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:1-140 + show Emby.Server.Implementations/IO/LibraryMonitor.cs:140-330
+1796037162.480508000	T1	0	7523	7523	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:330-520 + show Emby.Server.Implementations/IO/LibraryMonitor.cs:520-640
+1796037165.390213000	T1	0	9353	9353	gx show Emby.Server.Implementations/IO/FileRefresher.cs + search "LibraryMonitorDelay" --no-tests + search "IgnorePatterns" --no-tests -l
+1796037169.342198000	T1	0	2793	2793	gx def ChangedExternally + def FindByPath + gx show Emby.Server.Implementations/Library/IgnorePatterns.cs:1-60
+1796037172.259025000	T1	0	2578	2578	gx show MediaBrowser.Controller/Entities/BaseItem.cs:2325-2345 + show Emby.Server.Implementations/Library/LibraryManager.cs:1200-1222 + search "ShouldIgnore" Emby.Server.Implementations/Library/IgnorePatterns.cs
+1796037176.591050000	T1	0	2777	2777	gx def QueueRefresh + gx def RefreshItem + gx show MediaBrowser.Controller/Entities/BaseItem.cs:2325-2332 + search "RefreshPriority" --no-tests -l
+1796037180.355459000	T1	0	3732	3732	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:1155-1182 + show MediaBrowser.Providers/Manager/ProviderManager.cs:1252-1266 + gx search "RefreshItem\(|_refreshQueue|Channel" MediaBrowser.Providers/Manager/ProviderManager.cs
+1796037183.405687000	T1	0	3539	3539	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:1184-1250 + show MediaBrowser.Controller/Providers/RefreshPriority.cs
