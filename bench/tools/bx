@@ -12,6 +12,7 @@ REPO=${BX_REPO:?set BX_REPO to the repository under test}
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 LOGDIR=${BX_LOGDIR:-$PWD/bx-logs}
 CAP=30000
+LIMIT=60
 
 if [ $# -ne 2 ] || ! printf '%s' "$1" | grep -Eq '^[LITAX][0-9]$' || [ -z "$2" ]; then
   echo "usage: bx <QID> '<commande>'" >&2
@@ -31,10 +32,16 @@ if [ $? -ne 0 ]; then
   exit 65
 fi
 
+# macOS has no timeout(1); perl's alarm gives the same limit there.
+limited() {
+  if command -v timeout >/dev/null 2>&1; then timeout "$LIMIT" "$@"
+  else perl -e 'alarm shift; exec @ARGV' "$LIMIT" "$@"; fi
+}
+
 tmp=$(mktemp)
-( cd "$REPO" && timeout 60 bash -c "$cmd" ) > "$tmp" 2>&1
+( cd "$REPO" && limited bash -c "$cmd" ) > "$tmp" 2>&1
 rc=$?
-raw=$(wc -c < "$tmp")
+raw=$(wc -c < "$tmp" | tr -d ' ')
 if [ "$raw" -gt "$CAP" ]; then
   head -c "$CAP" "$tmp"
   printf '\n[bx: sortie tronquée à %s octets sur %s]\n' "$CAP" "$raw"

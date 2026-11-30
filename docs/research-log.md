@@ -702,6 +702,33 @@ Three things follow. The largest gain this project has measured, 1.4x to 1.5x on
 
 One observation that was not registered: with this prompt `gx` makes fewer calls than grep (142 against 172) and its cost on the questions exact in both is 1.16 and 1.25 times lower on the two corpora, the first time it passes 1.15 on both. Its exact answers are 10 against 10 and 9 against 10. That is a reason to register a run, not a result. Result pages: [angular](../bench/results/heldout-angular-1-haiku-join/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-haiku-join/README.md).
 
+## 2026-11-30 — Pre-registration: `gx` against grep with the prompt that joins calls
+
+**Question.** In the joined-calls test, `gx` made fewer calls than grep and its cost that counts calls was 1.16 and 1.25 times lower on the two corpora. Nothing had been fixed in advance about that comparison. Does it hold in a run registered for it? The owner agreed to this run on 2026-11-30.
+
+**Design.** The joined-calls test again, as a comparison of the two conditions: Claude Haiku (the `haiku` alias of the harness; the model id it reports is recorded), angular at `63fa515` and jellyfin at `ce2884c`, the same twelve questions per corpus, the v4 prompts ([grep](../bench/prompts/condition-grep-v4.fr.txt), [`gx`](../bench/prompts/condition-gx-v4.fr.txt)), one subject per question and condition, one calibration agent per corpus and condition, one pass. 52 agents. Run directories made by `bench/tools/new_run.py` with the parameters of [`RUNNING.md`](../bench/RUNNING.md). Results in `bench/results/heldout-angular-1-haiku-join-2/` and `heldout-jellyfin-1-haiku-join-2/`.
+
+**Tool.** `gx` as merged at spec 0007 (source at `1eaf0b2`, unchanged since the questions were written), built on the machine of the run: SHA-256 `e1899ef1e794e1c106cadd7b5bd793bc6d4ab48f2f2426702f4217b358823ea0`, frozen for both corpora.
+
+**What differs from every earlier run.** This one is made on the owner's machine (macOS, Claude Code) and not in the research environment.
+
+- The harness is another one: its fixed context, which the calibration agents measure, is not the 75,000 tokens of the earlier runs, and the cost that counts calls depends on it. A hook of the machine sits in front of every Bash command; a check made before this entry showed that it passes the wrapper's output through unchanged.
+- The grep condition has the tools of macOS, which are the BSD ones (`grep` 2.6.0-FreeBSD), where every earlier run had GNU's. Some options a model types by habit do not exist there (`grep -P` is refused). A call lost to that counts against grep, which is the direction of the hypothesis. The owner chose to run with what the machine has, as an agent finds it, and to measure the effect instead of installing GNU tools. The rule, fixed now: after the run, every command logged in the grep condition is run again on the corpus and its output searched for the tool's own complaint about an option (`invalid option`, `illegal option`, `unknown option`, `unrecognized option`, or a usage message). Each such command is a *refused-option call*. The criteria are read on the figures as measured, and that reading is the result. A second reading is given beside it, with those calls taken off the grep subjects' counts and the cost computed again, tokens unchanged. If the two readings give different verdicts for a corpus, that is said in the first sentence of its result. The second reading is rough: a subject that meets a refusal may search differently afterwards, and the count does not see it.
+- The wrapper `bench/tools/bx` was changed for this machine, which has no `timeout` command: the 60-second limit is set with perl's `alarm` when `timeout` is absent. Nothing else in it changed.
+- The check of the harness was two calibration agents (the `X0` prompt, no question, no command on a corpus) in a run directory that is not kept.
+
+So the comparison registered here is between the two conditions of this run. Figures of this run are not to be set against those of the earlier runs as if one thing had changed.
+
+**Measures.** Per corpus and condition, as in stage 1 of the [protocol](../bench/protocol-three-terrains.md): exact answers of 12, graded blind by a separate agent on Claude Fable with [`grader-v1.en.txt`](../bench/prompts/grader-v1.en.txt), one pack per corpus; tool calls; duration; the cost that counts calls at a cache-read price of 0.1, on the questions exact in both conditions; the tokens attributable to search on the same questions. Analysis by `analyze.py`, unchanged.
+
+**What would count as what**, fixed now. Per corpus, the criteria of stage 1: *for* `gx` if it has at least as many exact answers as grep and a cost that counts calls at least 1.15 times lower; *against* if fewer exact answers or a higher cost; otherwise *neither*. For the run: the observation is **confirmed** if both corpora count for `gx`; **not confirmed** if either counts against; anything else is **undecided**, and is reported as such, not as half a confirmation. Reported beside this, without a threshold: calls and exact answers over the 24 questions.
+
+**Prediction.** `gx` makes fewer calls than grep over the 24 questions, by 10 to 20 %. The observation is not confirmed or undecided: on angular the earlier ratio was at the threshold (1.16 for 1.15), on jellyfin `gx` had one exact answer fewer, and a second pass moves either. The lead puts the chance that both corpora count for `gx` at about one in five.
+
+**Rules for what goes wrong**, those of the earlier stages. The recorded answer is the answer: a subject that records nothing usable counts as not exact, its question is left out of the paired measures, and what it gave in its final message is graded blind and reported as a second reading. A subject blocked by the permission system is reported and its question left out of the paired measures. Deviations are written and committed before grading.
+
+**Not controlled.** One pass per question; with twelve questions a difference of one exact answer is within what a second pass or a second grader reverses. The questions are those on which the observation was made: this run says whether it survives a second pass on them, not whether it holds on other questions. The research lead wrote `gx`'s help and both prompts. Plugins of the machine may add text to a subject's context; the calibration agents carry the same.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
