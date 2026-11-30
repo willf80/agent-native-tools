@@ -177,16 +177,16 @@ golden!(
 // Spec 0001, section I: help.
 golden!(help, "mini", 0, ["help"]);
 
-// The limit, 1600 bytes in spec 0001, is 2200 bytes since spec 0004,
-// section L.
+// The limit, 1600 bytes in spec 0001, 2200 bytes in spec 0004, section L,
+// is 2300 bytes since spec 0005, section F.
 #[test]
-fn help_is_under_2200_bytes() {
+fn help_is_under_2300_bytes() {
     let out = Command::new(env!("CARGO_BIN_EXE_gx"))
         .arg("help")
         .output()
         .expect("run gx");
     assert!(
-        out.stdout.len() < 2200,
+        out.stdout.len() < 2300,
         "help is {} bytes",
         out.stdout.len()
     );
@@ -1143,3 +1143,483 @@ fn spec4_options_are_not_misread() {
         }
     }
 }
+
+// Spec 0005: every example is a golden test on the `reading` fixture, and
+// its golden file equals the text of the spec.
+
+// The fixture files have the SHA-256 values given in spec 0005.
+#[test]
+fn spec5_fixture_files() {
+    for (file, want) in [
+        (
+            "log.txt",
+            "d13b762b0a913052a99594d7c82ae370f1596b70ec2d7dd95d6f477f492ece29",
+        ),
+        (
+            "shapes.rs",
+            "700d32fa6e8dd3a7cbdd5fb2bbe433bf21dab7aae4d1b2177626a0fa43eaa240",
+        ),
+        (
+            "old/notes.txt",
+            "3eeb0cea8bf176427633a47a62ee8c813844d574d48554a0d715e12dcbbaeda6",
+        ),
+    ] {
+        let bytes =
+            std::fs::read(root().join("tests/fixtures/reading").join(file)).expect("read fixture");
+        assert_eq!(sha256_hex(&bytes), want, "SHA-256 of fixture {file}");
+    }
+}
+
+/// Runs gx in the `reading` fixture, with `stdin` as standard input if
+/// given: (standard output, exit code, standard error).
+fn run_reading(args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
+    run_in("reading", args, stdin)
+}
+
+/// Runs gx in `dir`, a directory under `tests/fixtures`, or an absolute
+/// directory.
+fn run_in(dir: &str, args: &[&str], stdin: Option<&str>) -> (String, Option<i32>, String) {
+    use std::io::Write as _;
+    use std::process::Stdio;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_gx"))
+        .args(args)
+        .current_dir(root().join("tests/fixtures").join(dir))
+        .stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("run gx");
+    if let Some(input) = stdin {
+        let mut w = child.stdin.take().expect("stdin");
+        w.write_all(input.as_bytes()).expect("write stdin");
+    }
+    let out = child.wait_with_output().expect("wait for gx");
+    (
+        String::from_utf8(out.stdout).expect("utf-8 output"),
+        out.status.code(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+const BASIC_NOTE: &str =
+    "read as grep's basic syntax (\\| is \"or\"; ( ) { } | + ? are plain characters)";
+
+// Section A: how a pattern is read.
+golden!(
+    spec5_a_alpha_or_beta,
+    "reading",
+    0,
+    ["search", "alpha\\|beta"]
+);
+golden!(spec5_a_plain_bar, "reading", 0, ["search", "a\\|b"]);
+golden!(spec5_a_open_paren, "reading", 0, ["search", "open("]);
+golden!(spec5_a_fixed, "reading", 0, ["search", "open(path)"]);
+golden!(spec5_a_brace, "reading", 0, ["search", "^impl Window {"]);
+golden!(
+    spec5_a_nothing_tried,
+    "reading",
+    0,
+    ["search", "gamma\\|delta"]
+);
+golden!(spec5_a_invalid_nothing, "reading", 0, ["search", "gamma("]);
+golden!(spec5_a_gamma, "reading", 0, ["search", "gamma"]);
+golden!(
+    spec5_a_two_patterns,
+    "reading",
+    0,
+    ["search", "-e", "open(", "-e", "total"]
+);
+golden!(
+    spec5_a_not,
+    "reading",
+    0,
+    ["search", "open", "--not", "path)"]
+);
+
+// Section A: with `--plain`, the note goes to standard error.
+#[test]
+fn spec5_a_plain() {
+    let (out, code, err) = run_reading(&["search", "alpha\\|beta", "--plain"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, golden_text("spec5_a_plain"));
+    assert_eq!(
+        err,
+        format!("gx: note: nothing matches with \\| as a plain bar; {BASIC_NOTE}\n")
+    );
+}
+
+// Section A: `-i` and `-w` apply to a pattern read as basic.
+#[test]
+fn spec5_a_basic_with_i_and_w() {
+    let (out, code, _) = run_in(
+        "reading",
+        &["search", "-i", "ALPHA\\|BETA", "log.txt"],
+        None,
+    );
+    assert_eq!(code, Some(0));
+    assert!(out.starts_with(
+        "/ALPHA\\|BETA/ — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 1 files\n\
+         note: nothing matches with \\| as a plain bar;"
+    ));
+    assert!(out.ends_with("        5  text    alpha\n        6  text    beta\n"));
+    // `-w`: `alph` and `bet` are not whole words, under any reading.
+    let (out, _, _) = run_reading(&["search", "-w", "alph\\|bet", "log.txt", "--plain"], None);
+    assert_eq!(out, "");
+    let (out, _, err) = run_reading(
+        &["search", "-w", "alpha\\|beta", "log.txt", "--plain"],
+        None,
+    );
+    assert_eq!(out, "log.txt:5:alpha\nlog.txt:6:beta\n");
+    assert!(err.starts_with("gx: note: nothing matches with \\| as a plain bar;"));
+    let (out, _, _) = run_reading(
+        &["search", "-i", "-w", "OPEN(PATH", "log.txt", "--plain"],
+        None,
+    );
+    assert_eq!(out, "log.txt:1:open(path) failed\n");
+}
+
+// Section A: the reading is chosen before `-v`.
+#[test]
+fn spec5_a_basic_with_v() {
+    let (out, code, _) = run_reading(&["search", "-v", "alpha\\|beta", "log.txt"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        format!(
+            "/alpha\\|beta/ -v — 6 lines in 1 files [text 6] (in test/example code: 0) · searched 1 files\n\
+             note: nothing matches with \\| as a plain bar; {BASIC_NOTE}\n\
+             log.txt\n  (top level)\n\
+             \x20       1  text    open(path) failed\n\
+             \x20       2  text    open path failed\n\
+             \x20       3  text    retry {{ count: 3 }}\n\
+             \x20       4  text    a|b is a pipe\n\
+             \x20       7  text    impl Window {{\n\
+             \x20       8  text    total: 3\n"
+        )
+    );
+}
+
+// Section A: `-l` with a note.
+#[test]
+fn spec5_a_files_only_with_note() {
+    let (out, code, _) = run_reading(&["search", "-l", "open("], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        format!(
+            "/open(/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files\n\
+             note: not a valid regular expression; {BASIC_NOTE}\n\
+             log.txt  (1)\n"
+        )
+    );
+}
+
+// Section A: a pattern read as fixed, on standard input, read once.
+#[test]
+fn spec5_a_fixed_on_stdin() {
+    let (out, code, _) = run_reading(&["search", "f(x)", "-"], Some("call f(x) now\nf x\n"));
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "/f(x)/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 1 files\n\
+         note: nothing matches as a regular expression; read as a fixed string\n\
+         (stdin)\n  (top level)\n        1  text    call f(x) now\n"
+    );
+    let (out, _, err) = run_reading(&["search", "f(x)", "-", "--plain"], Some("call f(x) now\n"));
+    assert_eq!(out, "(stdin):1:call f(x) now\n");
+    assert_eq!(
+        err,
+        "gx: note: nothing matches as a regular expression; read as a fixed string\n"
+    );
+}
+
+// Section A: with `-F`, nothing is tried and no note is printed.
+#[test]
+fn spec5_a_fixed_option() {
+    let (out, code, err) = run_reading(&["search", "-F", "a|b", "--plain"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, "log.txt:4:a|b is a pipe\n");
+    assert_eq!(err, "");
+    let (out, _, _) = run_reading(&["search", "-F", "alpha\\|beta"], None);
+    assert_eq!(
+        out,
+        "/alpha\\|beta/ — 0 lines in 0 files [] (in test/example code: 0) · searched 3 files\n"
+    );
+}
+
+// Acceptance test: no pattern is a usage error, and none ends with
+// `bad regex`.
+#[test]
+fn spec5_a_no_bad_regex() {
+    for p in [
+        "(",
+        ")",
+        "[",
+        "]",
+        "{",
+        "}",
+        "\\",
+        "a\\",
+        "(a\\",
+        "[abc",
+        "*a",
+        "++",
+        "?",
+        "a{2",
+        "\\1",
+        "(a)\\1",
+        "x{99999999}",
+        "[[:nope:]]",
+        "\\p{Nope}",
+        "|",
+        "^*",
+    ] {
+        for extra in [&[][..], &["--plain"], &["-w"], &["-i", "-v"], &["--not", p]] {
+            let mut args = vec!["search", p];
+            args.extend_from_slice(extra);
+            let (out, code, err) = run_reading(&args, None);
+            assert_eq!(code, Some(0), "{args:?}: {err}");
+            assert!(!out.contains("bad regex"), "{args:?}: {out}");
+            assert!(!err.contains("bad regex"), "{args:?}: {err}");
+        }
+    }
+    let (_, code, err) = run_reading(&["search", "-e", "(", "-e", "[", "--plain"], None);
+    assert_eq!(code, Some(0), "{err}");
+}
+
+// Section B: a path that does not exist.
+golden!(
+    spec5_b_search_missing,
+    "reading",
+    0,
+    ["search", "alpha", "log.txt", "nosuch"]
+);
+golden!(
+    spec5_b_files_missing,
+    "reading",
+    0,
+    ["files", "log.txt", "nosuch"]
+);
+golden!(
+    spec5_b_impls_missing,
+    "reading",
+    0,
+    ["impls", "Shape", "nosuch", "shapes.rs"]
+);
+golden!(
+    spec5_b_search_all_missing,
+    "reading",
+    2,
+    ["search", "alpha", "nosuch"]
+);
+
+// Section B: with `--plain`, the notes go to standard error.
+#[test]
+fn spec5_b_plain_missing() {
+    let (out, code, err) = run_reading(&["search", "alpha", "nosuch", "--plain"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(out, "");
+    assert_eq!(err, "gx: note: no such file or directory: nosuch\n");
+    let (out, code, err) = run_reading(
+        &["search", "a\\|b", "nosuch", "log.txt", "none", "--plain"],
+        None,
+    );
+    assert_eq!(code, Some(0));
+    assert_eq!(out, "log.txt:4:a|b is a pipe\n");
+    assert_eq!(
+        err,
+        "gx: note: \\| is a plain bar here; \"or\" is written |\n\
+         gx: note: no such file or directory: nosuch\n\
+         gx: note: no such file or directory: none\n"
+    );
+}
+
+// Section B: in a batch, a part whose paths are all missing is an error
+// for the exit status; its output is printed as usual.
+#[test]
+fn spec5_b_batch_missing() {
+    let (out, code, _) = run_reading(&["files", "nosuch", "+", "search", "total"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(
+        out,
+        "=== files nosuch\n0 files, 0 lines\nnote: no such file or directory: nosuch\n\
+         === search total\n\
+         /total/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files\n\
+         log.txt\n  (top level)\n        8  text    total: 3\n"
+    );
+    let (_, code, _) = run_reading(
+        &["files", "nosuch", "log.txt", "+", "search", "total"],
+        None,
+    );
+    assert_eq!(code, Some(0));
+}
+
+// Section B: `callers` and `matches`.
+#[test]
+fn spec5_b_callers_and_matches_missing() {
+    let (out, code, _) = run_reading(&["callers", "area", "nosuch", "shapes.rs"], None);
+    assert_eq!(code, Some(0));
+    assert!(out.starts_with(
+        "callers of area — 0 call sites in 0 files (in test/example code: 0) · searched 1 Rust files\n\
+         note: no such file or directory: nosuch\n  defined  shapes.rs:2-2"
+    ));
+    let (out, code, _) = run_reading(&["callers", "area", "nosuch"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(
+        out,
+        "callers of area — 0 call sites in 0 files (in test/example code: 0) · searched 0 Rust files\n\
+         note: no such file or directory: nosuch\n\
+         \x20 no function named area is defined in the searched files\n"
+    );
+    let (out, code, _) = run_reading(&["matches", "Shape", "shapes.rs", "nosuch"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "sites that pattern-match on Shape:: — if a variant is added: 0 break, 0 stay silent, 0 to check · searched 1 Rust files\n\
+         note: no such file or directory: nosuch\n\
+         note: syntactic check; variants brought in by `use Shape::*` are not seen\n"
+    );
+    let (_, code, _) = run_reading(&["matches", "Shape", "nosuch"], None);
+    assert_eq!(code, Some(2));
+    let (_, code, _) = run_reading(&["impls", "Shape", "nosuch"], None);
+    assert_eq!(code, Some(2));
+}
+
+// Section C: a pattern, then `-e`.
+golden!(
+    spec5_c_pattern_then_e,
+    "reading",
+    0,
+    ["search", "alpha", "-e", "total"]
+);
+
+// Section C: an existing path before `-e` stays a path; an argument after
+// the first `-e` is a path.
+#[test]
+fn spec5_c_paths_around_e() {
+    let (out, code, _) = run_reading(&["search", "log.txt", "-e", "omega", "--plain"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(out, "");
+    let (out, code, err) = run_reading(&["search", "-e", "alpha", "beta", "--plain"], None);
+    assert_eq!(code, Some(2));
+    assert_eq!(out, "");
+    assert_eq!(err, "gx: note: no such file or directory: beta\n");
+}
+
+// Section D: the word `gx` after `+`.
+golden!(
+    spec5_d_batch_gx,
+    "reading",
+    0,
+    ["show", "shapes.rs:1-3", "+", "gx", "def", "Square"]
+);
+
+// Section E: the last line.
+golden!(
+    spec5_e_empty_pattern,
+    "reading",
+    0,
+    ["search", "", "log.txt", "--plain"]
+);
+
+#[test]
+fn spec5_e_last_line() {
+    for input in ["x\ny\nz", "x\ny\nz\n"] {
+        let (out, code, _) = run_reading(&["search", "-v", "x", "-A", "1", "-"], Some(input));
+        assert_eq!(code, Some(0));
+        assert_eq!(
+            out,
+            "/x/ -v — 2 lines in 1 files [text 2] (in test/example code: 0) · searched 1 files\n\
+             (stdin)\n  (top level)\n        2  text    y\n        3  text    z\n",
+            "{input:?}"
+        );
+        let (out, _, _) = run_reading(&["search", "z", "-A", "1", "--plain", "-"], Some(input));
+        assert_eq!(out, "(stdin):3:z\n", "{input:?}");
+        let (out, _, _) = run_reading(
+            &["search", "-v", "q", "-A", "1", "--plain", "-"],
+            Some(input),
+        );
+        assert_eq!(out, "(stdin):1:x\n(stdin):2:y\n(stdin):3:z\n", "{input:?}");
+        let (out, _, _) = run_reading(&["search", "^$", "--plain", "-"], Some(input));
+        assert_eq!(out, "", "{input:?}");
+        let (out, _, _) = run_reading(&["search", "", "-l", "-"], Some(input));
+        assert!(out.ends_with("(stdin)  (3)\n"), "{input:?}: {out}");
+    }
+    // An empty input has no line.
+    let (out, _, _) = run_reading(&["search", "", "--plain", "-"], Some(""));
+    assert_eq!(out, "");
+}
+
+// Section E: `-I` does nothing.
+#[test]
+fn spec5_e_capital_i() {
+    let (a, code, _) = run_reading(&["search", "-I", "alpha"], None);
+    let (b, _, _) = run_reading(&["search", "alpha"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(a, b);
+    let (c, _, _) = run_reading(&["search", "-rnI", "alpha"], None);
+    assert_eq!(c, b);
+}
+
+// Section E: `--exclude-dir`.
+golden!(
+    spec5_e_files_exclude_dir,
+    "reading",
+    0,
+    ["files", "--exclude-dir", "old"]
+);
+
+#[test]
+fn spec5_e_exclude_dir_with_a_slash() {
+    let want = "2 files, 19 lines\n      8  reading/log.txt\n     11  reading/shapes.rs\n";
+    // The glob is matched against the path relative to the working
+    // directory, here `tests/fixtures`.
+    let (out, code, _) = run_in(
+        ".",
+        &["files", "reading", "--exclude-dir", "reading/old"],
+        None,
+    );
+    assert_eq!(code, Some(0));
+    assert_eq!(out, want);
+    let (out, _, _) = run_in(".", &["files", "reading", "--exclude-dir=*/old"], None);
+    assert_eq!(out, want);
+    // From inside `reading`, the directory's path is `old`.
+    let (out, _, _) = run_reading(&["files", "--exclude-dir", "reading/old"], None);
+    assert!(out.starts_with("3 files, 20 lines\n"), "{out}");
+    let (out, _, _) = run_reading(
+        &["search", "omega", "--exclude-dir", "old", "--plain"],
+        None,
+    );
+    assert_eq!(out, "");
+    let (out, _, _) = run_reading(&["search", "omega", "--plain"], None);
+    assert_eq!(out, "old/notes.txt:1:omega\n");
+    let (out, code, _) = run_reading(&["def", "Square", "--exclude-dir", "old"], None);
+    assert_eq!(code, Some(0));
+    assert!(out.starts_with("def Square — 2 definitions\n"));
+}
+
+// Section E: `outline` with a range.
+golden!(
+    spec5_e_outline_range,
+    "reading",
+    0,
+    ["outline", "shapes.rs:4-8"]
+);
+
+#[test]
+fn spec5_e_outline_range_not_rust() {
+    let (out, code, _) = run_reading(&["outline", "log.txt:2-3"], None);
+    assert_eq!(code, Some(0));
+    assert_eq!(
+        out,
+        "log.txt  (8 lines; items that touch lines 2-3)\n\
+         \x20 no outline: structure is read from Rust files only\n"
+    );
+}
+
+// Section F: help.
+golden!(spec5_f_help, "reading", 0, ["help"]);

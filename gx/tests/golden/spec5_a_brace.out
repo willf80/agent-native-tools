@@ -1,0 +1,5 @@
+/^impl Window {/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        7  text    impl Window {

@@ -1,0 +1,38 @@
+gx — search and read code, for AI agents
+
+SEARCH (any text file)                            gx search <regex> [path...]
+  <regex> is an extended one: | is "or", \( is a parenthesis. One that is not
+  valid, or finds nothing, is tried as grep's basic syntax (\| is "or"), then
+  as a fixed string; a "note:" line says so.
+  -i  -w  -F  -e <regex>     as in grep; -n -r -E -H -I are accepted, do nothing
+  -A <n>  -B <n>  -C <n>     lines of context after, before, around each hit
+  --include <glob>  --exclude <glob>  --exclude-dir <glob>     (repeatable)
+  --not <regex>     drop hits whose line matches (replaces `| grep -v`)
+  -v                lines that do not match
+  -l                only the files, with their number of hits
+  --plain           grep's own output, path:line:text, for pipelines
+  -                 as a path: search standard input
+  -k <tags>  --all  --why  --brief  --no-tests  --tests-only
+
+READ                                              gx show <file> | <file>:120-160 | <name>
+LIST FILES, with line counts                      gx files [path...]
+
+ASK ABOUT RUST CODE
+  Who calls a function, and when?                 gx callers <name> [--depth 1-4]
+  Where is a name defined, with what signature?   gx def <name>...
+  Which types implement a trait?                  gx impls <Trait>
+  What breaks if an enum gets a new variant?      gx matches <Enum>
+  What is in a file?                              gx outline <file>...
+
+Several commands in one call: gx <cmd> ... + <cmd> ...
+<name> is a function, a type, or Type::function. Paths after a command narrow it.
+
+OUTPUT
+  Lines are numbered and tagged: def impl call ref use comment string text,
+  ctx (context), cond (enclosing if/else/match/loop), guard (earlier return,
+  break or continue). Hits are grouped by file and enclosing symbol. A search
+  with at most 10 hit lines is printed in full. Headers say how many files were
+  searched; "not listed" and "budget reached" lines say what was left out.
+  A "note:" line says that a pattern or a path was not read as typed.
+  --budget <bytes>   default 6000; show: 12000; def and --plain: none
+  Finding nothing is not an error: exit status is 0. Usage errors exit with 2.

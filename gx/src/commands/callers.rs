@@ -8,11 +8,11 @@ use std::path::PathBuf;
 use regex::Regex;
 
 use crate::classify::{Kind, classify_detail};
-use crate::files::{RustFile, line_of, line_starts, load_rust};
+use crate::files::{RustFile, line_of, line_starts, load_rust, missing};
 use crate::idents::{similar_words, words_line};
 use crate::opts::Opts;
 use crate::query::find;
-use crate::render::{WIDTH, clip, cut};
+use crate::render::{WIDTH, clip, cut, missing_notes, note_lines};
 use crate::symbols::{Sym, innermost};
 
 use super::search::{FileHits, Hit, Input, build_groups, group_block, omitted_list};
@@ -123,7 +123,15 @@ fn enclosing_fn(syms: &[Sym], h: &Hit) -> Option<String> {
         .map(|s| s.name.clone())
 }
 
-pub fn cmd_callers(o: &Opts) -> Result<String, String> {
+/// Runs `callers`: its output, and whether none of the paths named exists
+/// (spec 0005, section B).
+pub fn cmd_callers(o: &Opts) -> Result<(String, bool), String> {
+    let mut failed = false;
+    let out = callers(o, &mut failed)?;
+    Ok((out, failed))
+}
+
+fn callers(o: &Opts, failed: &mut bool) -> Result<String, String> {
     const NEEDS: &str = "callers needs a function name (name or Owner::name)";
     let query = o.args.first().ok_or(NEEDS)?.clone();
     let name = query.rsplit("::").next().unwrap_or("").to_string();
@@ -131,6 +139,8 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
         return Err(NEEDS.into());
     }
     let mut paths: Vec<String> = o.args[1..].to_vec();
+    let gone = missing(&paths);
+    *failed = !paths.is_empty() && gone.len() == paths.len();
     if paths.is_empty() {
         paths.push(".".into());
     }
@@ -150,6 +160,7 @@ pub fn cmd_callers(o: &Opts) -> Result<String, String> {
         count(found.len(), "file"),
         files.len()
     );
+    out.push_str(&note_lines(&missing_notes(&gone)));
 
     // Definitions.
     let defs: Vec<(usize, usize)> = find(&files, &query)

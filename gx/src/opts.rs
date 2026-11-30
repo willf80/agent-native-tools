@@ -6,16 +6,20 @@
 
 use std::collections::BTreeSet;
 
-use regex::{Regex, RegexBuilder};
+use regex::Regex;
 
 use crate::classify::Kind;
 use crate::files::Filter;
+use crate::reading::read_not;
 
 #[derive(Clone)]
 pub struct Opts {
     pub cmd: String,
     pub args: Vec<String>,
     pub patterns: Vec<String>,
+    /// With `-e`: the number of arguments of `args` typed before the first
+    /// `-e` (spec 0005, section C).
+    pub before_first_e: Option<usize>,
     pub kinds: Option<BTreeSet<Kind>>,
     pub ignore_case: bool,
     pub word: bool,
@@ -37,6 +41,9 @@ pub struct Opts {
     pub filter: Filter,
     /// `--not <regex>`: hit lines matching one of these are dropped.
     pub not: Vec<Regex>,
+    /// The notes of the `--not` patterns not read as typed (spec 0005,
+    /// section A), without `note: `.
+    pub not_notes: Vec<String>,
     /// `-v`: lines that do not match.
     pub invert: bool,
     /// `-l` / `-c`: only the files, with their number of hits.
@@ -67,6 +74,7 @@ const OPTIONS: &[(&str, Arity)] = &[
     ("-R", Arity::Flag),
     ("-E", Arity::Flag),
     ("-H", Arity::Flag),
+    ("-I", Arity::Flag),
     ("-v", Arity::Flag),
     ("-l", Arity::Flag),
     ("-c", Arity::Flag),
@@ -82,6 +90,7 @@ const OPTIONS: &[(&str, Arity)] = &[
     ("--depth", Arity::Value),
     ("--include", Arity::Value),
     ("--exclude", Arity::Value),
+    ("--exclude-dir", Arity::Value),
     ("--not", Arity::Value),
     ("--plain", Arity::Flag),
     ("--width", Arity::Value),
@@ -99,6 +108,7 @@ const SEARCH: &[&str] = &[
     "-R",
     "-E",
     "-H",
+    "-I",
     "-v",
     "-l",
     "-c",
@@ -113,6 +123,7 @@ const SEARCH: &[&str] = &[
     "--budget",
     "--include",
     "--exclude",
+    "--exclude-dir",
     "--not",
     "--plain",
     "--width",
@@ -124,9 +135,10 @@ const CALLERS: &[&str] = &[
     "--width",
     "--include",
     "--exclude",
+    "--exclude-dir",
 ];
-const DEF: &[&str] = &["--include", "--exclude"];
-const WALKING: &[&str] = &["--budget", "--include", "--exclude"];
+const DEF: &[&str] = &["--include", "--exclude", "--exclude-dir"];
+const WALKING: &[&str] = &["--budget", "--include", "--exclude", "--exclude-dir"];
 const OUTLINE: &[&str] = &["--budget"];
 
 /// The command words, each with its name in messages and its options.
@@ -175,6 +187,7 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
     // Each option with its value, in the order given.
     let mut given: Vec<(String, Option<String>)> = Vec::new();
     let mut args: Vec<String> = Vec::new();
+    let mut before_first_e: Option<usize> = None;
     let mut rest = false;
     while let Some(a) = it.next() {
         if rest || a == "-" || !a.starts_with('-') {
@@ -227,6 +240,9 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
                     } else {
                         attached
                     };
+                    if opt == "-e" && before_first_e.is_none() {
+                        before_first_e = Some(args.len());
+                    }
                     group.push((opt, Some(v)));
                     break;
                 }
@@ -241,6 +257,7 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
         cmd,
         args,
         patterns: vec![],
+        before_first_e,
         kinds: None,
         ignore_case: false,
         word: false,
@@ -256,13 +273,14 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
         before: None,
         filter: Filter::default(),
         not: vec![],
+        not_notes: vec![],
         invert: false,
         files_only: false,
         plain: false,
         width: None,
     };
     let (mut a_opt, mut b_opt, mut c_opt) = (None, None, None);
-    let (mut include, mut exclude) = (Vec::new(), Vec::new());
+    let (mut include, mut exclude, mut exclude_dir) = (Vec::new(), Vec::new(), Vec::new());
     for (opt, v) in given {
         let v = v.unwrap_or_default();
         match opt.as_str() {
@@ -278,7 +296,7 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
             "-w" => o.word = true,
             "-F" => o.fixed = true,
             // What gx already does (spec 0004, section B).
-            "-n" | "-r" | "-R" | "-E" | "-H" => {}
+            "-n" | "-r" | "-R" | "-E" | "-H" | "-I" => {}
             "-v" => o.invert = true,
             "-l" | "-c" => o.files_only = true,
             "-A" => a_opt = Some(number(&opt, &v)?),
@@ -300,12 +318,12 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
             "--budget" => o.budget = Some(v.parse().map_err(|_| format!("bad budget: {v}"))?),
             "--include" => include.push(v),
             "--exclude" => exclude.push(v),
-            "--not" => o.not.push(
-                RegexBuilder::new(&v)
-                    .multi_line(true)
-                    .build()
-                    .map_err(|e| format!("bad regex for --not: {e}"))?,
-            ),
+            "--exclude-dir" => exclude_dir.push(v),
+            "--not" => {
+                let (re, note) = read_not(&v);
+                o.not.push(re);
+                o.not_notes.extend(note);
+            }
             "--plain" => o.plain = true,
             "--width" => o.width = Some(number(&opt, &v)?),
             _ => unreachable!("every option of the table is handled"),
@@ -314,7 +332,7 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
     // `-A` and `-B` win over `-C`, whatever their order.
     o.after = a_opt.or(c_opt);
     o.before = b_opt.or(c_opt);
-    o.filter = Filter::new(&include, &exclude)?;
+    o.filter = Filter::new(&include, &exclude, &exclude_dir)?;
     if o.plain {
         for (set, opt) in [
             (o.kinds.is_some(), "-k"),
@@ -329,23 +347,4 @@ pub fn parse_args(args: Vec<String>) -> Result<Opts, String> {
         }
     }
     Ok(o)
-}
-
-pub fn build_regex(p: &str, o: &Opts) -> Result<Regex, String> {
-    let mut pat = if o.fixed {
-        regex::escape(p)
-    } else {
-        p.to_string()
-    };
-    if o.word {
-        pat = format!(r"\b(?:{pat})\b");
-    }
-    if o.ignore_case {
-        pat = format!("(?i){pat}");
-    }
-    // Multi-line mode: `^` and `$` match at every line start and end.
-    RegexBuilder::new(&pat)
-        .multi_line(true)
-        .build()
-        .map_err(|e| format!("bad regex: {e}"))
 }

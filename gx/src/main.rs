@@ -18,6 +18,7 @@ mod files;
 mod idents;
 mod opts;
 mod query;
+mod reading;
 mod render;
 mod symbols;
 
@@ -32,9 +33,12 @@ const HELP: &str = "\
 gx — search and read code, for AI agents
 
 SEARCH (any text file)                            gx search <regex> [path...]
-  -i  -w  -F  -e <regex>     as in grep; -n -r -E -H are accepted and do nothing
+  <regex> is an extended one: | is \"or\", \\( is a parenthesis. One that is not
+  valid, or finds nothing, is tried as grep's basic syntax (\\| is \"or\"), then
+  as a fixed string; a \"note:\" line says so.
+  -i  -w  -F  -e <regex>     as in grep; -n -r -E -H -I are accepted, do nothing
   -A <n>  -B <n>  -C <n>     lines of context after, before, around each hit
-  --include <glob>  --exclude <glob>     which files to look in (repeatable)
+  --include <glob>  --exclude <glob>  --exclude-dir <glob>     (repeatable)
   --not <regex>     drop hits whose line matches (replaces `| grep -v`)
   -v                lines that do not match
   -l                only the files, with their number of hits
@@ -61,13 +65,18 @@ OUTPUT
   break or continue). Hits are grouped by file and enclosing symbol. A search
   with at most 10 hit lines is printed in full. Headers say how many files were
   searched; \"not listed\" and \"budget reached\" lines say what was left out.
+  A \"note:\" line says that a pattern or a path was not read as typed.
   --budget <bytes>   default 6000; show: 12000; def and --plain: none
   Finding nothing is not an error: exit status is 0. Usage errors exit with 2.
 ";
 
-/// Runs one command: its standard output and what goes to standard error.
-/// In a batch, an unknown command is reported without the help text.
-fn run(args: Vec<String>, batch: bool) -> Result<(String, String), String> {
+/// What one command printed: standard output, standard error, and whether
+/// it failed (spec 0005, section B: none of the paths named exists).
+type Run = (String, String, bool);
+
+/// Runs one command. In a batch, an unknown command is reported without the
+/// help text.
+fn run(args: Vec<String>, batch: bool) -> Result<Run, String> {
     let o = parse_args(args).map_err(|e| {
         if !batch && e.starts_with("unknown command") {
             format!("{e}\n\n{HELP}")
@@ -75,19 +84,22 @@ fn run(args: Vec<String>, batch: bool) -> Result<(String, String), String> {
             e
         }
     })?;
-    let out = match o.cmd.as_str() {
-        "search" | "s" => return search::cmd_search(&o),
-        "callers" => callers::cmd_callers(&o),
-        "def" => def::cmd_def(&o),
-        "impls" => impls::cmd_impls(&o),
-        "matches" => matches::cmd_matches(&o),
-        "outline" => outline::cmd_outline(&o),
-        "show" => show::cmd_show(&o),
-        "files" => list::cmd_files(&o),
-        "help" | "-h" | "--help" => Ok(HELP.to_string()),
+    let (out, failed) = match o.cmd.as_str() {
+        "search" | "s" => {
+            let r = search::cmd_search(&o)?;
+            return Ok((r.out, r.err, r.failed));
+        }
+        "callers" => callers::cmd_callers(&o)?,
+        "def" => (def::cmd_def(&o)?, false),
+        "impls" => impls::cmd_impls(&o)?,
+        "matches" => matches::cmd_matches(&o)?,
+        "outline" => (outline::cmd_outline(&o)?, false),
+        "show" => (show::cmd_show(&o)?, false),
+        "files" => list::cmd_files(&o)?,
+        "help" | "-h" | "--help" => (HELP.to_string(), false),
         other => unreachable!("parse_args accepts only commands, not {other}"),
-    }?;
-    Ok((out, String::new()))
+    };
+    Ok((out, String::new(), failed))
 }
 
 /// Writes `s` to standard output. When standard output is closed (`gx … |
@@ -107,10 +119,14 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !args.iter().any(|a| a == "+") {
         return match run(args, false) {
-            Ok((s, err)) => {
+            Ok((s, err, failed)) => {
                 emit(&s);
                 eprint!("{err}");
-                ExitCode::SUCCESS
+                if failed {
+                    ExitCode::from(2)
+                } else {
+                    ExitCode::SUCCESS
+                }
             }
             Err(e) => {
                 eprintln!("gx: {e}");
@@ -121,11 +137,16 @@ fn main() -> ExitCode {
     // A batch: segments separated by a standalone `+`, each run as its own
     // invocation; errors go to standard output and the next segment runs.
     // A segment whose first word is not a command runs with the command
-    // word of the segment before it (spec 0003, section C).
+    // word of the segment before it (spec 0003, section C). A segment
+    // whose first word is `gx` and whose second word is a command is read
+    // without its first word (spec 0005, section D).
     let mut code = 0u8;
     let mut prev: Option<String> = None;
     for seg in args.split(|a| a == "+") {
         let mut seg = seg.to_vec();
+        if seg.len() >= 2 && seg[0] == "gx" && is_command(&seg[1]) {
+            seg.remove(0);
+        }
         if let (Some(first), Some(cmd)) = (seg.first(), &prev) {
             if !is_command(first) {
                 seg.insert(0, cmd.clone());
@@ -134,9 +155,12 @@ fn main() -> ExitCode {
         prev = seg.first().cloned();
         emit(&format!("=== {}\n", seg.join(" ")));
         match run(seg, true) {
-            Ok((s, err)) => {
+            Ok((s, err, failed)) => {
                 emit(&s);
                 eprint!("{err}");
+                if failed {
+                    code = code.max(2);
+                }
             }
             Err(e) => {
                 emit(&format!("gx: {e}\n"));

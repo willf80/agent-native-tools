@@ -1,0 +1,7 @@
+trait Shape  shapes.rs:1-3
+  required: area
+  provided: (none)
+1 impls of Shape (1 production, 0 test) · searched 1 Rust files
+note: no such file or directory: nosuch
+  shapes.rs:7-11  impl Shape for Square
+      defines: area

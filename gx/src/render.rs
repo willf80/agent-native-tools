@@ -34,3 +34,21 @@ pub fn cut(s: &str, width: usize) -> String {
 
 /// The width of rows when `--width` is not given.
 pub const WIDTH: usize = 240;
+
+/// The `note:` lines of `notes` (spec 0005), one per note.
+pub fn note_lines(notes: &[String]) -> String {
+    notes.iter().map(|n| format!("note: {n}\n")).collect()
+}
+
+/// The same notes for standard error, with `gx: ` before each.
+pub fn note_lines_stderr(notes: &[String]) -> String {
+    notes.iter().map(|n| format!("gx: note: {n}\n")).collect()
+}
+
+/// The notes of the paths of `missing` (spec 0005, section B).
+pub fn missing_notes(missing: &[String]) -> Vec<String> {
+    missing
+        .iter()
+        .map(|p| format!("no such file or directory: {p}"))
+        .collect()
+}

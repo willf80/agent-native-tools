@@ -1,0 +1,5 @@
+/open/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files · 1 lines dropped by --not
+note: --not path): not a valid regular expression; read as grep's basic syntax (\| is "or"; ( ) { } | + ? are plain characters)
+log.txt
+  (top level)
+        2  text    open path failed

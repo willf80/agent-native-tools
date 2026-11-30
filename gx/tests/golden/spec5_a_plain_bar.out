@@ -1,0 +1,5 @@
+/a\|b/ — 1 lines in 1 files [text 1] (in test/example code: 0) · searched 3 files
+note: \| is a plain bar here; "or" is written |
+log.txt
+  (top level)
+        4  text    a|b is a pipe

@@ -1,0 +1,4 @@
+shapes.rs  (11 lines; items that touch lines 4-8)
+      5-5     struct Square
+      7-11    impl Shape for Square
+      8-10      fn area

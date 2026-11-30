@@ -6,9 +6,9 @@ use std::fmt::Write as _;
 use regex::Regex;
 use tree_sitter::Node;
 
-use crate::files::load_rust;
+use crate::files::{load_rust, missing};
 use crate::opts::Opts;
-use crate::render::{clip, one_line, text};
+use crate::render::{clip, missing_notes, note_lines, one_line, text};
 use crate::symbols::{base_name, innermost, walk_nodes};
 
 /// Whether `n` lies inside an `impl` block whose type is the enum `name`
@@ -28,9 +28,13 @@ fn in_impl_of(n: Node, src: &[u8], name: &str) -> bool {
     false
 }
 
-pub fn cmd_matches(o: &Opts) -> Result<String, String> {
+/// Runs `matches`: its output, and whether none of the paths named exists
+/// (spec 0005, section B).
+pub fn cmd_matches(o: &Opts) -> Result<(String, bool), String> {
     let name = o.args.first().ok_or("matches needs an enum name")?.clone();
     let mut paths: Vec<String> = o.args[1..].to_vec();
+    let gone = missing(&paths);
+    let failed = !paths.is_empty() && gone.len() == paths.len();
     if paths.is_empty() {
         paths.push(".".into());
     }
@@ -177,6 +181,7 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
         count(2),
         files.len()
     );
+    out.push_str(&note_lines(&missing_notes(&gone)));
     let mut left = 0;
     for (_, _, _, row) in &rows {
         if out.len() + row.len() > budget {
@@ -195,5 +200,5 @@ pub fn cmd_matches(o: &Opts) -> Result<String, String> {
         out,
         "note: syntactic check; variants brought in by `use {name}::*` are not seen"
     );
-    Ok(out)
+    Ok((out, failed))
 }

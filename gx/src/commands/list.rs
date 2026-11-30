@@ -3,8 +3,9 @@
 
 use std::fmt::Write as _;
 
-use crate::files::{display, read, walk};
+use crate::files::{display, missing, read, walk};
 use crate::opts::Opts;
+use crate::render::{missing_notes, note_lines};
 
 /// `1 file`, `2 files`, `0 files`.
 fn count(n: usize, one: &str) -> String {
@@ -15,8 +16,12 @@ fn count(n: usize, one: &str) -> String {
     }
 }
 
-pub fn cmd_files(o: &Opts) -> Result<String, String> {
+/// Runs `files`: its output, and whether none of the paths named exists
+/// (spec 0005, section B).
+pub fn cmd_files(o: &Opts) -> Result<(String, bool), String> {
     let mut paths = o.args.clone();
+    let gone = missing(&paths);
+    let failed = !paths.is_empty() && gone.len() == paths.len();
     if paths.is_empty() {
         paths.push(".".into());
     }
@@ -35,6 +40,7 @@ pub fn cmd_files(o: &Opts) -> Result<String, String> {
         rows.push(format!("{n:>7}  {}\n", display(&f)));
     }
     let mut out = format!("{}, {}\n", count(rows.len(), "file"), count(lines, "line"));
+    out.push_str(&note_lines(&missing_notes(&gone)));
     let mut left = 0;
     for r in &rows {
         if left > 0 || out.len() + r.len() > budget {
@@ -49,5 +55,5 @@ pub fn cmd_files(o: &Opts) -> Result<String, String> {
             "budget reached, {left} files not shown: narrow with a path or --include, or raise --budget"
         );
     }
-    Ok(out)
+    Ok((out, failed))
 }
