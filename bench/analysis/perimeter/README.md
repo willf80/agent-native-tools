@@ -11,9 +11,19 @@ Scripts behind [spec 0005](../../../docs/specs/0005-no-silent-misreading.md). Th
 
 The repositories are expected under `/home/claude/bench/src/` at the commits named in the results (helix `1a3fdfd`, nushell `85a3d9a`, zed `a36d485`).
 
-## Results with the build of spec 0004
+## Results
 
-**Given grep's own command lines, `gx` returns grep's lines in 46 % of cases** (161 of 350 distinct invocations). It finds fewer in 42 % and refuses in 12 %. Nearly all of it is one cause, the pattern syntax:
+**Given grep's own command lines, what does `gx` return?** 350 distinct invocations.
+
+| Build | Same lines as grep | Fewer | Refused | More |
+|---|---|---|---|---|
+| spec 0004 | 156 (44.6 %) | 151 | 41 | 2 |
+| spec 0004, with the reading rules of spec 0005 applied from outside (`--proto`) | 347 (99.1 %) | 0 | 1 | 2 |
+| spec 0005 | 350 (100 %) | 0 | 0 | 0 |
+
+A first version of the script did not expand wildcards in paths (`src/*.rs`), as the subjects' shell had done; it reported 46.0 % for the build of spec 0004. The table is the corrected one.
+
+With the build of spec 0004, nearly all of the gap is one cause, the pattern syntax:
 
 | Written in a pattern | To grep, without `-E` (329 patterns) | To grep, with `-E` (28) | To `gx search` (217) |
 |---|---|---|---|
@@ -22,7 +32,7 @@ The repositories are expected under `/home/claude/bench/src/` at the commits nam
 | a bare `(` | 45, a parenthesis | 3, a group | 14, a group in 13 |
 | `\(` | 1 | 1 | 18, a parenthesis |
 
-The subjects write grep's basic syntax to grep and extended syntax to `gx`, without being told to. So the 46 % says what would happen if `gx` were put in grep's place unannounced, and little about an agent that calls `gx` by name: of 217 patterns written to `gx`, two used `\|` for "or" (both got an empty answer and no warning) and one used a bare `(` as a parenthesis (refused).
+The subjects write grep's basic syntax to grep and extended syntax to `gx`, without being told to. So the 44.6 % says what would happen if `gx` were put in grep's place unannounced, and little about an agent that calls `gx` by name: of 217 patterns written to `gx`, two used `\|` for "or" (both got an empty answer and no warning) and one used a bare `(` as a parenthesis (refused).
 
 **What subjects who called `gx` by name ran into** (311 distinct commands, 561 parts, 189 searches):
 
@@ -37,4 +47,4 @@ The subjects write grep's basic syntax to grep and extended syntax to `gx`, with
 
 And one thing nobody typed by mistake but which the replay showed: **a path that does not exist is ignored in silence** by every command. `gx search call_status nosuchdir` answers `0 lines in 0 files … searched 0 files`, exit status 0.
 
-**The reading rules of spec 0005, tried before being built** (`dropin.py --proto`): 347 of 350 invocations (99.1 %) then return grep's lines: 161 read as extended, 185 as basic, 1 as a fixed string. The three left are an option (`-I` with `--exclude-dir`) and an empty pattern, for which `gx` reports one line too many after a final newline.
+The figures of this second table are those of the build of spec 0004. With the build of spec 0005 the same 311 commands end in two error messages, both for an option the command does not take.

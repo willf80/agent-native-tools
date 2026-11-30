@@ -1,6 +1,6 @@
 # 0005 — No silent misreading
 
-- Status: ready
+- Status: implemented
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-30
 
@@ -466,3 +466,21 @@ Limits I noticed:
 - **Backslashes in brackets.** Bracket expressions are copied unchanged, as rule 1 says, but the `regex` crate reads `\` inside them as an escape where grep reads a plain `\`: `[\]` is valid for grep and not for either regular reading here (it ends as a fixed string).
 - **Back-references.** `(a)\1` is valid in no regular reading and is read as a fixed string, with the note, as the out-of-scope section says.
 - **The help still says "Finding nothing is not an error: exit status is 0"**, which holds; the exit status 2 when no named path exists is documented in `gx/README.md` only, since the help text is fixed by section F.
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-30. `cargo fmt --check`, the release build and the 148 tests pass with no warning and nothing ignored. The twenty examples that are plain commands were reproduced byte for byte outside the implementer's tests; standard error, the exit status and a batch with a missing path were run by hand. The spec did not contradict itself.
+
+**Rulings.** The nine points are accepted as implemented and become the specified behaviour.
+
+**The acceptance measure.** Given unchanged the 350 grep invocations of the runs, this build returns grep's lines for all 350 (`bench/analysis/perimeter/dropin.py`). Run again on this build, the 311 commands the subjects had typed to `gx` end in two error messages, both naming an option the command does not take.
+
+**A correction to the Evidence section.** The script that produced its figures gave paths such as `crates/x/src/*.rs` to both tools without expanding the wildcard, as the subjects' shell had done; both then found nothing and the case counted as "same lines". With the wildcards expanded, the build of spec 0004 returns grep's lines in 44.6 % of cases (156 of 350), not 46 %; it finds fewer in 43.1 % and refuses in 11.7 %. The prediction of the prototype is unchanged at 99.1 % (347). The flaw was found because this spec made a missing path visible: the new build reported `no such file or directory` where the old one said nothing.
+
+**The limits the implementer noted.**
+
+- The sentence of section A, "a search that finds something as written costs nothing more", is wrong as to the mechanism: deciding that the first reading matches is a pass of its own, which stops at the first file with a match. Measured on zed (1.9 million lines), three searches take the same time as before within 7 %.
+- `^*`, and a backslash inside a bracket expression, are read otherwise than grep reads them. No subject typed either. Recorded as gaps.
+- The exit status 2 for paths that all miss is not in the help text. It falls under its last line, "Usage errors exit with 2".
+
+**Seen while measuring, not part of this spec.** A search with thousands of hits is slow in the default output: `gx search 'impl .* for'` on zed takes 7 s, against 0.2 s with `--plain`, because every file with a hit is parsed to classify the hits, whatever the budget lets through. It belongs to the optimisation step. And five batch parts of the runs were a bare `path:A-B` with no command; they could be read as `show`.

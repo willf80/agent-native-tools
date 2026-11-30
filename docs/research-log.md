@@ -578,6 +578,24 @@ Three of these are the same defect: `gx` read something otherwise than it was me
 
 **Next.** [Spec 0005](specs/0005-no-silent-misreading.md), then structure for TypeScript and C#, then a comparison on a repository that is not Rust.
 
+## 2026-11-30 — Spec 0005 built: grep's command lines give grep's lines, and a correction
+
+[Spec 0005](specs/0005-no-silent-misreading.md) is implemented and merged (148 tests). A pattern is read as an extended regular expression; if that is not valid or finds nothing, as grep's basic syntax, then as a fixed string, and a `note:` line says which reading was used. A path that does not exist is named. A pattern typed before `-e` is a pattern. The word `gx` after `+` is dropped.
+
+| Given the 350 grep invocations of the runs, unchanged | Same lines as grep |
+|---|---|
+| Build of spec 0004 | 156 (44.6 %) |
+| Prediction, rules applied from outside the tool | 347 (99.1 %) |
+| Build of spec 0005 | 350 (100 %) |
+
+**Correction.** The entry above gives 46 % for the first line. The script passed paths such as `src/*.rs` to both tools without expanding the wildcard; both found nothing, and the case counted as agreement. The corrected figure is 44.6 %. The new build exposed the flaw itself: where the old one answered `0 lines` for a path that does not exist, the new one said `no such file or directory`, and the measure showed twelve "refusals" that were the script's doing. The defect this spec removes had hidden a defect in the instrument that measured it.
+
+**What agents who call `gx` by name now get.** Their 311 commands, run again: two error messages, both for an option a command does not take. The six searches that lost their first pattern now search for it; the two `\|` patterns are read as "or" and say so.
+
+**Not the same thing as proof.** The 100 % is on the command lines the rules were designed from. It says the perimeter is covered for what these agents typed on these three repositories; new habits will show on the next run, which is on other languages and has not been looked at.
+
+**Seen on the way.** With thousands of hits the default output is slow (7 s on zed for `impl .* for`, against 0.2 s with `--plain`): every file with a hit is parsed, whatever the budget prints. That is for the optimisation step, after structure for TypeScript and C# and a comparison on a repository that is not Rust.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.

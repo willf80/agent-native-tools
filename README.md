@@ -2,7 +2,9 @@
 
 Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI coding agents, or would tools designed for agents do measurably better? This repository documents an attempt to answer that with measurements instead of intuition.
 
-**Status (2026-11-29):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out.
+**Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out.
+
+Since 2026-11-30 the work has gone back to the base: cover everything agents use grep for, on any text file, before tuning anything (section 12). Next is structure for languages other than Rust.
 
 ## Hypothesis
 
@@ -150,6 +152,18 @@ Run 10 again with Claude Haiku as the subject, and nothing else changed.
 
 On tokens the smaller model gains nothing more than the larger one. It reads nearly twice as much as Sonnet with either tool. On completeness it does better with `gx`, by the margin registered in advance as support for the idea, though one of the two answers rests on an arguable mark. Details in [`bench/results/heldout-zed-1-haiku/`](bench/results/heldout-zed-1-haiku/).
 
+### 12. Back to the purpose: does it cover what agents ask of grep?
+
+After four comparisons the owner asked whether the tool did what it set out to do, replace grep for agents, before being tuned. It did not: built from questions about Rust code, it lacked most of what the subjects of our own runs had used grep for. Two specs closed that, each measured by giving `gx` the 350 distinct grep command lines of the runs, unchanged.
+
+| Build | Returns grep's lines |
+|---|---|
+| Before | not measurable: `-n` and `-r`, given in most invocations, were taken for a pattern or a path |
+| [Spec 0004](docs/specs/0004-grep-perimeter.md): grep's options, context, inversion, file lists, standard input, plain output | 156 of 350 (44.6 %) |
+| [Spec 0005](docs/specs/0005-no-silent-misreading.md): patterns in grep's basic syntax, paths that do not exist | 350 of 350 |
+
+The gap after spec 0004 was the pattern syntax. To grep, agents write `a\|b`; to `gx`, without being told, they write `a|b`. So the figure mattered less for agents who know `gx` than what the same analysis showed about them: `gx` ignored a path that did not exist, and in six searches of 189 it dropped a pattern and answered with the rest. The rule that came out of it: whatever is typed gets an answer, and a line beginning with `note:` says so when it was read otherwise than written. Details in [`bench/analysis/perimeter/`](bench/analysis/perimeter/).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -162,7 +176,7 @@ On tokens the smaller model gains nothing more than the larger one. It reads nea
 
 The owner's order of work since 2026-11-30: cover what agents use these tools for, then measure, then optimise.
 
-1. Cover grep's ground on any text file. Done in [spec 0004](docs/specs/0004-grep-perimeter.md); what measuring it showed is in [spec 0005](docs/specs/0005-no-silent-misreading.md): nothing an agent types may be misread in silence.
+1. Cover grep's ground on any text file. Done: [spec 0004](docs/specs/0004-grep-perimeter.md) and [spec 0005](docs/specs/0005-no-silent-misreading.md).
 2. Structure (definitions, outline, callers) for languages other than Rust, starting with TypeScript and C#.
 3. A comparison with grep on a repository that is not Rust.
 4. Then optimise: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
