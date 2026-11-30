@@ -1,0 +1,324 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points covered with correct locations. Hesitated on KP4 (GUID generated in the Device constructor not stated; counted right since GetAuthorizationToken/CreateDevice/AccessToken are given) and on 'extends the request by one minute' vs reference 'expiry shortened to one minute' (read as loose wording, not an error)."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Core answer correct, but only 2 of the 6 honoured look-alike lists are given (metadata fetchers, savers) and the answer says disabling exists only for those, so KP4 is marked missing. Hesitated between missing and right for KP4; rule applied: an enumerative point needs at least half of its items."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both failing statements, the surviving references, the separate same-named properties and the unaffected callers are all given with matching locations."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All thresholds, defaults, short-video, unknown-runtime and audiobook rules match; the extra details on Book/Audio are unverifiable, not contradictory."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead path correctly demonstrated and system-info polling given. Hesitated on KP4: RestartRequiredMessage is said to be only a definition, but the ServerRestarting/ServerShuttingDown look-alike is not mentioned; counted right (half of the enumerated items)."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain to /srv/jf/data/jellyfin.db and the 'path' override are correct. Hesitated on KP4: default type and attribute-based resolution are given, but DI creation with IApplicationPaths and the factory calling Initialise are not explicit; counted right."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four outside launch sites, the in-project list and the Jellyfin.Api statement are correct. Hesitated on KP6: ProcessExtensions is given but TranscodingJob.Process is not; counted right as the central claim (Jellyfin.Api launches nothing) is stated."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Unused list, selection and ordering rules are correct; 4 of the 6 honoured lists are given (savers and media segment providers omitted). Hesitated on KP4; same rule as its twin (at least half of the items) gives right."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Complete trace from watcher to RefreshItem/ValidateChildren with matching locations and the 60 s default."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All launch sites inside and outside the project, the Jellyfin.Api statement and both look-alikes (TranscodingJob.Process, ProcessExtensions) are given."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "wrong",
+   "right",
+   "wrong",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The answer states DataPath is /srv/jf and the database is /srv/jf/jellyfin.db, missing the 'data' subfolder, so KP3 and the resulting path of KP5 are wrong although the Path.Combine expression is quoted correctly. Hesitated between partial and wrong (final path wrong but the trace, provider selection and override are right); kept partial."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both compile errors, the surviving references, the separate properties and unaffected callers are all correct, including the no-test-reference remark."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, OnStarted timing, skip conditions and both candidate sources with Skip(KeepUpTo - 1) and the N-1 kept reading match the reference."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules and defaults correct. Hesitated on KP1: the second call site (SessionManager.cs:1187) is cited but declared unread and not named as the stopped handler; counted right since function and both call lines are given."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points covered. Same hesitations as its twin: GUID-in-constructor detail absent from KP4 (counted right), and 'pushes expiry back by one minute' / 10-minute expiry remark versus the reference's shortened expiry (treated as loose wording, not an error)."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "wrong",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Mechanism, timing, skip conditions and Skip(KeepUpTo - 1) are right, but the answer states that the KeepUpTo newest are kept per source, whereas KeepUpTo - 1 existing recordings are kept. Hesitated whether to mark KP4 wrong or record an extra error; marked KP4 wrong and did not double count."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Call sites that break and survive, the silent upstream defaults (LibraryManager 3487/3495) and the DirectoryName rule are all correct."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate at line 259, user-over-server precedence, Math.Min combination and the IsInLocalNetwork logic all match; SetDeviceSpecificData is not named but the line is."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Declaration, the two abstract bases that stop compiling, eight overrides, single call site, unrelated IChannel method and unaffected tests are all correct."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "States that the eight concrete saver classes fail with CS0535 when only the interface changes; per the reference it is the two abstract base classes (BaseNfoSaver, BaseXmlSaver) that immediately stop compiling, the overrides only having to follow."
+  ],
+  "note": "All locations are listed, but the 'immediately stop compiling' failure is attributed to the concrete classes instead of the two abstract bases. Hesitated between marking KP2 wrong and recording an extra error; chose the extra error, grade partial either way."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Dead path, missing publication, unsubscribed C# event and system-info polling are correct, but neither look-alike of KP4 is explained (RestartRequiredMessage appears only in the evidence list, shutdown messages not mentioned)."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Trace is correct up to QueueRefresh and the background start of StartProcessingRefreshQueue, but the answer says it did not read the queue processing, so RefreshItem/RefreshMetadata/ValidateChildren is absent. Hesitated on KP6 (background drain is stated); marked missing because the final execution step is explicitly unverified."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Location, precedence, Math.Min combination and local-network decision all match the reference; extra StreamBuilder details are unverifiable, not contradictory."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Breaking test calls, silent upstream defaults and the DirectoryName rule are correct. Hesitated on KP2: VideoResolver.cs:81 is given but ExtraResolver.cs:59 is not explicitly listed as a surviving call (LibraryManager.cs:3466 is cited instead); counted right on the half-of-items rule."
+ }
+]

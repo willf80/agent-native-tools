@@ -775,10 +775,22 @@ By the criteria both corpora count against `gx`: on angular for a cost 3 % highe
 
 **Not controlled.** Twelve questions by one author: three passes say how stable the difference is on these questions, not whether it holds on others. A difference of 3 in 36 is small; the rule can be met by chance, and by how often is not known. The grep subject that put two wrapper commands in one call shows that calls and commands can part; both are reported.
 
+## 2026-11-30 — Three passes on jellyfin: `gx` loses answers there
+
+The run registered above was made: 78 subjects on Claude Haiku, three blind graders. Over the 36 question-passes `gx` has 25 exact answers and grep 30; per pass 9 against 10, 9 against 9, 7 against 11. By the rule fixed before the run (three fewer or more, no pass ahead) `gx` **loses answers on this corpus**. It makes 13 % fewer calls (189 against 217), under the 15 % the rule asked to say it makes fewer; its cost that counts calls is 1.11 times lower on the 20 question-passes exact in both.
+
+**Against the prediction.** The lead expected a smaller loss (2 to 4) and a larger saving in calls (20 to 30 %). Both are off in the direction that is worse for `gx`: the tokens are the same in the two conditions (788,447 and 789,871), so the answers are not being lost for a cost that falls much.
+
+**What is lost** (a reading of the graders' notes and the logs by the lead, not blind). Of the ten question-passes where grep is exact and `gx` is not, five lack something that a search or a read would have given (the callers of a function, twice; a path defined in a file never opened; four lists of six; the end of a chain), and five are slips on code that was read. Of grep's five losses the other way, one is of the first kind. The difference between the conditions is there: five against one. In seven of the ten the `gx` subject made fewer calls than its grep counterpart. This is consistent with `gx` subjects stopping before a check that grep subjects make; ten cases do not establish it.
+
+**What weakens it.** Three of the ten rest on marks their grader hesitated over, two of them where the grep answer to the same question got the lenient reading. Read the other way the difference is two or three and the rule is at its edge. And angular shows the opposite on the same day (12 against 10 for `gx`): this is one corpus and twelve questions by one author.
+
+**Where this leaves the tool.** Four runs on jellyfin with this model now agree in direction. The hypothesis worth testing next is narrow: that `gx`'s answers look complete sooner (a symbol's definition and its hits in one reply) and so its subjects skip a check, such as listing the callers, that grep's subjects stumble on while searching. Nothing is built or changed on that until the owner decides. Result page: [three passes](../bench/results/heldout-jellyfin-1-haiku-passes/README.md).
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
 - At what repository size does grep start to fail: truncated output, wrong answers, many more calls?
 - Does a smaller model benefit more from structured output than a larger one?
-- On jellyfin, with Claude Haiku, `gx` has had fewer calls and fewer exact answers than grep in three runs of three. Do its subjects stop too early there? Several passes per question would say.
+- On jellyfin, with Claude Haiku, `gx` loses exact answers to grep (25 against 30 over three passes). Is it that its subjects skip a check, and would the same show on another C# repository or with other questions?
 - How much of the fixed cost is specific to this harness? With a lean agent prompt, search would be a larger share of the total.

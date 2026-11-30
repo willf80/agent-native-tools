@@ -1,0 +1,174 @@
+[
+ {
+  "label": "R01",
+  "key_points": ["right", "right", "right", "missing", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Core conclusion, the dead consumer chain, the unsubscribed C# event and the system-info polling are all given. The look-alikes named by the reference (RestartRequiredMessage schema class, ServerRestarting/ServerShuttingDown at shutdown) are not mentioned at all; the answer discusses other messages instead."
+ },
+ {
+  "label": "R02",
+  "key_points": ["right", "right", "right", "right", "right", "missing"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The chain is correct up to BaseItem.ChangedExternally -> QueueRefresh(High), but the answer stops there: it only says the refresh is queued asynchronously and never describes the background drain (StartProcessingRefreshQueue), RefreshItem, RefreshMetadata or ValidateChildren."
+ },
+ {
+  "label": "R03",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both compile errors, the compiling references and the unchanged same-named properties are given with the right locations. Slight hesitation on key point 5: only the two EncodingHelper callers are cited and tests are not mentioned, but the central claim (callers unaffected because the int return type is unchanged) is stated, so I marked it right."
+ },
+ {
+  "label": "R04",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules, thresholds, defaults and locations match the reference. Additional remarks (short audiobooks, Book items, stop without position) are unverifiable against the reference and do not contradict it."
+ },
+ {
+  "label": "R05",
+  "key_points": ["right", "right", "right", "right", "missing"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The two compile errors, the compiling references and the unchanged same-named properties are all correct. Hesitation on key point 5: the answer states that no test references the property but never says anything about the callers of GetNumberOfThreads being unaffected, which is the lead claim of that point, so I marked it missing."
+ },
+ {
+  "label": "R06",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [
+   "The headline states five production launch sites outside MediaBrowser.MediaEncoding, four of them running ffmpeg/ffprobe plus one user script; the reference has four sites (three ffmpeg/ffprobe plus the post-processor), and the answer's own numbered list contains only four."
+  ],
+  "note": "Every site, project and what it runs is correctly listed, and Jellyfin.Api is correctly cleared. Hesitated twice: I counted the uncorrected 'five places' headline as an extra error (strict reading, since the list does not explicitly correct it), and I marked key point 6 right although the look-alikes cited are different from the reference's (TranscodingJob.Process and ProcessExtensions are not named), because the lead claim about Jellyfin.Api is given. In-project line numbers point to the Start() calls rather than the creation lines, which I accepted."
+ },
+ {
+  "label": "R07",
+  "key_points": ["right", "wrong", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The full list of places to change (declaration, two abstract bases, eight overrides, single call site, unrelated IChannel method, tests untouched) is correct. But the answer states that the two abstract base classes 'compile as is' and that the eight concrete classes are the ones failing with CS0535, the opposite of the reference, which says BaseNfoSaver and BaseXmlSaver stop compiling immediately."
+ },
+ {
+  "label": "R08",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Conclusion, dead consumer chain, unsubscribed event and system-info polling are all correct with locations. Hesitated on key point 4: RestartRequiredMessage is identified as a class that is never instantiated, but the shutdown messages ServerRestarting/ServerShuttingDown are not mentioned; I applied the lenient reading (lead look-alike given, nothing contradicted) and marked it right."
+ },
+ {
+  "label": "R09",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The two failing test call sites, the three compiling ones, the cascading defaults up to LibraryManager 3487/3495 and the DirectoryName rule are all given with matching locations. Extra callers cited (BaseVideoResolver, LibraryManager 3466) are unverifiable and not contradictory."
+ },
+ {
+  "label": "R10",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate/SetDeviceSpecificData, user-over-server precedence, Math.Min combination and the IsInLocalNetwork/CheckIfLanAndNotExcluded logic all match. Line range for CheckIfLanAndNotExcluded differs slightly and some extra details (TrustAllIPv6Interfaces never assigned) are unverifiable."
+ },
+ {
+  "label": "R11",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six points are stated with the right method, line ranges and default values; additional remarks about Book items are unverifiable and do not contradict the reference."
+ },
+ {
+  "label": "R12",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Location, precedence, combination with the client bitrate and the locality test all match the reference, including the three callers of SetDeviceSpecificData and the fallback subnets."
+ },
+ {
+  "label": "R13",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The whole Quick Connect flow matches: Initiate/TryConnect and in-memory _currentRequests, Authorize with [Authorize], AuthenticateDirect without password, GetAuthorizationToken/CreateDevice, _authorizedSecrets, AuthenticateWithQuickConnect. The GUID generation in the Device constructor is not mentioned but the token creation site is given, so key point 4 is marked right."
+ },
+ {
+  "label": "R14",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All steps and locations match the reference. Mild hesitation on the wording 'extends its lifetime by one minute' for line 152 (the reference says the expiry is shortened to one minute); I read it as describing the same assignment and did not count it as an error. Device-constructor GUID is not mentioned, key point 4 still right on its central claim."
+ },
+ {
+  "label": "R15",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The list is correctly said to be never read, provider selection and ordering are right. Hesitated on key point 4: only remote metadata fetchers, image fetchers and subtitle fetchers are listed (savers, media segment providers and lyric fetchers are omitted); I marked it right because the lead items and their locations are given and nothing contradicts the reference."
+ },
+ {
+  "label": "R16",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The chain from --datadir to /srv/jf/data/jellyfin.db, the fallbacks, provider selection and the 'path' override all match. The answer does not spell out that the provider is built through DI to receive IApplicationPaths, but the selection mechanism and Initialise call are given, so key point 4 is marked right."
+ },
+ {
+  "label": "R17",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step and location matches the reference, including the DI registration of the paths, the Jellyfin-SQLite default, DataSource at line 66 and the 'path' override. Extra details on log/config directories are unverifiable."
+ },
+ {
+  "label": "R18",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Four sites in three projects with what each runs, the nine in-project sites at the reference lines, Jellyfin.Api cleared, and look-alikes including ProcessExtensions.WaitForExitAsync and TranscodingJob all match."
+ },
+ {
+  "label": "R19",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [
+   "States that the N (KeepUpTo) most recent recordings are kept per source ('Les N plus récents sont gardés', 'Le nombre conservé est donc KeepUpTo par source'), whereas Skip(KeepUpTo - 1) keeps only the newest KeepUpTo - 1 existing recordings."
+  ],
+  "note": "Location, moment (OnStarted), skip conditions, both sources, sort keys and the Skip(KeepUpTo - 1) expression are all correct. Hesitated on how to record the wrong count of kept recordings: I kept key points 4 and 5 as right because the mechanism and code expression are given, and recorded the contradictory 'N are kept' conclusion as an extra error, which makes the grade partial either way."
+ },
+ {
+  "label": "R20",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All points match, including the explicit statement that the newest KeepUpTo - 1 are kept and the in-progress recording takes the N-th slot. Remaining remarks are declared unverified by the answer and do not contradict the reference."
+ },
+ {
+  "label": "R21",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The full chain is given through QueueRefresh, StartProcessingRefreshQueue in a background task and RefreshMetadata. Hesitated on key point 6 because ValidateChildren for folders is not mentioned; I marked it right since the queue drain and the refresh execution site are stated. A few line numbers are approximate."
+ },
+ {
+  "label": "R22",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Failing and compiling call sites, cascading defaults with LibraryManager 3487/3495, and the DirectoryName rule all match the reference. Extra callers (BaseVideoResolver, MovieResolver, MultiVersionTests) are unverifiable and not contradictory."
+ },
+ {
+  "label": "R23",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The unused list, the provider filtering and ordering, and the honoured lists (metadata fetchers, image fetchers, savers, subtitle fetchers, media segment providers) match; only DisabledLyricFetchers is omitted, which I did not consider enough to fail key point 4. The description of CanRefreshMetadata conditions is a little muddled but not contrary to the reference."
+ },
+ {
+  "label": "R24",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Declaration, the two abstract bases that do not compile without change, the eight overrides, the single call site, the unrelated IChannel method and the unaffected tests are all given. Slight hesitation on the phrase 'tests touched only indirectly', which the answer immediately clarifies as compiling without change."
+ }
+]

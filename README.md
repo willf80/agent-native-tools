@@ -259,6 +259,18 @@ In the run of section 20 `gx` made fewer calls than grep, and its cost passed th
 
 Not confirmed: by the criteria both corpora count against `gx`, angular on cost and jellyfin on answers. Over the 24 questions the exact answers are 21 each and `gx` makes 13 % fewer calls. The grep of macOS, which lacks some options of GNU's, cost grep no call: a rule registered for that case found none. Details: [angular](bench/results/heldout-angular-1-haiku-join-2/README.md), [jellyfin](bench/results/heldout-jellyfin-1-haiku-join-2/README.md).
 
+### 22. Three passes on jellyfin
+
+In every run on jellyfin with Claude Haiku, `gx` had made fewer calls than grep and had fewer exact answers, one pass each time. Chance, or the tool? The twelve questions were run three more times, with a rule fixed in advance: `gx` loses answers if it has at least three fewer over the 36 and is ahead in no pass.
+
+| | grep | `gx` |
+|---|---|---|
+| Exact answers of 36 | 30 | 25 |
+| Per pass | 10, 9, 11 | 9, 9, 7 |
+| Tool calls | 217 | 189 |
+
+By that rule `gx` loses answers on this corpus, for 13 % fewer calls and the same tokens. Half of the ten answers it loses lack something one more search would have given, against one of grep's five; three of the ten rest on marks a grader hesitated over. angular shows the opposite the same day. Details: [three passes](bench/results/heldout-jellyfin-1-haiku-passes/README.md).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.

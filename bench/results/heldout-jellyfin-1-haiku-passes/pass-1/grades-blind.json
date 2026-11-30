@@ -1,0 +1,328 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Core chain and the system-info fallback are correct, but the look-alikes (RestartRequiredMessage schema class, ServerRestarting/ServerShuttingDown at shutdown) are never discussed."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four points given with the right functions and files. DisabledMediaSegmentProviders is absent from the honoured lists; I treated the fourth point as right since the other five kinds are covered."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both failing statements, the three compiling references, the separate same-named properties and the unaffected callers are all stated."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full flow matches the reference. The GUID generated in the Device constructor is not stated, but GetAuthorizationToken/CreateDevice is, which I took as the central claim."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Chain, fallbacks, default provider key and the path override are correct. Hesitated on point 4: provider selection by key attribute is given but the DI creation that hands IApplicationPaths to the provider is not spelled out; lenient reading applied."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "States that the KeepUpTo most recent recordings are kept ('Nombre conservé : KeepUpTo éléments'); the reference says Skip(KeepUpTo - 1) keeps only the newest KeepUpTo - 1."
+  ],
+  "note": "Location, moment, skip conditions, both sources, sort order and the Skip(KeepUpTo - 1) expression are right, but the number kept is misread as KeepUpTo. Hesitated between marking points 4/5 wrong or recording one extra error; chose the extra error to avoid counting it twice."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate/SetDeviceSpecificData, user-over-server precedence, Math.Min combination and IsInLocalNetwork/CheckIfLanAndNotExcluded all match."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Whole chain matches. Hesitated on point 6: the queue processing and RefreshItem call are given but the answer says it did not read RefreshItem, so RefreshMetadata/ValidateChildren is not stated; lenient reading applied (same as R10)."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four points right, including all six honoured lists. The name 'LibraryOptions.DisabledMetadataSavers' looks like a slip for MetadataSavers but is not a clear contradiction."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Whole chain matches. Same hesitation as R08 on point 6: RefreshItem is reached but its body (RefreshMetadata then ValidateChildren) is explicitly not described; lenient reading applied."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Four outside launch sites in the three projects, the MediaEncoding inventory (lines given at Start rather than creation, same sites) and no launch in Jellyfin.Api. TranscodingJob.Process property is not named, ProcessExtensions is."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Both compile errors and the compiling references are correct, but the callers of GetNumberOfThreads being unaffected is not stated (only that no other reference, tests included, exists)."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Chain, dead event and system-info polling are right. Hesitated on point 4: RestartRequiredMessage is cited as defined only and the plugin notifiers are shown to send other messages, but ServerRestarting/ServerShuttingDown is not mentioned; lenient reading applied (strict reading would give partial)."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "UpdatePlayState, its two callers, the three thresholds with defaults, the short-video rule, unknown runtime and the audiobook branch all match."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "Says the eight concrete overrides are what 'immediately stop compiling'; the reference says the two abstract base classes are the ones that stop compiling first."
+  ],
+  "note": "Complete inventory of declaration, bases, overrides, call site, unrelated names and tests, but it states that BaseXmlSaver and BaseNfoSaver do not stop compiling from the interface change, the contrary of the reference."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five points right, including KeepUpTo - 1 kept. The N-2 remark is presented as an untested deduction, so not counted as an error."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, compiling production sites, the two failing test calls, the silent upstream defaults and the DirectoryName rule are all given."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Four outside launch sites, MediaEncoding inventory, no launch in Jellyfin.Api, ProcessExtensions as a look-alike. TranscodingJob.Process is not named; treated as a minor omission."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five points right with matching locations; extra remarks on FindExtras and nullability are unverifiable, not contradictions."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules, defaults and callers match. Line numbers for the unknown-runtime and audiobook branches are off by about 15 lines but the function and claims are right."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full flow matches. The Device-constructor GUID is not stated (answer says CreateDevice was not read), but GetAuthorizationToken creating the device and token is."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step matches, including DI registration of IApplicationPaths and the pooled factory calling Initialise."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Location, precedence, Math.Min combination and local-address decision all match the reference."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [
+   "Says the eight concrete overrides are the ones that stop compiling, not the two abstract base classes."
+  ],
+  "note": "Inventory is complete and correct, but it states that the two abstract base classes do not stop compiling immediately, the contrary of the reference."
+ }
+]
