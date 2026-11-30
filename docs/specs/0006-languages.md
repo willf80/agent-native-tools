@@ -1,6 +1,6 @@
 # 0006 — Structure for TypeScript, JavaScript and C#
 
-- Status: ready
+- Status: implemented
 - Author: research lead (claude-fable-5-2)
 - Date: 2026-11-30
 
@@ -824,3 +824,29 @@ Assertions written in `tests/golden.rs` that this spec changes:
 
 - Point 4: the long form of `defines:` is now `N methods (all of the <word>)`, where `<word>` is the first word of the subject's label (`trait`, `interface`, `class`, `struct`, `record`); Rust output is unchanged. Test: `spec6_f_long_defines_names_the_subject` (a TypeScript interface of 13 functions, all defined by one class).
 - The test helpers `run_text` and `run_in` in `gx/tests/golden.rs` no longer panic when the child exits before reading its standard input: a `BrokenPipe` error on that write is tolerated, any other error still fails the test. `cargo test --release` then passed 20 runs out of 20 in a row, and 10 out of 10 with four CPU-bound processes running beside it.
+
+## Review by the research lead
+
+Accepted and merged on 2026-11-30. `cargo fmt --check`, the release build and the 185 tests pass with no warning and nothing ignored. The fifteen examples were reproduced byte for byte outside the implementer's tests, and the ten fixture files match their SHA-256. The spec did not contradict itself.
+
+**Checked against the prototype on real code** ([`bench/analysis/languages/compare.py`](../../bench/analysis/languages/compare.py)), angular `packages/` and jellyfin:
+
+| What | Compared | Identical |
+|---|---|---|
+| `gx outline`, every TypeScript, JavaScript and C# file | 7,808 files | 7,808 |
+| The header of `gx search -w <word> <file>` (tags, test code), words and files drawn at random | 400 | 400 |
+| `gx def`, `gx callers`, `gx impls` on names drawn at random in `packages/router`, `packages/core` and `Jellyfin.Api` | 480 answers | 480 |
+
+Two programs written apart, one in Python by the author of the spec and one in Rust by its implementer, agree on all of it. That says the tables are implemented as written. It does not say the tables are right: both programs share them.
+
+**Rust is unchanged.** The 311 commands the subjects of the earlier runs typed, run with the build of spec 0005 and with this one on helix, nushell and zed: 289 outputs identical; 20 differ only in the line that says how many files were searched (`2016 code files` where it said `2015 Rust files`: the repository holds a file of another language); 2 differ because hits in such files are now tagged as code and no longer as text.
+
+**Rulings.** Points 1 to 3 and 5 to 9 are accepted as implemented and become the specified behaviour. Point 1 means that `Owner.name` and `Owner::name` keep the wider meaning `::` already had: any enclosing symbol, and for a Rust impl also its trait. On point 4 the implementer was asked for a change, made after review: a long list reads `13 methods (all of the interface)`, with the subject's own word, where it would have said `trait`.
+
+**A defect in the tests, older than this spec, found and fixed.** The helper that feeds standard input to `gx` in the tests panicked when `gx` exited before reading it. One run of `cargo test` in six failed here under load, on a different test each time. The helper now tolerates that; ten runs in a row pass.
+
+**Gaps seen on real code**, recorded for later:
+
+- TypeScript overloads: each overload signature is a symbol, so a method with two signatures and a body counts as three functions of that name, and `callers` then warns about ambiguity that is not one.
+- An interface that only declares properties (common in C#) shows `required: (none)`: members that are not functions are not listed.
+- Member calls are matched by name, as in Rust: `console.log(…)` is a call of any function named `log`. In TypeScript this is noisier than in Rust.

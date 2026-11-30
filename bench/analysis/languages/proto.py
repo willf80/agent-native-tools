@@ -21,6 +21,8 @@ def field(n, f): return n.child_by_field_name(f)
 def name_of(n, src):
     x = field(n, 'name'); return T(x, src) if x is not None else None
 def one_line(s): return ' '.join(s.split())
+def clip(s, n): return s if len(s) <= n else s[:n-1] + '…'
+def cut(s, width=240): return s if len(s) <= width else f'{s[:width]} …(+{len(s) - width} chars)'
 
 # ---------------------------------------------------------------- language tables
 TS_FUNC_VALUE = {'arrow_function', 'function_expression', 'generator_function'}
@@ -196,7 +198,7 @@ class File:
         if s.body_start is None and sig.endswith(';'): sig = sig[:-1].rstrip()
         return sig if len(sig) <= 200 else sig[:199] + '…'
     def line_of(self, byte): return self.src.count(b'\n', 0, byte) + 1
-    def trimmed_line(self, line): return self.lines[line - 1].strip() if line <= len(self.lines) else ''
+    def trimmed_line(self, line): return cut(self.lines[line - 1].strip()) if line <= len(self.lines) else ''
 
 def is_test_file(path, lang):
     rel = pathlib.PurePath(path).parts[:-1]; name = pathlib.PurePath(path).name
@@ -393,8 +395,11 @@ def walk(paths):
             ds[:] = sorted(d for d in ds if d not in SKIP_DIRS and not d.startswith('.'))
             for x in sorted(fs): out.append(os.path.normpath(os.path.join(r, x)))
     return sorted(set(out))
+CACHE = {}
 def code_files(paths):
-    return [File(p) for p in walk(paths or ['.']) if pathlib.Path(p).suffix in EXT]
+    key = tuple(paths or ['.'])
+    if key not in CACHE: CACHE.clear(); CACHE[key] = [File(p) for p in walk(paths or ['.']) if pathlib.Path(p).suffix in EXT]
+    return CACHE[key]
 def lang_word(files):
     ls = {f.lang for f in files}
     return next(iter(ls)) if len(ls) == 1 else 'code' if ls else 'Rust'
@@ -407,7 +412,7 @@ def cmd_outline(args):
     for a in args:
         f = File(a); out += f'{a}  ({len(f.lines)} lines)\n'
         for s in f.syms:
-            out += f'  {s.start_line:>5}-{s.end_line:<5} {"  " * s.depth}{s.label}{"  (test)" if s.test and (s.depth == 0 or s.kind == "mod_item") else ""}\n'
+            out += f'  {s.start_line:>5}-{s.end_line:<5} {"  " * s.depth}{clip(s.label, 110)}{"  (test)" if s.test and (s.depth == 0 or s.kind == "mod_item") else ""}\n'
     return out
 
 def split_query(q):
@@ -430,7 +435,7 @@ def cmd_def(args):
         if not found: out += f'def {q} — 0 definitions · searched {len(files)} {lang_word(files)} files\n'; continue
         out += f'def {q} — {len(found)} {"definition" if len(found) == 1 else "definitions"}\n'
         for f, s in found:
-            out += f'  {f.path}:{s.start_line}-{s.end_line}  {s.path}{"  (test)" if s.test else ""}\n      {f.signature(s)}\n'
+            out += f'  {f.path}:{s.start_line}-{s.end_line}  {clip(s.path, 110)}{"  (test)" if s.test else ""}\n      {f.signature(s)}\n'
     return out
 def cmd_show(args):
     q = args[0]; files = code_files(args[1:]); out = ''
@@ -456,7 +461,7 @@ def group_blocks(found, in_order):
             out += f.path + ('  (test/example file)' if f.file_test else '  (test code)' if g['test'] else '') + '\n'
         last_file = (f.path, g['test'])
         if g['sym'] is not None:
-            s = f.syms[g['sym']]; out += f'  {s.path}  [{s.start_line}-{s.end_line}]\n'
+            s = f.syms[g['sym']]; out += f'  {clip(s.path, 110)}  [{s.start_line}-{s.end_line}]\n'
         else: out += '  (top level)\n'
         if in_order:
             rows = {}
@@ -549,7 +554,8 @@ def cmd_callers(args):
     out = f'callers of {query} — {count(len(all_hits), "call site")} in {count(nfiles, "file")} (in test/example code: {tests}) · searched {len(files)} {word} files\n'
     defs = [(f, s) for f in files for s in f.syms if s.is_fn and s.name == name]
     if not defs: out += f'  no function named {query} is defined in the searched files\n'
-    for f, s in defs: out += f'  defined  {f.path}:{s.start_line}-{s.end_line}  {s.path}\n'
+    for f, s in defs[:5]: out += f'  defined  {f.path}:{s.start_line}-{s.end_line}  {clip(s.path, 110)}\n'
+    if len(defs) > 5: out += f'  … and {len(defs) - 5} more\n'
     if len(defs) > 1: out += f'  {len(defs)} functions are named {name}: receivers are not resolved, a call site may reach any of them\n'
     out += words_line('similar identifiers not matched', similar_words(name, [f.text for f in files]))
     out += group_blocks(sites, True)
@@ -571,23 +577,22 @@ def cmd_callers(args):
     return out
 
 HERITAGE = {'ts': ('class_heritage', 'extends_type_clause'), 'tsx': ('class_heritage', 'extends_type_clause'), 'cs': ('base_list',)}
+ARGS = ('type_arguments', 'type_argument_list', 'argument_list', 'arguments')
 def bases(f, s):
     """Names in the heritage of a type: the last identifier of each listed type, type arguments left out."""
     out = []
     def last_name(n):
-        if n.type in ('identifier', 'type_identifier'): return T(n, f.src)
-        if n.type in ('generic_type', 'generic_name', 'qualified_name', 'nested_type_identifier', 'member_expression', 'primary_constructor_base_type', 'call_expression'):
-            for fld in ('name', 'property', 'type', 'function'):
-                x = field(n, fld)
-                if x is not None: return last_name(x)
-            for c in n.named_children:
-                if c.type not in ('type_arguments', 'type_argument_list', 'argument_list', 'arguments'): r = last_name(c)
-            return r if n.named_children else None
-        return None
+        if n.type in ARGS: return None
+        if n.type in ('identifier', 'type_identifier', 'property_identifier'): return T(n, f.src)
+        r = None
+        for c in n.children:
+            x = last_name(c)
+            if x: r = x
+        return r
     def visit(n):
         for c in n.named_children:
             if c.type in ('extends_clause', 'implements_clause'): visit(c)
-            elif c.type in ('type_arguments', 'type_argument_list', 'argument_list'): continue
+            elif c.type in ARGS: continue
             else:
                 x = last_name(c)
                 if x: out.append(x)
@@ -595,31 +600,37 @@ def bases(f, s):
         if c.type in HERITAGE.get(f.gram, ()): visit(c)
     return out
 def methods(f, i, required):
-    """Names of the function symbols directly inside symbol i, with (required) or without a body... in order, once each."""
+    """Names of the function symbols directly inside symbol i, without (required) or with a body, in file order, once each.
+    Constructors and destructors are left out."""
     out = []
     for s in f.syms:
-        if s.parent == i and s.is_fn and s.label != 'constructor' and (s.body_start is None) == required and s.name not in out: out.append(s.name)
+        if s.parent == i and s.is_fn and s.label not in ('constructor', 'destructor') and (s.body_start is None) == required and s.name not in out: out.append(s.name)
     return out
 def cmd_impls(args):
-    pos = [a for a in args if not a.startswith('-')]; name = pos[0]; files = code_files(pos[1:]); out = ''; provided = []; required = []
+    pos = [a for a in args if not a.startswith('-')]; name = pos[0]; files = code_files(pos[1:]); out = ''; provided = []; required = []; subject = None
     for f in files:
         for i, s in enumerate(f.syms):
             if f.gram == 'rust': continue
             if s.name == name and s.kind in ('interface_declaration', 'class_declaration', 'abstract_class_declaration', 'record_declaration', 'struct_declaration'):
                 out += f'{s.label}  {f.path}:{s.start_line}-{s.end_line}\n'
-                required = methods(f, i, True); provided = methods(f, i, False)
+                required = methods(f, i, True); provided = methods(f, i, False); subject = s.label.split(' ')[0]
                 out += f'  required: {", ".join(required) or "(none)"}\n  provided: {", ".join(provided) or "(none)"}\n'
     rows = []
     for f in files:
         if f.gram == 'rust': continue
         for i, s in enumerate(f.syms):
             if name in bases(f, s):
-                own = [x.name for x in f.syms if x.parent == i and x.is_fn and x.label != 'constructor']
+                own = [x.name for x in f.syms if x.parent == i and x.is_fn and x.label not in ('constructor', 'destructor')]
                 own = [m for k, m in enumerate(own) if m not in own[:k]]
-                ms = [m for m in own if m in provided or m in required] if (provided or required) else own
-                inherits = [m for m in provided if m not in own]
-                r = f'  {f.path}:{s.start_line}-{s.end_line}  {s.label}{"  (test)" if s.test else ""}\n      defines: {", ".join(ms) or "(none)"}'
-                if provided: r += f'\n      inherits default: {", ".join(inherits) or "(none)"}'
+                ms = [m for m in own if m in provided or m in required] if subject else own
+                inherits = [m for m in provided if m not in ms]
+                total = len(provided) + len(required)
+                long_def = len(ms) > 12 and len(ms) >= len(inherits); long_inh = len(inherits) > 12 and len(inherits) > len(ms)
+                defines = '(none)' if not ms else (f'{len(ms)} methods' + (f' (all of the {subject or "trait"})' if total > 0 and len(ms) >= total else '')) if long_def else ', '.join(ms)
+                r = f'  {f.path}:{s.start_line}-{s.end_line}  {clip(s.label, 120)}{"  (test)" if s.test else ""}\n      defines: {defines}'
+                if provided:
+                    inh = '(none)' if not inherits else f'{len(inherits)} provided methods (every one not listed in defines)' if long_inh else ', '.join(inherits)
+                    r += f'\n      inherits default: {inh}'
                 rows.append((s.test, r + '\n'))
     tests = sum(t for t, _ in rows)
     out += f'{len(rows)} impls of {name} ({len(rows) - tests} production, {tests} test) · searched {len(files)} {lang_word(files)} files\n'

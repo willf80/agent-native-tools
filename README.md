@@ -4,7 +4,7 @@ Are the classic Unix search tools (`grep`, `find`, `sed`) a good fit for AI codi
 
 **Status (2026-11-30):** the hypothesis is not supported. On three repositories, from 109,000 to 1.9 million lines, with questions the tool was not built from, `gx` uses between 4 % more and 15 % fewer search-related tokens than grep, where the target was half. A capable model uses grep economically, including on a large repository. What `gx` does deliver, in every run, is fewer tool calls, and since its second version, answers at least as complete as grep's. With a smaller model it answered 11 questions of 12 exactly where grep answered 9; that signal is the first in its favour on a criterion fixed in advance, and it is thin. Results are reported here as they came out.
 
-Since 2026-11-30 the work has gone back to the base: cover everything agents use grep for, on any text file, before tuning anything (section 12). Next is structure for languages other than Rust.
+Since 2026-11-30 the work has gone back to the base: cover everything agents use grep for, on any text file, before tuning anything (section 12). That is done for grep's own ground (section 12) and for three more languages (section 13); the comparison with grep on a repository that is not Rust is next.
 
 ## Hypothesis
 
@@ -164,6 +164,20 @@ After four comparisons the owner asked whether the tool did what it set out to d
 
 The gap after spec 0004 was the pattern syntax. To grep, agents write `a\|b`; to `gx`, without being told, they write `a|b`. So the figure mattered less for agents who know `gx` than what the same analysis showed about them: `gx` ignored a path that did not exist, and in six searches of 189 it dropped a pattern and answered with the rest. The rule that came out of it: whatever is typed gets an answer, and a line beginning with `note:` says so when it was read otherwise than written. Details in [`bench/analysis/perimeter/`](bench/analysis/perimeter/).
 
+### 13. Other languages
+
+`gx` read the structure of Rust only. [Spec 0006](docs/specs/0006-languages.md) gives it TypeScript, JavaScript and C#, through one description per language that every command reads, so that a further language is a table to write.
+
+The spec was written from a Python port of `gx`, first checked against the real tool on Rust, then run on two repositories, angular and jellyfin. The Rust implementation was then compared with it on the same code:
+
+| Compared | Identical |
+|---|---|
+| Outline of every TypeScript, JavaScript and C# file | 7,808 of 7,808 |
+| Tags of searches drawn at random | 400 of 400 |
+| Answers of `def`, `callers` and `impls` on names drawn at random | 480 of 480 |
+
+That shows the implementation does what the spec says. Whether it helps an agent on such code has not been measured yet. Details in [`bench/analysis/languages/`](bench/analysis/languages/).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.
@@ -177,15 +191,15 @@ The gap after spec 0004 was the pattern syntax. To grep, agents write `a\|b`; to
 The owner's order of work since 2026-11-30: cover what agents use these tools for, then measure, then optimise.
 
 1. Cover grep's ground on any text file. Done: [spec 0004](docs/specs/0004-grep-perimeter.md) and [spec 0005](docs/specs/0005-no-silent-misreading.md).
-2. Structure (definitions, outline, callers) for languages other than Rust, starting with TypeScript and C#.
-3. A comparison with grep on a repository that is not Rust.
+2. Structure for languages other than Rust. Done for TypeScript, JavaScript and C#: [spec 0006](docs/specs/0006-languages.md).
+3. A comparison with grep on a repository that is not Rust. Not run yet.
 4. Then optimise: a denser output where matches are scattered, a direct answer to "who overrides this method", and the question of answers that resolve types, which is set aside until then ([design note](docs/design/semantic.md)).
 
 ## Repository layout
 
 | Path | Content |
 |---|---|
-| [`gx/`](gx/) | The prototype tool (Rust, tree-sitter) |
+| [`gx/`](gx/) | The tool (written in Rust, with tree-sitter); reads Rust, TypeScript, JavaScript and C# |
 | [`bench/`](bench/) | Protocol, the logging wrapper, the agent prompt, the questions and the results |
 | [`docs/research-log.md`](docs/research-log.md) | Dated log of what was tried and what came out |
 | [`docs/design/principles.md`](docs/design/principles.md) | What `gx` is for: how an agent reads, the design principles, and how progress is measured |

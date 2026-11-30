@@ -596,6 +596,26 @@ Three of these are the same defect: `gx` read something otherwise than it was me
 
 **Seen on the way.** With thousands of hits the default output is slow (7 s on zed for `impl .* for`, against 0.2 s with `--plain`): every file with a hit is parsed, whatever the budget prints. That is for the optimisation step, after structure for TypeScript and C# and a comparison on a repository that is not Rust.
 
+## 2026-11-30 — Structure for TypeScript, JavaScript and C#
+
+[Spec 0006](specs/0006-languages.md) is implemented and merged (185 tests). `gx` now reads the structure of four languages through one description each: what is a symbol, how a name is tagged, what is test code, what is a condition or an exit. `outline`, `def`, `show <name>`, `search`, `callers` and `impls` work on all of them; `matches` stays Rust only. A fifth language is one module to write.
+
+**How the spec was written.** The method of the last two specs, pushed one step further: before any Rust, a Python port of `gx` with the language-dependent part in a table ([`bench/analysis/languages/proto.py`](../bench/analysis/languages/proto.py)).
+
+1. The port was first checked against the real tool with a Rust table: same output, byte for byte, on 36 of 39 commands over the Rust fixtures. So its output format could be trusted.
+2. The TypeScript and C# tables were then written and run on angular and jellyfin: 7,808 files, 68,376 symbols, no failure. That is where it showed, for instance, that the decorators of a method are siblings of the method in the syntax tree and not children, so that `show onClick` would have left out `@HostListener`.
+3. The examples of the spec are that program's output. None was written by hand.
+
+**How the implementation was checked.** Beyond the tests and the examples: the Rust implementation and the Python prototype were compared on real code. Outline of every file: 7,808 identical of 7,808. Headers of 400 searches drawn at random: 400. `def`, `callers` and `impls` on 480 names drawn at random: 480. And the 311 commands of the earlier runs give on Rust repositories what they gave before.
+
+What this does and does not show: two programs written apart agree, so the tables are implemented as written. Both share the tables, so an error in the tables is in both. Whether the tables serve an agent is what a comparison with grep on such a repository will say.
+
+**A flaky test, older than this spec.** One run of the test suite in six failed here, on a different test each time: the helper that feeds standard input panicked when `gx` exited before reading it. Found because the acceptance run failed once; fixed by the implementer.
+
+**Gaps seen on real code.** TypeScript overloads are counted as several functions of one name. An interface made of properties shows no required member. `x.log()` is a call of every `log`, which is noisier in TypeScript than in Rust.
+
+**Speed, measured on the way.** On zed, a search with hits in many files takes seconds where grep takes tens of milliseconds (`search TODO` 3.2 s, `callers new` 11.9 s), and parsing is where the time goes: the 169 files that hold `TODO` are 21.9 MB and take 2.3 s to parse. On angular and jellyfin the same kind of command takes 0.4 to 1.1 s. Next spec.
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
