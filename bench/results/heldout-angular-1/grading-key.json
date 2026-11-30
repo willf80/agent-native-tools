@@ -1,0 +1,98 @@
+{
+ "R01": {
+  "condition": "gx",
+  "id": "A2"
+ },
+ "R02": {
+  "condition": "gx",
+  "id": "L2"
+ },
+ "R03": {
+  "condition": "gx",
+  "id": "L3"
+ },
+ "R04": {
+  "condition": "grep",
+  "id": "I1"
+ },
+ "R05": {
+  "condition": "gx",
+  "id": "T2"
+ },
+ "R06": {
+  "condition": "grep",
+  "id": "L3"
+ },
+ "R07": {
+  "condition": "grep",
+  "id": "A1"
+ },
+ "R08": {
+  "condition": "grep",
+  "id": "T3"
+ },
+ "R09": {
+  "condition": "grep",
+  "id": "I2"
+ },
+ "R10": {
+  "condition": "grep",
+  "id": "L2"
+ },
+ "R11": {
+  "condition": "grep",
+  "id": "A2"
+ },
+ "R12": {
+  "condition": "grep",
+  "id": "A3"
+ },
+ "R13": {
+  "condition": "gx",
+  "id": "A1"
+ },
+ "R14": {
+  "condition": "grep",
+  "id": "T1"
+ },
+ "R15": {
+  "condition": "grep",
+  "id": "T2"
+ },
+ "R16": {
+  "condition": "gx",
+  "id": "I1"
+ },
+ "R17": {
+  "condition": "grep",
+  "id": "I3"
+ },
+ "R18": {
+  "condition": "grep",
+  "id": "L1"
+ },
+ "R19": {
+  "condition": "gx",
+  "id": "L1"
+ },
+ "R20": {
+  "condition": "gx",
+  "id": "I2"
+ },
+ "R21": {
+  "condition": "gx",
+  "id": "T1"
+ },
+ "R22": {
+  "condition": "gx",
+  "id": "T3"
+ },
+ "R23": {
+  "condition": "gx",
+  "id": "I3"
+ },
+ "R24": {
+  "condition": "gx",
+  "id": "A3"
+ }
+}

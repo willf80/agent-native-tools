@@ -1,0 +1,3 @@
+1796018634.929893274	I3	0	2110	2110	gx search "beforeDestroy|triggerCallback" packages/animations --no-tests --exclude "*.spec.ts"
+1796018637.766685140	I3	0	3569	3569	gx impls AnimationPlayer + impls NoopAnimationPlayer + impls AnimationGroupPlayer + impls WebAnimationsPlayer + impls TransitionAnimationPlayer + impls MockAnimationPlayer
+1796018642.908205722	I3	0	2697	2697	gx outline packages/animations/src/animation_builder.ts + search "implements AnimationPlayer|extends (NoopAnimationPlayer|AnimationGroupPlayer|WebAnimationsPlayer|TransitionAnimationPlayer|MockAnimationPlayer|RendererAnimationPlayer)" packages/animations --exclude "*.spec.ts"

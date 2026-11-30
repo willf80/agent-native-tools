@@ -1,0 +1,4 @@
+1796018484.220119796	I2	0	4185	4185	gx search "IsEnabledFor" --no-tests
+1796018487.544330457	I2	0	4285	4285	gx impls IMetadataSaver + impls BaseNfoSaver + impls BaseXmlSaver + search "IsEnabledFor\b" --tests-only + search "IMetadataSaver" -l
+1796018496.006770364	I2	0	6395	6395	gx search "IsEnabledFor|IMetadataSaver" tests --all + search "IsEnabledFor" --all --not "def " + show MediaBrowser.Controller/Library/IMetadataFileSaver.cs + search "class BaseNfoSaver|class BaseXmlSaver" MediaBrowser.XbmcMetadata MediaBrowser.LocalMetadata
+1796018502.099644609	I2	0	4444	4444	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:875-940 + callers IsSaverEnabledForItem

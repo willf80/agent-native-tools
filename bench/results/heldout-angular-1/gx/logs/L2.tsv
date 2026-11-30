@@ -1,0 +1,4 @@
+1796018635.293662286	L2	0	1781	1781	gx search "injectableDefInScope|INJECTOR_DEF_TYPES|scopes\.has|INJECTOR_SCOPE" packages/core/src/di --no-tests
+1796018638.827109939	L2	0	9525	9525	gx show packages/core/src/di/r3_injector.ts:190-260 + show packages/core/src/di/r3_injector.ts:328-428 + show packages/core/src/di/r3_injector.ts:550-570 + show packages/core/src/di/scope.ts
+1796018641.850831127	L2	0	1549	1549	gx search "provide: INJECTOR_SCOPE|INJECTOR_SCOPE,|new Set<InjectorScope>|createInjectorWithoutInjectorInstances|new R3Injector" packages/core/src packages/platform-browser/src --no-tests --exclude-dir testing
+1796018644.359762271	L2	0	3378	3378	gx show packages/core/src/di/create_injector.ts:38-56 + show packages/core/src/platform/platform.ts:94-103 + show packages/platform-browser/src/browser.ts:262-284 + show packages/core/src/render3/ng_module_ref.ts:123-140

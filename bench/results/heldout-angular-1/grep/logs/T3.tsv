@@ -1,0 +1,9 @@
+1796018558.059995414	T3	0	1104	1104	grep -rln "transferCache\|TRANSFER_STATE\|TransferState" --include=*.ts packages | grep -v spec | head -50
+1796018561.547509943	T3	0	16752	16752	cat -n packages/common/http/src/transfer_cache.ts | sed -n "1,420p"
+1796018561.722490892	T3	0	1378	1378	grep -n "withHttpTransferCache\|HttpTransferCache\|HYDRATION_FEATURE\|HttpTransferCacheOptions" packages/platform-browser/src/hydration.ts
+1796018566.327281793	T3	0	8606	8606	sed -n "420,600p" packages/common/http/src/transfer_cache.ts | nl -ba -v420
+1796018566.493735844	T3	0	2201	2201	sed -n "250,300p" packages/platform-browser/src/hydration.ts | nl -ba -v250
+1796018566.638716655	T3	0	3896	3896	cat -n packages/platform-server/src/transfer_state.ts | sed -n "9,80p"; grep -n "transfer_state\|TransferState\|createScript\|insertTransferState\|renderApplication\|whenStable" packages/platform-server/src/utils.ts packages/platform-server/src/server.ts
+1796018566.813286314	T3	0	5261	5261	cat -n packages/core/src/transfer_state.ts | sed -n "40,260p"
+1796018569.391155832	T3	0	2210	2210	sed -n "76,110p" packages/platform-server/src/transfer_state.ts | nl -ba -v76; sed -n "296,330p" packages/platform-browser/src/hydration.ts | nl -ba -v296; grep -n "BEFORE_APP_SERIALIZED" packages/platform-server/src/utils.ts
+1796018571.663164812	T3	0	1217	1217	sed -n "205,225p" packages/platform-server/src/utils.ts | nl -ba -v205; grep -rn "TRANSFER_STATE_SERIALIZATION_PROVIDERS" packages/platform-server/src/server.ts

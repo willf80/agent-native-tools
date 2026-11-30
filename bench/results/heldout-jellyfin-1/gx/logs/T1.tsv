@@ -1,0 +1,8 @@
+1796018482.658375604	T1	0	173	173	gx search "FileSystemWatcher" --include "*.cs" --no-tests -l
+1796018484.760873149	T1	0	1161	1161	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs
+1796018486.869926266	T1	0	7897	7897	gx show Emby.Server.Implementations/IO/LibraryMonitor.cs:228-300 + show Emby.Server.Implementations/IO/LibraryMonitor.cs:355-471
+1796018489.345241006	T1	0	7243	7243	gx show Emby.Server.Implementations/IO/FileRefresher.cs
+1796018489.539072158	T1	0	1429	1429	gx search "LibraryMonitorDelay" --include "*.cs" --no-tests
+1796018493.593207462	T1	0	2008	2008	gx search "void ChangedExternally" --include "*.cs" --no-tests -A 25 + def IgnorePatterns.ShouldIgnore + search "public BaseItem FindByPath" --include "*.cs" -A 25
+1796018495.640650611	T1	0	1557	1557	gx show Emby.Server.Implementations/Library/IgnorePatterns.cs:130-150 + search "QueueRefresh" Emby.Server.Implementations/Providers MediaBrowser.Providers --include "*.cs" --no-tests + def LibraryManager.FindByPath
+1796018497.641373587	T1	0	7112	7112	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:1155-1260 + show Emby.Server.Implementations/Library/LibraryManager.cs:1195-1222 + show Emby.Server.Implementations/IO/LibraryMonitor.cs:128-170

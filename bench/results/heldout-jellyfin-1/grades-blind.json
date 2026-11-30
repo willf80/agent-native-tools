@@ -1,0 +1,322 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four outside launch sites, the nine in-project sites, the Jellyfin.Api negative and the TranscodingJob/ProcessExtensions look-alikes are given with matching locations."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain from StartupOptions.DataDir to DataSource = DataPath/jellyfin.db with fallbacks, provider selection and the `path` override, all at the reference locations; extra details are unverifiable, not contradictory."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules, defaults and branches match the reference. Hesitated on key point 1: UpdatePlayState is located correctly but the SessionManager callers (981/1187) are not mentioned; I read the rule's location as the central claim and marked it right."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, the two breaking test calls, the three compiling calls, the silent upstream defaults (LibraryManager 3487/3495) and the DirectoryName rule are all given; the added BaseVideoResolver callers are unverifiable extras, not contradictions."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead option, selection/ordering logic and honoured lists match the reference. Hesitated on key point 4: metadata savers are not listed (five of the six honoured lists are); marked right because the claim and its main locations are given."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead option, CanRefreshMetadata(ForCache) logic and ordering match the reference. Hesitated on key point 4: image fetchers and metadata savers are both omitted (four of six lists given, with correct locations); marked right under the central-claim reading, same standard as the twin entry."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, breaking and compiling call sites, upstream wrappers with their own defaults (incl. VideoListResolver.Resolve and LibraryManager 3487/3495) and the DirectoryName rule all match the reference."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "EnforceKeepUpTo, the OnStarted trigger at recording start, the skip conditions and both candidate sources with sort order and Skip(KeepUpTo - 1) match the reference."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps of the Quick Connect flow are given at the reference locations. Hesitated twice: key point 4 omits that the token is a GUID from the Device constructor (central claim present, marked right), and the answer says the request's deadline is 'extended by one minute' where the reference says shortened to one minute; I read that as loose wording for 'lives one more minute', not a contradiction."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Both compile errors and all compiling references are correct, but the callers of GetNumberOfThreads are never mentioned. Hesitated on key point 5: the answer only says the method signature stays valid and that no other reference to the property exists; since the callers (the point's subject and location) are not stated I marked it missing, a lenient reading would make this exact."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Watcher, filters, FileRefresher debounce (60 s), GetAffectedBaseItem, ChangedExternally and the QueueRefresh background loop all match. Hesitated on key point 6: RefreshItem -> RefreshMetadata is given but the folder child validation (ValidateChildren) is not; marked right because the queue/background-task mechanism and its location are stated."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "missing",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The four outside launch sites and the Jellyfin.Api negative are correct, but the launch sites inside MediaBrowser.MediaEncoding are not listed at all. Hesitated on key point 6: the Jellyfin.Api claim is given but neither TranscodingJob.Process nor ProcessExtensions.WaitForExitAsync is cited as a look-alike (its false positives are not uses of the process type); marked right on the lead claim only."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are given at the reference locations, including the GUID generated in the Device constructor. Hesitated on 'the approved request is extended by one minute' versus the reference's 'shortened to one minute'; read as loose wording rather than a contradiction, same standard as the twin entry."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "UpdatePlayState with its SessionManager callers, the percentage and duration rules, defaults, unknown-runtime and audiobook branches all match the reference lines."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "GetMaxBitrate/SetDeviceSpecificData, user-over-server precedence, Math.Min combination for non-local addresses and the IsInLocalNetwork/CheckIfLanAndNotExcluded logic all match; the remark that TrustAllIPv6Interfaces is never set is unverifiable, not contradictory."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Location of the cap, precedence, combination with the client bitrate and the locality test all match the reference; downstream StreamBuilder details are unverifiable extras."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Sender, dead consumer, unpublished event, subscriber-less HasPendingRestartChanged and the SystemInfo polling route all match. Hesitated on key point 4: RestartRequiredMessage is identified as a mere schema class but the ServerRestarting/ServerShuttingDown shutdown messages are not mentioned; marked right on the lead claim."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same content as the reference on the broken chain and on SystemInfo.HasPendingRestart. Hesitated on key point 4 for the same reason as the twin entry: only RestartRequiredMessage is discussed, the shutdown messages are not; marked right on the lead claim."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Declaration, the two abstract bases, the eight overrides, the single call site, the unrelated IChannel.IsEnabledFor and the unaffected tests all match the reference."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain from --datadir to /srv/jf/data/jellyfin.db with fallbacks, provider selection via the key attribute and DI, and the `path` override; extra details (database.xml, plugin provider) are unverifiable, not contradictory."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Declaration, the two abstract bases, the eight overrides, the single call site at ProviderManager.cs:887, the unrelated same-named methods and the unaffected tests all match the reference."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step matches the reference, including the background refresh queue and the folder child refresh that picks up the new file (given for collection folders under a slightly different method name, accepted as the same claim)."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "EnforceKeepUpTo, the OnStarted trigger at line 361, the skip conditions and both sources with their sort orders and Skip(KeepUpTo - 1) match the reference; RecordStream is not named but the callback and its lines are."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both compile errors, the three compiling assignments, the unchanged same-named properties, the unaffected callers of GetNumberOfThreads and the absence of test references are all given at the reference locations."
+ }
+]

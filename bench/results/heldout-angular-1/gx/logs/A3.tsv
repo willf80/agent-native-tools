@@ -1,0 +1,6 @@
+1796018635.696130251	A3	0	921	921	gx search "WebSocket" packages/zone.js --no-tests -l
+1796018639.543411032	A3	0	4184	4184	gx show packages/zone.js/lib/browser/websocket.ts + search "browser/websocket|patchWebSocket|websocket\"" packages --exclude-dir node_modules + search "WebSocket" packages/zone.js/lib/browser/property-descriptor.ts packages/zone.js/test/browser_entry_point.ts packages/zone.js/test/zone_worker_entry_point.ts packages/zone.js/test/browser/browser.spec.ts
+1796018642.750622160	A3	0	3105	3105	gx search "websocket" -i packages/zone.js/lib packages/zone.js/test packages/zone.js/BUILD.bazel packages/zone.js/bundles packages/zone.js/rollup-browser.config.js --exclude "*.md" + show packages/zone.js/lib/browser/property-descriptor.ts:95-135
+1796018645.831772486	A3	0	3011	3011	gx show packages/zone.js/lib/browser/property-descriptor.ts:60-95 + callers propertyDescriptorPatch + search "patchEventTarget\(" packages/zone.js/lib/browser/browser.ts + search "WebSocket|EventTarget" packages/zone.js/lib/browser/event-target.ts
+1796018648.211443698	A3	0	2302	2302	gx show packages/zone.js/lib/browser/browser.ts:70-95 + show packages/zone.js/lib/browser/event-target.ts:9-35
+1796018650.696430511	A3	0	562	562	gx callers eventTargetPatch

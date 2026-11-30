@@ -1,0 +1,11 @@
+1796018559.446724276	I2	0	1367	1367	grep -rn "historyGo" packages --include=*.ts --exclude=*.spec.ts --exclude-dir=test --exclude-dir=testing
+1796018562.700219395	I2	0	2600	2600	grep -rnE "(extends|implements) [A-Za-z, ]*PlatformLocation|PlatformLocation, *useClass|provide: *PlatformLocation" packages --include=*.ts
+1796018562.803095477	I2	0	328	328	sed -n 55,70p packages/common/src/location/platform_location.ts
+1796018565.837133159	I2	0	1013	1013	grep -n "historyGo\|^export class\|  back()\|  forward()" packages/platform-server/src/location.ts packages/common/testing/src/mock_platform_location.ts
+1796018565.898367555	I2	0	1226	1226	sed -n 20,60p packages/platform-server/src/location.ts
+1796018565.970976024	I2	0	467	467	sed -n 45,58p packages/platform-server/src/server.ts
+1796018571.135707396	I2	0	597	597	sed -n 100,125p packages/platform-server/src/location.ts
+1796018571.181006062	I2	0	806	806	grep -rnE "PlatformLocation" packages --include=*.ts -l --exclude=*spec.ts --exclude-dir=test
+1796018571.244180900	I2	0	1632	1632	grep -rn "PlatformLocation" packages/platform-server/src packages/platform-browser/src packages/common/upgrade/src packages/router/upgrade/src packages/common/src/location/index.ts packages/common/src/location/location_strategy.ts | head -30
+1796018575.163885934	I2	0	636	636	grep -n "^export.*class" packages/common/src/location/location_strategy.ts packages/common/src/location/hash_location_strategy.ts
+1796018575.202844886	I2	0	433	433	sed -n 44,52p packages/common/src/location/location_strategy.ts

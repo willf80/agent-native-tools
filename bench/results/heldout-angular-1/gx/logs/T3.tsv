@@ -1,0 +1,7 @@
+1796018634.839438663	T3	0	1686	1686	gx search "withHttpTransferCache|HttpTransferCache|TRANSFER_CACHE|transferCacheInterceptor" --no-tests -l
+1796018638.280450375	T3	0	1637	1637	gx show packages/common/http/src/transfer_cache.ts
+1796018638.510699669	T3	0	1956	1956	gx search "withHttpTransferCache|HttpTransferCache|provideClientHydration|appStable|isStable|whenStable" packages/platform-browser/src/hydration.ts
+1796018640.617711144	T3	0	11520	11520	gx show packages/common/http/src/transfer_cache.ts:195-350 + show packages/common/http/src/transfer_cache.ts:405-505 + show packages/platform-browser/src/hydration.ts:270-312
+1796018643.556621387	T3	0	3453	3453	gx show packages/common/http/src/transfer_cache.ts:140-182 + search "TransferState|ng-state|serializeTransferStateFactory|retrieveTransferredState|getDocument|BEFORE_APP_SERIALIZED" packages/core/src/transfer_state.ts packages/platform-server/src/transfer_state.ts
+1796018646.804438370	T3	0	8512	8512	gx show packages/platform-server/src/transfer_state.ts:25-111 + show packages/core/src/transfer_state.ts:60-180 + search "CACHE_ACTIVE" --no-tests -l
+1796018651.597941836	T3	0	1644	1644	gx search "BEFORE_APP_SERIALIZED|TRANSFER_STATE_SERIALIZATION_PROVIDERS" packages/platform-server/src --no-tests

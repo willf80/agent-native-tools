@@ -1,0 +1,4 @@
+1796018635.730970639	A1	0	1620	1620	gx search "skipTemplateCodegen|skipMetadataEmit" packages --exclude-dir node_modules
+1796018639.114564185	A1	0	6873	6873	gx show packages/compiler-cli/src/transformers/api.ts:20-100 + search "skipMetadataEmit|skipTemplateCodegen|emitFlags|EmitFlags" packages/compiler-cli/src packages/compiler-cli/index.ts packages/compiler-cli/main.ts --all
+1796018641.753569010	A1	0	3657	3657	gx show packages/compiler-cli/src/transformers/api.ts:125-140 + show packages/compiler-cli/src/ngtsc/program.ts:278-300 + show packages/compiler-cli/src/perform_compile.ts:126-140 + search "EmitFlags\.(Metadata|Codegen|DTS|JS|Default|All)" packages --exclude-dir node_modules --not "ts\.EmitFlags"
+1796018645.627434799	A1	0	2169	2169	gx show packages/compiler-cli/src/perform_compile.ts:360-376 + show packages/compiler-cli/src/main.ts:30-60 + search "emitFlags" packages --include "*.ts" --exclude-dir node_modules --exclude-dir test --not "ts\.EmitFlags" -l

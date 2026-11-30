@@ -1,0 +1,4 @@
+1796018558.927477629	L3	0	1962	1962	grep -rn "missingTranslation\|MissingTranslation" --include=*.ts packages/localize/tools/src packages/localize/tools/index.ts | grep -v spec | head -60
+1796018562.661609822	L3	0	4995	4995	sed -n 66,102p packages/localize/tools/src/translate/cli.ts; sed -n 28,45p packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts; sed -n 80,110p packages/localize/tools/src/translate/source_files/source_file_translation_handler.ts; sed -n 405,445p packages/localize/tools/src/source_file_utils.ts; sed -n 36,60p packages/localize/tools/src/translate/source_files/es2015_translate_plugin.ts
+1796018562.849663531	L3	0	347	347	grep -rn "MissingTranslationError\|missingTranslation\|doTranslate\|function translate" packages/localize/src/utils/src/translations.ts
+1796018565.687502437	L3	0	921	921	sed -n 55,75p packages/localize/src/utils/src/translations.ts

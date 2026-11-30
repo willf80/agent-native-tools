@@ -1,0 +1,7 @@
+1796018407.701137978	I1	0	962	962	grep -rn "EncodingThreadCount" --include=*.cs .
+1796018410.864470391	I1	0	1638	1638	sed -n 7270,7310p MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs
+1796018410.920433923	I1	0	329	329	sed -n 90,98p Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs
+1796018410.970369532	I1	0	408	408	sed -n 148,156p Jellyfin.Api/Helpers/ConfigurationMapper.cs
+1796018411.014165987	I1	0	428	428	sed -n 210,218p Jellyfin.Api/Helpers/ConfigurationMapper.cs
+1796018411.059824829	I1	0	466	466	grep -rn "EncodingThreadCount\|class EncodingOptions\|class .*Dto" MediaBrowser.Model/Configuration/EncodingOptionsDto.cs Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs
+1796018413.304061820	I1	0	1227	1227	grep -rn "CpuCoreLimit" --include=*.cs .

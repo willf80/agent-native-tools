@@ -1,0 +1,316 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are stated with the right files and lines. Hesitation on key point 4: the answer names the function 'setUpControlValueAccessor' where the reference says 'setUpControl', but gives the right file, lines (shared.ts:99-101) and code, so I read it as right."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every key point is covered with matching locations. Hesitation on key point 5: the answer attributes the 'root' provider to BrowserModule at platform-browser/src/browser.ts:267 without naming BROWSER_MODULE_PROVIDERS or bootstrapApplication; I counted it right because the central claim (label provided outside core, in that file and line) is given and nothing contradicts the reference."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with the reference's files and line ranges, and no statement contradicts the reference."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both breaking sites (assertNever switch, assignments in compiler.ts against the literal union of api.ts) and both non-breaking sites (Object.values validation, preprocessor mirror) are given with matching locations. The added runtime remark about assertNever throwing is not contradicted by the reference."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The six steps of the trace match the reference, including the replaceUrl expression and the hand-over of resolve/reject/promise. Extra details (state managers, handleNavigationRequest) are unverifiable but not contrary."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are present with matching files and lines. Key point 3 is stated without spelling out that Diagnostics.add drops 'ignore' or the CLI exit code, but the decision point (translate() catching MissingTranslationError and calling diagnostics.add with the strategy) is given, so I read it as right."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The negative answer, readConfiguration's handling, the I18nBundle/JS tests in NgtscProgram.emit and the unread Metadata/Codegen bits are all given. Slight hesitation on key point 3: the main.ts line numbers are far from the reference (165-178 instead of 31-60), but the path config -> performCompilation -> program.emit is stated, so I counted it right."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The six stages (registration, server-side set under makeCacheKey, script tag by serializeTransferStateFactory, retrieveTransferredState, of(cachedResponse), isCacheActive=false after whenStable) all match the reference locations. 'SHA-256' for the hash is an unverifiable detail."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "ServerPlatformLocation as the only breaking class, the three classes that already define historyGo, the surviving optional calls and the silent no-op on the server are all given with the reference's lines."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are covered, including BROWSER_MODULE_PROVIDERS at browser.ts:267 reused at lines 169 and 296, and the 'any' rule. No contradiction with the reference."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are given with matching files and lines. Same hesitation as for R01 on key point 4: the function is called 'setUpControlValueAccessor' instead of 'setUpControl', with the right file, line (shared.ts:100) and code; I applied the same reading and counted it right."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead-code verdict, the on_property patch via propertyDescriptorPatch ('WebSocket' at line 105) and the EventTarget patch are given with matching locations. The absence of a __load_patch registration is not mentioned, but the central 'not imported, not called' claim is."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are stated with the reference's files and lines (main.ts 32-56, perform_compile.ts 367-373, program.ts 285/292), and nothing contradicts the reference."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The worker-side chain down to the 404 throw, the catch in Driver.handleFetch, the filtered postMessage and the page-side eventsOfType/SwUpdate.unrecoverable wiring all match the reference, with line numbers off by a few at most."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The six key points are all present with matching locations; line numbers differ by a few (e.g. 166 for 171, 655 for 659), within tolerance."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Key point 2 is contradicted: the answer says only one place stops compiling and states that the uses in NgCompiler.getTypeCheckingConfig (compiler.ts:1129-1165) do not break, while the reference says those assignments to the 'error'|'warning'|'suppress' fields stop compiling. The other three key points are right, hence partial rather than wrong."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The three breaking classes with their missing members, the two complete classes and the MockAnimationPlayer case are all given with the reference's lines."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are covered. Hesitation on key point 2: the answer reaches the mix of NONE/URL/RESOURCE_URL through 'registry.securityContext' and only names compiler/src/schema/dom_security_schema.ts in passing, without naming DomElementSchemaRegistry; I counted it right because the central claim and the method are given."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Key points 1, 3, 4 and 5 match the reference closely. Hesitation on key point 2, stronger than for R18: the mixed NONE/URL/RESOURCE_URL list is derived via 'registry.securityContext', but the answer says it did not read the schema table and took the a/link/base mapping from the question; I applied the same lenient reading (claim and method given, nothing contrary) and counted it right."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points are given with matching locations. Some loose side remarks (about the 'override' keyword, and about which class inherits the default) are confused but do not contradict the reference."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The full trace matches the reference step by step with the same line numbers, including which clients are notified and the message payload."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six key points are stated with the reference's files and line ranges; the extra remark on CACHE_ACTIVE in hydration.ts is unverifiable but not contrary."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The three breaking classes, their missing members, the two complete classes and MockAnimationPlayer are all given with the reference's lines."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead-code verdict and both generic patches (on_property via propertyDescriptorPatch, EventTarget via eventTargetPatch) are given with matching locations. The missing __load_patch registration is not mentioned explicitly, but the central claim of key point 1 is stated."
+ }
+]

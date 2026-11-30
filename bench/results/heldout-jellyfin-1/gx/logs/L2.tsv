@@ -1,0 +1,6 @@
+1796018483.542639612	L2	0	2328	2328	gx search "RemoteClientBitrateLimit" --no-tests
+1796018487.233819146	L2	0	7776	7776	gx show Jellyfin.Api/Helpers/MediaInfoHelper.cs:505-545 + callers GetMaxBitrate + def IsInLocalNetwork
+1796018489.430949195	L2	0	5082	5082	gx show src/Jellyfin.Networking/Manager/NetworkManager.cs:980-1035 + show Jellyfin.Api/Helpers/MediaInfoHelper.cs:240-275 + show MediaBrowser.Model/Dlna/MediaOptions.cs:115-145
+1796018494.106965211	L2	0	5731	5731	gx show src/Jellyfin.Networking/Manager/NetworkManager.cs:1032-1070 + search "TrustAllIPv6Interfaces|_lanSubnets|_excludedSubnets|LocalNetworkSubnets" src/Jellyfin.Networking/Manager/NetworkManager.cs + search "maxBitrate|ipAddress" Jellyfin.Api/Helpers/MediaInfoHelper.cs --not "LogInformation"
+1796018496.410583535	L2	0	4105	4105	gx show src/Jellyfin.Networking/Manager/NetworkManager.cs:306-352 + show Jellyfin.Api/Controllers/MediaInfoController.cs:185-215 + search "TrustAllIPv6Interfaces =" src/Jellyfin.Networking/Manager/NetworkManager.cs
+1796018498.819019819	L2	0	814	814	gx search "TrustAllIPv6Interfaces" src/Jellyfin.Networking --no-tests + def GetNormalizedRemoteIP

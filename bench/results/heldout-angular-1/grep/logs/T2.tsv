@@ -1,0 +1,18 @@
+1796018557.438376787	T2	0	5514	5514	grep -rn "UrlTree" --include=*.ts packages/router/src | grep -v "^packages/router/src/url_tree" | grep -i -E "redirect|isUrlTree|NavigationCancel|GuardRedirect|cancel" | head -60
+1796018560.478332135	T2	0	4618	4618	cat -n packages/router/src/operators/check_guards.ts | sed -n 1,130p
+1796018560.551342981	T2	0	1690	1690	cat -n packages/router/src/operators/prioritized_guard_value.ts | sed -n 20,65p
+1796018560.609051470	T2	0	2090	2090	cat -n packages/router/src/navigation_canceling_error.ts | sed -n 15,75p
+1796018563.486547978	T2	0	4271	4271	grep -n -E "guardsResult|isRedirectingNavigationCancelingError|redirectingNavigationError|NavigationCancel\b|GuardsCheckEnd|NavigationCancellationCode|navigationBehaviorOptions|NAVIGATION_CANCELING|scheduleNavigation|catchError|restoredState|resolve\(|reject\(|\.resolve|abort|transitions" packages/router/src/navigation_transition.ts
+1796018566.311424101	T2	0	2103	2103	sed -n 640,690p packages/router/src/navigation_transition.ts
+1796018566.352955073	T2	0	5062	5062	sed -n 880,1005p packages/router/src/navigation_transition.ts
+1796018566.399646185	T2	0	1895	1895	grep -n -E "RedirectRequest|scheduleNavigation|navigateToSyncWithBrowser|setUpLocationChangeListener|processNavigations|subscribeToNavigationEvents|replaceUrl|shouldReplace|navigationBehaviorOptions" packages/router/src/router.ts packages/router/src/events.ts
+1796018568.891143507	T2	0	3254	3254	sed -n 193,262p packages/router/src/router.ts
+1796018568.934656990	T2	0	2259	2259	sed -n 654,725p packages/router/src/router.ts
+1796018568.978839049	T2	0	776	776	sed -n 425,448p packages/router/src/navigation_transition.ts
+1796018569.021744503	T2	0	2141	2141	sed -n 459,500p packages/router/src/navigation_transition.ts
+1796018572.292945457	T2	0	3095	3095	sed -n 131,215p packages/router/src/operators/check_guards.ts
+1796018572.336740719	T2	0	642	642	sed -n 262,285p packages/router/src/operators/check_guards.ts
+1796018572.378678426	T2	0	1273	1273	grep -rn "replaceUrl" packages/router/src/statemanager packages/router/src/navigation_transition.ts
+1796018572.418381253	T2	0	255	255	sed -n 451,456p packages/router/src/navigation_transition.ts
+1796018574.462132615	T2	0	614	614	sed -n 250,268p packages/router/src/statemanager/state_manager.ts
+1796018574.510545352	T2	0	1105	1105	sed -n 862,880p packages/router/src/navigation_transition.ts

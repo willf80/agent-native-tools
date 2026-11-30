@@ -1,0 +1,7 @@
+1796018635.197900805	T2	0	5847	5847	gx search "isUrlTree|NavigationCancellationCode.Redirect|GuardRejected|RedirectRequest|redirectingNavigationError|NAVIGATION_CANCELING_ERROR" packages/router/src --no-tests
+1796018638.196195440	T2	0	11004	11004	gx show packages/router/src/operators/check_guards.ts:255-280 + show packages/router/src/navigation_canceling_error.ts:1-62 + show packages/router/src/navigation_transition.ts:640-690 + show packages/router/src/navigation_transition.ts:880-983
+1796018638.386220629	T2	0	5842	5842	gx show packages/router/src/router.ts:193-263 + show packages/router/src/router.ts:640-700
+1796018642.644615176	T2	0	6683	6683	gx show packages/router/src/operators/check_guards.ts:44-110 + show packages/router/src/operators/check_guards.ts:150-200 + show packages/router/src/events.ts:645-657 + show packages/router/src/operators/prioritized_guard_value.ts:25-61
+1796018642.783896115	T2	0	1722	1722	gx search "replaceUrl" packages/router/src --no-tests --exclude-dir directives
+1796018645.618444111	T2	0	4626	4626	gx show packages/router/src/router.ts:700-720 + show packages/router/src/router.ts:544-554 + show packages/router/src/statemanager/state_manager.ts:254-273 + search "handleNavigationRequest|\.resolve\(true\)|transition\.resolve|\.promise\.catch" packages/router/src/navigation_transition.ts + show packages/router/src/navigation_transition.ts:449-470
+1796018647.490774647	T2	0	1843	1843	gx show packages/router/src/navigation_transition.ts:411-447 + show packages/router/src/navigation_transition.ts:815-823

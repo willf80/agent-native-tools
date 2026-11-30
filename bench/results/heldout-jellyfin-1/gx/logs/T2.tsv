@@ -1,0 +1,6 @@
+1796018483.309539045	T2	0	1018	1018	gx search "QuickConnect" --no-tests -l
+1796018486.256636458	T2	0	14559	14559	gx show Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs + show Jellyfin.Api/Controllers/QuickConnectController.cs
+1796018486.438855119	T2	0	6063	6063	gx search "QuickConnect" Jellyfin.Api/Controllers/UserController.cs Jellyfin.Api/Models/UserDtos/QuickConnectDto.cs -C 12
+1796018489.189775182	T2	0	2278	2278	gx show Jellyfin.Api/Controllers/UserController.cs:243-262 + def AuthenticateDirect + show Jellyfin.Api/Models/UserDtos/QuickConnectDto.cs + search "Route" Jellyfin.Api/BaseJellyfinApiController.cs
+1796018491.287681550	T2	0	7555	7555	gx show Emby.Server.Implementations/Session/SessionManager.cs:1705-1800 + show MediaBrowser.Model/QuickConnect/QuickConnectResult.cs
+1796018493.342139855	T2	0	1294	1294	gx show Emby.Server.Implementations/Session/SessionManager.cs:1800-1830

@@ -1,0 +1,5 @@
+1796018402.140944185	I2	0	2883	2883	grep -rn "IsEnabledFor" --include=*.cs .
+1796018405.251813494	I2	0	3774	3774	grep -rnE "IMetadataSaver|IMetadataFileSaver|: BaseNfoSaver|: BaseXmlSaver|BaseNfoSaver\(|BaseXmlSaver\(" --include=*.cs .
+1796018405.323789939	I2	0	265	265	grep -rnE "IsEnabledFor|IsEnabled\(" --include=*.cs tests | head -20
+1796018408.306760712	I2	0	1017	1017	sed -n 10,26p MediaBrowser.Controller/Library/IMetadataSaver.cs; sed -n 880,890p MediaBrowser.Providers/Manager/ProviderManager.cs
+1796018408.359735484	I2	0	922	922	grep -rn "IsSaverEnabledForItem\|IsEnabledFor(" --include=*.cs MediaBrowser.Providers/Manager tests | head

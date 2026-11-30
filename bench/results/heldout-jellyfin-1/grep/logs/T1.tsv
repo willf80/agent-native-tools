@@ -1,0 +1,6 @@
+1796018407.637895253	T1	0	51	51	grep -rln "FileSystemWatcher" --include=*.cs .
+1796018410.216369470	T1	0	18764	18764	cat -n Emby.Server.Implementations/IO/LibraryMonitor.cs | sed -n "1,60p;150,560p"
+1796018412.720471185	T1	0	9555	9555	cat -n Emby.Server.Implementations/IO/FileRefresher.cs; grep -rn "RealtimeMonitorDelay" --include=*.cs . | head; grep -n "IsLibraryMonitorEnabled" -A25 Emby.Server.Implementations/IO/LibraryMonitor.cs | sed -n "1,50p"
+1796018416.154975192	T1	0	4274	4274	grep -rn "LibraryMonitorDelay" --include=*.cs . ; grep -rn "void ChangedExternally" -A12 --include=*.cs . ; grep -rn "static bool ShouldIgnore" -B3 -A25 --include=IgnorePatterns.cs .; grep -n "LibraryMonitorDelay" -B3 -A3 MediaBrowser.Model/Configuration/ServerConfiguration.cs
+1796018418.819564228	T1	0	1242	1242	grep -n "QueueRefresh\|_refreshQueue\|StartProcessingRefreshQueue\|_disposeCancellationTokenSource\|RefreshAsync\|Channel\|ProcessQueue\|_refreshCompletionSource\|Task.Run" MediaBrowser.Providers/Manager/ProviderManager.cs | head -50
+1796018423.439961344	T1	0	5788	5788	sed -n "1150,1260p" MediaBrowser.Providers/Manager/ProviderManager.cs | cat -n | sed "s/^ *\([0-9]*\)/\1+1149/" ; grep -n "GetItemById\|RefreshMetadata" MediaBrowser.Providers/Manager/ProviderManager.cs | sed -n "1,10p"

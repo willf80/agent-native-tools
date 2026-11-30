@@ -1,0 +1,6 @@
+1796018483.561942759	I3	0	1651	1651	gx search "bool IsExtra|IsExtra\(|ExtraRuleResolver|ExtraResult" --no-tests
+1796018486.374711215	I3	0	4705	4705	gx callers GetExtraInfo --depth 3 + show Emby.Naming/Video/ExtraRuleResolver.cs:20-70
+1796018490.221635063	I3	0	7216	7216	gx show Emby.Naming/Video/VideoResolver.cs:25-111 + show Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:40-95 + search "ResolveDirectory|ResolveFile|VideoResolver\.Resolve|libraryRoot" --include *.cs --not "^\s*///"
+1796018494.014247190	I3	0	6094	6094	gx search "VideoResolver\.Resolve|ResolveFile\(|TryGetExtraTypeForOwner|libraryRoot" --no-tests --not "///"
+1796018494.232189545	I3	0	7935	7935	gx callers ResolveFile + callers Resolve Emby.Naming MediaBrowser.Controller Emby.Server.Implementations --depth 1
+1796018496.876684082	I3	0	3856	3856	gx search "VideoListResolver|\.Resolve\(.*(videoInfos|supportMultiVersion)|ResolveVideos|ResolveMultiple" --no-tests --not "///"

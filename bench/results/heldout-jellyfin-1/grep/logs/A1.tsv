@@ -1,0 +1,3 @@
+1796018403.587421625	A1	0	1744	1744	grep -rn "RestartRequired" --include=*.cs .
+1796018403.724218798	A1	0	2556	2556	grep -rn "HasPendingRestart\|OnPendingRestart\|PendingRestart" --include=*.cs .
+1796018408.141178366	A1	0	3677	3677	sed -n 860,880p Emby.Server.Implementations/ApplicationHost.cs; echo ----; grep -rn "PendingRestartEventArgs\|HasPendingRestartChanged" --include=*.cs . ; echo ----; sed -n 1,40p Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs; echo ----; sed -n 1608,1620p Emby.Server.Implementations/Session/SessionManager.cs; echo ----; grep -rn "SendRestartRequiredNotification" --include=*.cs .

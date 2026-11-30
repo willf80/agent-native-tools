@@ -1,0 +1,368 @@
+[
+  {
+    "id": "L1",
+    "family": "localisation",
+    "question_fr": "Un client signale que la lecture d'un film s'est arrêtée à environ 93 % de sa durée : le film se retrouve marqué comme vu, sans point de reprise. Arrêté à 3 %, il ne garde ni point de reprise ni marque « vu ». Où le serveur prend-il cette décision, et quelles sont les règles exactes : quels seuils s'appliquent, quelles sont leurs valeurs par défaut et où sont-elles définies, que se passe-t-il pour une vidéo de deux ou trois minutes seulement ou pour un élément dont la durée est inconnue, et les livres audio suivent-ils les mêmes règles ?",
+    "question_en": "A client reports that playback of a film stopped at about 93 % of its runtime: the film ends up marked as watched, with no resume point. Stopped at 3 %, it keeps neither a resume point nor a watched mark. Where does the server take this decision, and what are the exact rules: which thresholds apply, what are their default values and where are they defined, what happens for a video only two or three minutes long or for an item whose runtime is unknown, and do audiobooks follow the same rules?",
+    "reference_answer": "The decision is taken in `UserDataManager.UpdatePlayState(BaseItem item, UserItemData data, long? reportedPositionTicks)` (Emby.Server.Implementations/Library/UserDataManager.cs:455-529). It is called by SessionManager from its private per-user handlers for progress reports (`OnPlaybackProgress`, SessionManager.cs:981) and stop reports (`OnPlaybackStopped`, SessionManager.cs:1187), which the HTTP layer reaches through `ISessionManager.OnPlaybackProgress/OnPlaybackStopped` (e.g. PlaystateController.cs:258). The runtime comes from `item.GetRunTimeTicksForPlayState()` (BaseItem.cs:3128-3131, `RunTimeTicks ?? 0`). Rules for an item that is neither an AudioBook nor a Book, with a reported position > 0 and a known runtime (UserDataManager.cs:465-490): the played percentage is computed; if it is below `MinResumePct` the position is reset to 0 and the item is not marked played (469-473); if it is above `MaxResumePct`, or the position is within one second of the end, the position is reset to 0 and `data.Played` is set to true (474-479); otherwise, if the total runtime is shorter than `MinResumeDurationSeconds`, the item is also marked played with position 0 (480-489); only in the remaining case is the position kept as a resume point. Hence 93 % (> 90) gives watched and no resume point, and 3 % (< 5) gives no resume point and no watched mark. Unknown runtime (0): the item is assumed fully played, Played = true and position 0 (508-513). Audiobooks have their own branch working in minutes rather than percentages (491-507): fewer than `MinAudiobookResume` minutes from the start resets the position; fewer than `MaxAudiobookResume` minutes remaining (or position >= runtime) marks it played with position 0. Finally items that do not support played status or position resume are forced to position 0 (515-524). The thresholds are server configuration values read through `_config.Configuration`; their defaults are property initialisers in MediaBrowser.Model/Configuration/ServerConfiguration.cs: MinResumePct = 5 (line 133), MaxResumePct = 90 (139), MinResumeDurationSeconds = 300 (145), MinAudiobookResume = 5 (151), MaxAudiobookResume = 5 (157).",
+    "key_points": [
+      "The rule lives in `UserDataManager.UpdatePlayState` (Emby.Server.Implementations/Library/UserDataManager.cs:455), which SessionManager calls from its playback-progress and playback-stopped handlers (SessionManager.cs:981 and 1187).",
+      "For ordinary items with a known runtime: played percentage below MinResumePct resets the position to 0 without marking the item played; above MaxResumePct (or within one second of the end) sets Played = true and resets the position to 0 (UserDataManager.cs:469-479).",
+      "The defaults are property initialisers on `ServerConfiguration` (MediaBrowser.Model/Configuration/ServerConfiguration.cs): MinResumePct = 5, MaxResumePct = 90, MinResumeDurationSeconds = 300 (lines 133, 139, 145).",
+      "A short video: when the position falls between the two percentages but the runtime is shorter than MinResumeDurationSeconds (300 s), the item is marked played and no resume point is kept (UserDataManager.cs:480-489).",
+      "Unknown runtime (runtime ticks 0): the item is assumed fully played, Played = true with position 0 (UserDataManager.cs:508-513).",
+      "Audiobooks use a separate branch expressed in minutes, not percentages: less than MinAudiobookResume minutes in resets the position, less than MaxAudiobookResume minutes remaining marks it played; both default to 5 (UserDataManager.cs:491-507; ServerConfiguration.cs:151, 157)."
+    ],
+    "evidence": [
+      "Emby.Server.Implementations/Library/UserDataManager.cs:455-529",
+      "Emby.Server.Implementations/Session/SessionManager.cs:981",
+      "Emby.Server.Implementations/Session/SessionManager.cs:1187",
+      "Jellyfin.Api/Controllers/PlaystateController.cs:258",
+      "MediaBrowser.Controller/Entities/BaseItem.cs:3128-3131",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:133",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:139",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:145",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:151",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:157"
+    ]
+  },
+  {
+    "id": "L2",
+    "family": "localisation",
+    "question_fr": "Un administrateur a fixé une limite de débit pour les clients distants. Quand un client situé hors du réseau domestique demande au serveur comment lire une vidéo, le débit maximal de streaming qu'il obtient est plafonné, alors qu'un client du réseau local ne l'est pas. Où, dans le code, ce plafond est-il décidé ? Expliquez quels réglages l'alimentent et lequel l'emporte lorsqu'il existe à la fois une limite par utilisateur et une limite globale du serveur, comment le plafond se combine avec le débit demandé par le client lui-même, et comment exactement le serveur décide qu'une adresse cliente est « locale ».",
+    "question_en": "An administrator has set a bitrate limit for remote clients. When a client outside the home network asks the server how to play a video, the maximum streaming bitrate it gets is capped, whereas a client on the local network is not capped. Where in the code is this cap decided? Explain which settings feed it and which one wins when both a per-user limit and a server-wide limit exist, how the cap is combined with the bitrate the client itself asked for, and exactly how the server decides that a client address is 'local'.",
+    "reference_answer": "The cap is computed by the private method `MediaInfoHelper.GetMaxBitrate(int? clientMaxBitrate, User user, IPAddress ipAddress)` (Jellyfin.Api/Helpers/MediaInfoHelper.cs:518-540) and applied in `MediaInfoHelper.SetDeviceSpecificData` with `options.MaxBitrate = GetMaxBitrate(maxBitrate, user, ipAddress)` (line 259), i.e. on the options handed to the stream builder when playback info is prepared. SetDeviceSpecificData is called from MediaInfoController (line 195), UniversalAudioController (line 145) and MediaInfoHelper's own live-stream opening path (line 447). Settings and precedence (521-526): the per-user value `User.RemoteClientBitrateLimit` (an `int?` on the user entity, src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/User.cs:273) is taken first; only if it is null or <= 0 does the code fall back to the server-wide `ServerConfiguration.RemoteClientBitrateLimit` (MediaBrowser.Model/Configuration/ServerConfiguration.cs:203, no initialiser so 0 = no limit). Combination (528-537): only when the effective limit is > 0 does the helper ask `_networkManager.IsInLocalNetwork(ipAddress)`; if the address is not local, the result is `Math.Min(maxBitrate ?? limit, limit)`, i.e. the smaller of the client's requested maximum and the limit, or the limit itself when the client sent none. For local clients, or when no limit is set, the client's value is returned unchanged. Locality is decided by `NetworkManager.IsInLocalNetwork(IPAddress)` (src/Jellyfin.Networking/Manager/NetworkManager.cs:1012-1030): an IPv4-mapped IPv6 address is first mapped back to IPv4; loopback is always local, and any IPv6 address is local when `TrustAllIPv6Interfaces` is set; otherwise `CheckIfLanAndNotExcluded` (1037-1056) returns true only if the address is inside one of the configured LAN subnets (`_lanSubnets`) and not inside an excluded subnet. `_lanSubnets` is built in `InitializeLan` from the network configuration's LocalNetworkSubnets and, when none are configured, falls back to loopback plus the private ranges (316-348).",
+    "key_points": [
+      "The cap is computed in the private `MediaInfoHelper.GetMaxBitrate` (Jellyfin.Api/Helpers/MediaInfoHelper.cs:518-540) and applied in `MediaInfoHelper.SetDeviceSpecificData` via `options.MaxBitrate = GetMaxBitrate(...)` (line 259).",
+      "Precedence: the per-user `User.RemoteClientBitrateLimit` wins; only when it is null or <= 0 does the code fall back to the server-wide `ServerConfiguration.RemoteClientBitrateLimit` (MediaInfoHelper.cs:521-526; ServerConfiguration.cs:203).",
+      "The limit is applied only if it is > 0 and the request address is not in the local network; the result is the minimum of the client-requested maximum bitrate and the limit (the limit itself if the client gave none); otherwise the client's value passes through unchanged (MediaInfoHelper.cs:528-539).",
+      "'Local' is decided by `NetworkManager.IsInLocalNetwork(IPAddress)` (src/Jellyfin.Networking/Manager/NetworkManager.cs:1012-1030): loopback is always local (and any IPv6 address when TrustAllIPv6Interfaces is set); otherwise `CheckIfLanAndNotExcluded` requires the address to be inside a configured LAN subnet and not inside an excluded subnet (1037-1056)."
+    ],
+    "evidence": [
+      "Jellyfin.Api/Helpers/MediaInfoHelper.cs:518-540",
+      "Jellyfin.Api/Helpers/MediaInfoHelper.cs:259",
+      "Jellyfin.Api/Helpers/MediaInfoHelper.cs:447",
+      "Jellyfin.Api/Controllers/MediaInfoController.cs:195",
+      "Jellyfin.Api/Controllers/UniversalAudioController.cs:145",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/User.cs:273",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:203",
+      "src/Jellyfin.Networking/Manager/NetworkManager.cs:1012-1030",
+      "src/Jellyfin.Networking/Manager/NetworkManager.cs:1037-1056",
+      "src/Jellyfin.Networking/Manager/NetworkManager.cs:316-348"
+    ]
+  },
+  {
+    "id": "L3",
+    "family": "localisation",
+    "question_fr": "Pour une règle d'enregistrement de série de la TV en direct configurée pour ne conserver que N enregistrements au maximum, où le serveur supprime-t-il les enregistrements plus anciens ? Indiquez à quel moment de la vie d'un enregistrement ce nettoyage s'exécute, dans quelles conditions il est ignoré, et comment exactement les enregistrements à supprimer sont choisis (ordre de tri, nombre conservé, et les deux sources d'où proviennent les candidats).",
+    "question_en": "For a Live TV series recording rule configured to keep at most N recordings, where does the server delete the older recordings? Say at what moment in a recording's life this clean-up runs, under which conditions it is skipped, and exactly how the recordings to delete are chosen (sort order, how many are kept, and the two sources the candidates come from).",
+    "reference_answer": "The clean-up is `RecordingsManager.EnforceKeepUpTo(TimerInfo timer, string? seriesPath)` (src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:653-728). It is invoked from the local `OnStarted` callback defined inside `RecordingsManager.RecordStream` (349-362, call at line 361). That callback is passed to the recorder (line 369) and fired once the new recording actually starts writing (DirectRecorder.cs:59 and 94, EncodedRecorder.cs:119). So the pruning happens when a new recording of the series begins, not when a recording finishes and not from a scheduled task. It is skipped when the timer has no SeriesTimerId or when no series path was computed (655-659; `seriesPath` is only set for series programmes in `GetRecordingPath`, 482-508), when the series timer cannot be found or its `KeepUpTo` is <= 0 (665-668; the property is SeriesTimerInfo.KeepUpTo, MediaBrowser.Controller/LiveTv/SeriesTimerInfo.cs:73), or when the manager is disposed (670-680). Selection, done under `_recordingDeleteSemaphore` (675): (1) from the timer store: all timers with Status == Completed, a non-empty RecordingPath whose file exists, and the same SeriesTimerId, ordered by EndDate descending, then `.Skip(KeepUpTo - 1)` (682-689); those are passed to `DeleteLibraryItemsForTimers` (691, 730-748) and `DeleteLibraryItemForTimer` (750-769), which deletes the library item found by path with `DeleteFileLocation = true` (or deletes the bare file) and removes the timer. (2) from the library: the folder found at `seriesPath` via `FindByPath` (693); its non-virtual, non-folder items, recursively, ordered by DateCreated descending, restricted to existing local files, again `.Skip(KeepUpTo - 1)` (698-708), each deleted through `LibraryManager.DeleteItem` with `DeleteFileLocation = true` (710-726). In both cases only the newest KeepUpTo - 1 already existing recordings are kept (the recording that has just started is still in progress, so it is not in the list of completed timers).",
+    "key_points": [
+      "The pruning is done by `RecordingsManager.EnforceKeepUpTo` (src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:653-728).",
+      "It runs from the `OnStarted` callback inside `RecordingsManager.RecordStream` (lines 349-362, call at 361), i.e. when a new recording of the series starts being written, not when a recording completes.",
+      "It is skipped when the timer has no SeriesTimerId or no series path, or when the matching series timer is missing or has KeepUpTo <= 0 (lines 655-668).",
+      "First source: timers with status Completed, same SeriesTimerId and an existing recording file, ordered by EndDate descending, `Skip(KeepUpTo - 1)`, so the newest KeepUpTo - 1 are kept and the rest are deleted via DeleteLibraryItemsForTimers / DeleteLibraryItemForTimer (lines 682-691, 750-769).",
+      "Second source: the library folder found at the series path; its non-folder, non-virtual items (recursive) ordered by DateCreated descending, again skipping the newest KeepUpTo - 1 and deleting the rest with `LibraryManager.DeleteItem` and `DeleteFileLocation = true` (lines 693-726)."
+    ],
+    "evidence": [
+      "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:653-728",
+      "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:349-362",
+      "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:369",
+      "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:482-508",
+      "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:730-769",
+      "src/Jellyfin.LiveTv/IO/DirectRecorder.cs:59",
+      "src/Jellyfin.LiveTv/IO/DirectRecorder.cs:94",
+      "src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:119",
+      "MediaBrowser.Controller/LiveTv/SeriesTimerInfo.cs:73"
+    ]
+  },
+  {
+    "id": "I1",
+    "family": "impact",
+    "question_fr": "Dans la classe des options d'encodage (transcodage), le réglage qui contient le nombre de threads d'encodage configuré (valeur par défaut -1) passe du type `int` au type `int?`. Rien d'autre n'est modifié. Quelles instructions du dépôt cessent de compiler, et quelles références à ce réglage continuent de compiler telles quelles ? Donnez l'instruction précise qui échoue dans la fonction utilitaire calculant le nombre de threads passé à ffmpeg, et précisez le sort des propriétés de même nom portées par d'autres classes.",
+    "question_en": "In the encoding (transcoding) options class, the setting that holds the configured number of encoding threads (default -1) is changed from `int` to `int?`. Nothing else is touched. Which statements in the repository stop compiling, and which references to this setting keep compiling as they are? Give the precise statement that fails inside the helper function that computes the thread count passed to ffmpeg, and say what happens to the same-named properties carried by other classes.",
+    "reference_answer": "The setting is `EncodingOptions.EncodingThreadCount` (MediaBrowser.Model/Configuration/EncodingOptions.cs:71, default assigned in the constructor at line 28). References in the repository and their fate after the change to `int?`: (1) STOPS COMPILING: `ConfigurationMapper.MapToDto` assigns `EncodingThreadCount = options.EncodingThreadCount` (Jellyfin.Api/Helpers/ConfigurationMapper.cs:155) into `EncodingOptionsDto.EncodingThreadCount`, which is a separate `int` property (MediaBrowser.Model/Configuration/EncodingOptionsDto.cs:16): there is no implicit conversion from int? to int. (2) STOPS COMPILING: `EncodingHelper.GetNumberOfThreads` (MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7278-7289). Line 7280, `var threads = state?.BaseRequest.CpuCoreLimit ?? encodingOptions.EncodingThreadCount;`, still compiles, but because `CpuCoreLimit` is `int?` (BaseEncodingJobOptions.cs:166) and the right operand is now also `int?`, `threads` is inferred as `int?` instead of `int`. `if (threads <= 0)` (7282) still compiles (lifted comparison). The failure is at line 7288, `return Math.Min(threads, Environment.ProcessorCount);`: no `Math.Min` overload accepts an `int?` argument, and the method returns `int`. (3) KEEPS COMPILING: the reverse mapping `ConfigurationMapper.MapToInternal`, `EncodingThreadCount = dto.EncodingThreadCount` (ConfigurationMapper.cs:216), and the constructor default `EncodingThreadCount = -1` (EncodingOptions.cs:28), since int converts implicitly to int?. (4) KEEPS COMPILING: the pre-startup migration `MigrateEncodingOptions` assigns `EncodingThreadCount = oldConfig.EncodingThreadCount` (Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:96) where `oldConfig` is the migration's own nested legacy class `OldEncodingOptions`, whose `int EncodingThreadCount` (line 153) is an unrelated property; int to int? is implicit. The same-named properties on `EncodingOptionsDto` and `OldEncodingOptions` are distinct declarations and do not change type. (5) UNAFFECTED: the callers of `GetNumberOfThreads` (EncodingHelper.cs:7745 and 7998, Jellyfin.Api/Controllers/DynamicHlsController.cs:1624, MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:234, src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:187), because its signature and `int` return type are unchanged. No test file references the property. So there are exactly two compile errors: ConfigurationMapper.cs:155 and EncodingHelper.cs:7288.",
+    "key_points": [
+      "`ConfigurationMapper.MapToDto` at Jellyfin.Api/Helpers/ConfigurationMapper.cs:155 stops compiling: it assigns the now-nullable value to `EncodingOptionsDto.EncodingThreadCount`, which stays `int` (EncodingOptionsDto.cs:16).",
+      "`EncodingHelper.GetNumberOfThreads` stops compiling at `return Math.Min(threads, Environment.ProcessorCount);` (MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7288); the `??` declaration on line 7280 and the `threads <= 0` test on 7282 still compile, `threads` merely becomes `int?`.",
+      "Keep compiling (int converts implicitly to int?): the reverse mapping `EncodingThreadCount = dto.EncodingThreadCount` in `ConfigurationMapper.MapToInternal` (ConfigurationMapper.cs:216) and the constructor default `EncodingThreadCount = -1` (EncodingOptions.cs:28).",
+      "`MigrateEncodingOptions` (Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:96) keeps compiling: it reads from its own nested legacy class `OldEncodingOptions` (property at line 153), a different `int` property that is not changed; `EncodingOptionsDto.EncodingThreadCount` is likewise a separate, unchanged property.",
+      "Callers of `GetNumberOfThreads` (EncodingHelper.cs:7745/7998, DynamicHlsController.cs:1624, MediaEncoder.cs:234, EncodedRecorder.cs:187) are unaffected because its signature and int return type do not change; no test references the property."
+    ],
+    "evidence": [
+      "MediaBrowser.Model/Configuration/EncodingOptions.cs:28",
+      "MediaBrowser.Model/Configuration/EncodingOptions.cs:71",
+      "MediaBrowser.Model/Configuration/EncodingOptionsDto.cs:16",
+      "Jellyfin.Api/Helpers/ConfigurationMapper.cs:155",
+      "Jellyfin.Api/Helpers/ConfigurationMapper.cs:216",
+      "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7278-7289",
+      "MediaBrowser.Controller/MediaEncoding/BaseEncodingJobOptions.cs:166",
+      "Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:96",
+      "Jellyfin.Server/Migrations/PreStartupRoutines/MigrateEncodingOptions.cs:153",
+      "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7745",
+      "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7998",
+      "Jellyfin.Api/Controllers/DynamicHlsController.cs:1624",
+      "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:234",
+      "src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:187"
+    ]
+  },
+  {
+    "id": "I2",
+    "family": "impact",
+    "question_fr": "Les composants qui écrivent les fichiers de métadonnées locaux (NFO, XML) implémentent une interface commune dont une méthode indique si le composant s'applique à un élément donné pour un type de mise à jour donné. Un mainteneur ajoute à cette méthode d'interface un troisième paramètre obligatoire (les options de la bibliothèque). Énumérez tous les endroits du dépôt qui doivent changer : la déclaration, les classes qui cessent immédiatement de compiler, les redéfinitions à adapter et les sites d'appel. Précisez aussi quel code portant un nom de méthode identique ou très proche n'est pas concerné, et si le code de test est touché.",
+    "question_en": "The components that write local metadata files (NFO, XML) implement a common interface, one method of which tells whether the component applies to a given item for a given type of update. A maintainer adds a third, required parameter (the library options) to that interface method. List every place in the repository that has to change: the declaration, the classes that immediately stop compiling, the overrides that must be adapted, and the call sites. Also say which code with an identical or very similar method name is not concerned, and whether test code is affected.",
+    "reference_answer": "The method is `IMetadataSaver.IsEnabledFor(BaseItem item, ItemUpdateType updateType)`, declared at MediaBrowser.Controller/Library/IMetadataSaver.cs:24 (`IMetadataFileSaver` extends that interface, IMetadataFileSaver.cs:7). Direct implementers: only two classes implement the interface, both abstract base classes that re-declare the method as abstract: `BaseNfoSaver` (`public abstract bool IsEnabledFor(BaseItem item, ItemUpdateType updateType);`, MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs:174; class declared at line 30 as `: IMetadataFileSaver`) and `BaseXmlSaver` (MediaBrowser.LocalMetadata/Savers/BaseXmlSaver.cs:91; class at line 24). Once the interface member gains a parameter these two classes stop compiling because they no longer implement the interface member. Their abstract declarations must be changed, and then the eight concrete `override` methods must follow (an override must match the base signature): the six NFO savers MovieNfoSaver.cs:76, SeriesNfoSaver.cs:49, SeasonNfoSaver.cs:48, EpisodeNfoSaver.cs:49, AlbumNfoSaver.cs:51, ArtistNfoSaver.cs:50 (all in MediaBrowser.XbmcMetadata/Savers) and the two XML savers BoxSetXmlSaver.cs:31 and PlaylistXmlSaver.cs:37 (MediaBrowser.LocalMetadata/Savers). Call sites: there is exactly one, `saver.IsEnabledFor(item, updateType)` in `ProviderManager.IsSaverEnabledForItem` (MediaBrowser.Providers/Manager/ProviderManager.cs:887), which stops compiling (missing argument); that private method already receives a `LibraryOptions libraryOptions` parameter (line 881), so its own callers (lines 514, 779, 824) need no change. Not concerned: `IChannel.IsEnabledFor(string userId)` (MediaBrowser.Controller/Channels/IChannel.cs:56) and its call in ChannelManager (src/Jellyfin.LiveTv/Channels/ChannelManager.cs:231) are an unrelated method with the same name; `ILiveTvManager.IsEnabledForUser` and the private `IsEnabledForLibrary` helpers in the TMDb providers are unrelated too. Tests: no test implements a saver, calls `IsEnabledFor`, or sets it up on a mock; the provider-manager tests only pass empty `IMetadataSaver` collections (tests/Jellyfin.Providers.Tests/Manager/ProviderManagerTests.cs:744-751, MetadataServiceRefreshTests.cs:265), so test code keeps compiling. Savers are discovered at run time with `GetExports<IMetadataSaver>()` (Emby.Server.Implementations/ApplicationHost.cs:741), which does not depend on the signature.",
+    "key_points": [
+      "The method is `IMetadataSaver.IsEnabledFor(BaseItem, ItemUpdateType)`, declared at MediaBrowser.Controller/Library/IMetadataSaver.cs:24.",
+      "Only two classes implement the interface directly, both abstract and both re-declaring the method as abstract: `BaseNfoSaver` (MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs:174) and `BaseXmlSaver` (MediaBrowser.LocalMetadata/Savers/BaseXmlSaver.cs:91); they stop compiling as soon as the interface changes.",
+      "Eight concrete overrides must then be adapted: six NFO savers (Movie, Series, Season, Episode, Album, Artist in MediaBrowser.XbmcMetadata/Savers) and two XML savers (BoxSetXmlSaver, PlaylistXmlSaver in MediaBrowser.LocalMetadata/Savers).",
+      "There is a single call site, `saver.IsEnabledFor(item, updateType)` in `ProviderManager.IsSaverEnabledForItem` (MediaBrowser.Providers/Manager/ProviderManager.cs:887), which stops compiling; that method already has the library options in scope.",
+      "`IChannel.IsEnabledFor(string userId)` (MediaBrowser.Controller/Channels/IChannel.cs:56) and its caller ChannelManager.cs:231 are an unrelated same-named method and are not affected.",
+      "Test code is not affected: no test implements, calls or mocks this method (tests only pass empty saver collections)."
+    ],
+    "evidence": [
+      "MediaBrowser.Controller/Library/IMetadataSaver.cs:24",
+      "MediaBrowser.Controller/Library/IMetadataFileSaver.cs:7",
+      "MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs:30",
+      "MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs:174",
+      "MediaBrowser.LocalMetadata/Savers/BaseXmlSaver.cs:24",
+      "MediaBrowser.LocalMetadata/Savers/BaseXmlSaver.cs:91",
+      "MediaBrowser.XbmcMetadata/Savers/MovieNfoSaver.cs:76",
+      "MediaBrowser.XbmcMetadata/Savers/SeriesNfoSaver.cs:49",
+      "MediaBrowser.XbmcMetadata/Savers/SeasonNfoSaver.cs:48",
+      "MediaBrowser.XbmcMetadata/Savers/EpisodeNfoSaver.cs:49",
+      "MediaBrowser.XbmcMetadata/Savers/AlbumNfoSaver.cs:51",
+      "MediaBrowser.XbmcMetadata/Savers/ArtistNfoSaver.cs:50",
+      "MediaBrowser.LocalMetadata/Savers/BoxSetXmlSaver.cs:31",
+      "MediaBrowser.LocalMetadata/Savers/PlaylistXmlSaver.cs:37",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:881-887",
+      "MediaBrowser.Controller/Channels/IChannel.cs:56",
+      "src/Jellyfin.LiveTv/Channels/ChannelManager.cs:231",
+      "tests/Jellyfin.Providers.Tests/Manager/ProviderManagerTests.cs:744-751",
+      "tests/Jellyfin.Providers.Tests/Manager/MetadataServiceRefreshTests.cs:265",
+      "Emby.Server.Implementations/ApplicationHost.cs:741"
+    ]
+  },
+  {
+    "id": "I3",
+    "family": "impact",
+    "question_fr": "Dans la bibliothèque d'analyse des noms de fichiers, une fonction statique classe un chemin comme « extra » (bande-annonce, échantillon, scène coupée, etc.) à partir des règles de nommage. Son troisième paramètre, le dossier racine de la bibliothèque, possède aujourd'hui une valeur par défaut (chaîne vide). Un mainteneur supprime cette valeur par défaut : le paramètre devient obligatoire. Quels sites d'appel cessent de compiler et lesquels continuent de compiler ? Y a-t-il des appelants situés plus haut dans la chaîne qui continueraient, sans aucun signal du compilateur, à transmettre une racine vide, et quelle règle cela concerne-t-il ?",
+    "question_en": "In the file-name parsing library, a static function classifies a path as an 'extra' (trailer, sample, deleted scene, and so on) from the naming rules. Its third parameter, the library root folder, currently has a default value (empty string). A maintainer removes that default so the parameter becomes required. Which call sites stop compiling and which keep compiling? Are there callers further up the chain that would, with no signal from the compiler, keep passing an empty root, and which rule does that concern?",
+    "reference_answer": "The function is `ExtraRuleResolver.GetExtraInfo(string path, NamingOptions namingOptions, string? libraryRoot = \"\")` (Emby.Naming/Video/ExtraRuleResolver.cs:23). It has five call sites. KEEP COMPILING (they already pass the third argument): `VideoResolver.Resolve` at Emby.Naming/Video/VideoResolver.cs:81 (`ExtraRuleResolver.GetExtraInfo(path, namingOptions, libraryRoot)`); `ExtraResolver.TryGetExtraTypeForOwner` at Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:59, an unqualified `GetExtraInfo(path, _namingOptions, libraryRoot)` made possible by `using static Emby.Naming.Video.ExtraRuleResolver;` (line 12); and the test helper `TestWithLibraryRoot` at tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:157. STOP COMPILING (two-argument calls): the test helper `Test` at tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:150 and `TestExtraInfo_InvalidRuleType` at ExtraTests.cs:166. So only test code breaks; production code compiles unchanged. Silent callers: the functions one level up declare their own `libraryRoot = \"\"` defaults, which are not affected by the change: `VideoResolver.ResolveDirectory`, `ResolveFile` and `Resolve` (VideoResolver.cs:22, 34, 49), `VideoListResolver.Resolve` (Emby.Naming/Video/VideoListResolver.cs:49) and `ExtraResolver.TryGetExtraTypeForOwner` (ExtraResolver.cs:57). In particular `LibraryManager` calls `_extraResolver.TryGetExtraTypeForOwner(...)` twice without a library root (Emby.Server.Implementations/Library/LibraryManager.cs:3487 and 3495); both keep compiling and keep forwarding an empty string. The parameter matters only for rules of type `ExtraRuleType.DirectoryName`, where a match additionally requires that the file's directory is not the library root (`!string.Equals(fullDirectory, libraryRoot, StringComparison.OrdinalIgnoreCase)`, ExtraRuleResolver.cs:51-52); with an empty root that guard can only exclude a path that has no directory part, so for files inside a library folder it never excludes anything.",
+    "key_points": [
+      "The function is `ExtraRuleResolver.GetExtraInfo(string path, NamingOptions namingOptions, string? libraryRoot = \"\")` at Emby.Naming/Video/ExtraRuleResolver.cs:23.",
+      "Production call sites keep compiling because they already pass the root: Emby.Naming/Video/VideoResolver.cs:81 and Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:59 (the latter an unqualified call through `using static`).",
+      "Two call sites stop compiling, both in tests: tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:150 and 166 (two-argument calls); the third test call at line 157 passes the root and keeps compiling.",
+      "Callers further up keep their own `libraryRoot = \"\"` defaults (VideoResolver.Resolve/ResolveFile/ResolveDirectory, VideoListResolver.Resolve, ExtraResolver.TryGetExtraTypeForOwner at ExtraResolver.cs:57), so e.g. LibraryManager.cs:3487 and 3495 keep compiling and silently keep passing an empty root.",
+      "The root is only used by `ExtraRuleType.DirectoryName` rules, whose match requires the containing directory not to be the library root (ExtraRuleResolver.cs:51-52); with an empty root that exclusion cannot trigger for a file located inside a folder."
+    ],
+    "evidence": [
+      "Emby.Naming/Video/ExtraRuleResolver.cs:23",
+      "Emby.Naming/Video/ExtraRuleResolver.cs:51-52",
+      "Emby.Naming/Video/VideoResolver.cs:22",
+      "Emby.Naming/Video/VideoResolver.cs:34",
+      "Emby.Naming/Video/VideoResolver.cs:49",
+      "Emby.Naming/Video/VideoResolver.cs:81",
+      "Emby.Naming/Video/VideoListResolver.cs:49",
+      "Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:12",
+      "Emby.Server.Implementations/Library/Resolvers/ExtraResolver.cs:57-59",
+      "Emby.Server.Implementations/Library/LibraryManager.cs:3487",
+      "Emby.Server.Implementations/Library/LibraryManager.cs:3495",
+      "tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:150",
+      "tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:157",
+      "tests/Jellyfin.Naming.Tests/Video/ExtraTests.cs:166"
+    ]
+  },
+  {
+    "id": "T1",
+    "family": "tracing",
+    "question_fr": "La surveillance en temps réel est activée sur une bibliothèque et un nouveau fichier est déposé dans l'un de ses dossiers. Retracez comment cet événement du système de fichiers aboutit à l'actualisation de l'élément de bibliothèque concerné : quel code reçoit l'événement, quels filtres il traverse, comment les rafales d'événements sont regroupées et combien de temps le serveur attend par défaut, comment l'élément concerné est retrouvé à partir du chemin, et par quel mécanisme l'actualisation est finalement exécutée.",
+    "question_en": "Real-time monitoring is enabled on a library and a new file is dropped into one of its folders. Trace how that file-system event ends up refreshing the affected library item: which code receives the event, which filters it goes through, how bursts of events are grouped and how long the server waits by default, how the affected item is found from the path, and by which mechanism the refresh is finally executed.",
+    "reference_answer": "1) Watching: `LibraryMonitor.Start` (Emby.Server.Implementations/IO/LibraryMonitor.cs:128) collects the physical locations of root children whose library options have `EnableRealtimeMonitor` (`IsLibraryMonitorEnabled`, 115-125) and `StartWatchingPath` (233) creates a `FileSystemWatcher` per path whose Created, Deleted, Renamed and Changed events are all wired to `OnWatcherChanged` (267-270). 2) Reception and filters: `OnWatcherChanged` (361) calls `ReportFileSystemChanged(e.FullPath)` (374-416), which returns early if the path matches the global ignore patterns (`IgnorePatterns.ShouldIgnore`, 383), is covered by a `.ignore` rule (389), or is, lies under, or is the parent directory of a temporarily ignored path (paths the server itself is writing, 396-413); it also invalidates the directory-service cache for the path (394), then calls `CreateRefresher(path)` (415). 3) Grouping: `CreateRefresher` (418-460) looks at the active `FileRefresher` objects: same path restarts its timer (429), a path under an existing refresher is added to it (436), a parent path or a sibling rebases the refresher (443, 451); otherwise a new `FileRefresher` is created (456). 4) Debounce: `FileRefresher.RestartTimer` (Emby.Server.Implementations/IO/FileRefresher.cs:63-86) arms a one-shot `Timer` for `ServerConfiguration.LibraryMonitorDelay` seconds (line 79), default 60 (MediaBrowser.Model/Configuration/ServerConfiguration.cs:172); every further change restarts it. 5) When it fires, `OnTimerCallback` (106-133) raises `Completed` (so LibraryMonitor disposes the refresher) and calls `ProcessPathChanges` (135-162): for each affected path `GetAffectedBaseItem` (182-208) walks up the directory chain until `ILibraryManager.FindByPath` returns an item, and if that item's path no longer exists climbs to its owner/parent; `AggregateFolder` is skipped; then `item.ChangedExternally()` is called (155). 6) `BaseItem.ChangedExternally` (MediaBrowser.Controller/Entities/BaseItem.cs:2329-2332) calls `ProviderManager.QueueRefresh(Id, new MetadataRefreshOptions(new DirectoryService(FileSystem)), RefreshPriority.High)`. 7) `ProviderManager.QueueRefresh` (MediaBrowser.Providers/Manager/ProviderManager.cs:1155-1182) enqueues the id in a priority queue and, if no processor is running, starts `StartProcessingRefreshQueue` on a thread-pool task (1181, 1184); the loop dequeues, loads the item and calls `RefreshItem` (1229, 1252-1266), which runs `item.RefreshMetadata` and, for folders, `ValidateChildren` (for a collection folder, on each physical folder), which is what discovers the new file.",
+    "key_points": [
+      "The event is received by a `FileSystemWatcher` created in `LibraryMonitor.StartWatchingPath` (Emby.Server.Implementations/IO/LibraryMonitor.cs:267-270); `OnWatcherChanged` (361) forwards the path to `ReportFileSystemChanged` (374).",
+      "`ReportFileSystemChanged` drops the event if the path matches the ignore patterns, a `.ignore` rule, or a temporarily ignored path, then calls `CreateRefresher` (LibraryMonitor.cs:383-415), which merges the path into an existing `FileRefresher` or creates a new one (418-460).",
+      "`FileRefresher` debounces with a one-shot timer of `ServerConfiguration.LibraryMonitorDelay` seconds, restarted on each new change; the default is 60 (FileRefresher.cs:63-86; ServerConfiguration.cs:172).",
+      "On expiry `FileRefresher.OnTimerCallback` -> `ProcessPathChanges` resolves each path with `GetAffectedBaseItem`, walking up the directories until `LibraryManager.FindByPath` finds an item (falling back to its owner/parent if it no longer exists), and calls `item.ChangedExternally()` (FileRefresher.cs:106-208).",
+      "`BaseItem.ChangedExternally` (MediaBrowser.Controller/Entities/BaseItem.cs:2329) queues the item with `ProviderManager.QueueRefresh(..., RefreshPriority.High)`.",
+      "`ProviderManager` drains the queue in a background task (`StartProcessingRefreshQueue`) and `RefreshItem` runs `RefreshMetadata` then, for folders, `ValidateChildren` (MediaBrowser.Providers/Manager/ProviderManager.cs:1155-1266)."
+    ],
+    "evidence": [
+      "Emby.Server.Implementations/IO/LibraryMonitor.cs:115-125",
+      "Emby.Server.Implementations/IO/LibraryMonitor.cs:128",
+      "Emby.Server.Implementations/IO/LibraryMonitor.cs:267-270",
+      "Emby.Server.Implementations/IO/LibraryMonitor.cs:361",
+      "Emby.Server.Implementations/IO/LibraryMonitor.cs:374-416",
+      "Emby.Server.Implementations/IO/LibraryMonitor.cs:418-460",
+      "Emby.Server.Implementations/IO/FileRefresher.cs:63-86",
+      "Emby.Server.Implementations/IO/FileRefresher.cs:106-162",
+      "Emby.Server.Implementations/IO/FileRefresher.cs:182-208",
+      "MediaBrowser.Model/Configuration/ServerConfiguration.cs:172",
+      "MediaBrowser.Controller/Entities/BaseItem.cs:2329-2332",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:1155-1182",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:1184-1250",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:1252-1266"
+    ]
+  },
+  {
+    "id": "T2",
+    "family": "tracing",
+    "question_fr": "Une application TV sans clavier affiche un court code numérique ; l'utilisateur approuve ce code depuis un navigateur où il est déjà connecté, et l'instant d'après l'application TV est connectée. Retracez comment le jeton d'accès de l'application TV est créé et lui parvient : quels points d'accès HTTP interviennent de chaque côté, où sont conservés la demande en attente, le code et le secret, quel composant crée le jeton et au nom de qui, un mot de passe est-il vérifié, et comment l'application TV récupère finalement le jeton.",
+    "question_en": "A TV app with no keyboard shows a short numeric code; the user approves that code from a browser where they are already signed in, and a moment later the TV app is signed in. Trace how the TV app's access token is created and reaches it: which HTTP endpoints are involved on each side, where the pending request, the code and the secret are kept, which component creates the token and on whose behalf, whether a password is checked, and how the TV app finally obtains the token.",
+    "reference_answer": "1) The TV app calls POST `QuickConnect/Initiate` (`QuickConnectController.InitiateQuickConnect`, Jellyfin.Api/Controllers/QuickConnectController.cs:54-68). The controller reads the caller's device identity from the request's authorization info and calls `QuickConnectManager.TryConnect` (Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:72-95), which generates a random hex secret and a 6-digit code (`CodeLength`, line 26; lines 82-83), builds a `QuickConnectResult` carrying the secret, the code and the device id/name/app/version, and stores it in the in-memory dictionary `_currentRequests` keyed by the code (line 93). Nothing is persisted; entries expire after 10 minutes (`Timeout`, line 31). The app shows the code and can poll GET `QuickConnect/Connect?secret=...` (controller 77-94 -> `CheckRequestStatus`, manager line 98) to see the `Authenticated` flag. 2) The signed-in user approves with POST `QuickConnect/Authorize?code=...`, which carries `[Authorize]` (controller 104-120); the user id is taken from the caller's claims and `QuickConnectManager.AuthorizeRequest(userId, code)` runs (136-170). 3) `AuthorizeRequest` finds the pending request by code and calls `ISessionManager.AuthenticateDirect` with the approving user's id and the device id/name/app/version stored in the pending request (154-161). `SessionManager.AuthenticateDirect` (Emby.Server.Implementations/Session/SessionManager.cs:1711-1714) calls `AuthenticateNewSessionInternal(request, enforcePassword: false)` (1716), so the password check at line 1733 is skipped; the user is resolved by id. 4) The token is created by `SessionManager.GetAuthorizationToken` (called at 1762, defined 1784-1813): existing devices/tokens for that user and device id are logged out, then `_deviceManager.CreateDevice(new Device(...))` (1810) persists a new Device row (Jellyfin.Server.Implementations/Devices/DeviceManager.cs:98-109) whose `AccessToken` is a fresh GUID generated in the `Device` constructor (src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/Security/Device.cs:29). The token is put in the returned `AuthenticationResult` (1776). 5) Back in `AuthorizeRequest`, the `AuthenticationResult` is stored in the second in-memory dictionary `_authorizedSecrets` keyed by the request's secret (line 163) and the request is flagged `Authenticated` (164-165); its expiry is shortened to one minute (152). 6) The TV app then calls POST `Users/AuthenticateWithQuickConnect` with the secret in the body (`UserController.AuthenticateWithQuickConnect`, Jellyfin.Api/Controllers/UserController.cs:245-252), which returns `QuickConnectManager.GetAuthorizedRequest(secret)` (173-184): the stored `AuthenticationResult`, including the access token.",
+    "key_points": [
+      "The TV app starts with POST QuickConnect/Initiate (`QuickConnectController.InitiateQuickConnect`) -> `QuickConnectManager.TryConnect` (Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:72-95), which generates the secret and the 6-digit code and keeps the pending request in the in-memory dictionary `_currentRequests` keyed by code (not in the database).",
+      "The signed-in user approves through POST QuickConnect/Authorize, protected by `[Authorize]` (Jellyfin.Api/Controllers/QuickConnectController.cs:104-120) -> `QuickConnectManager.AuthorizeRequest(userId, code)` (QuickConnectManager.cs:136-170).",
+      "`AuthorizeRequest` calls `ISessionManager.AuthenticateDirect` with the approving user's id and the TV device's identity taken from the pending request; this goes to `SessionManager.AuthenticateNewSessionInternal` with enforcePassword = false, so no password is checked (QuickConnectManager.cs:154-161; SessionManager.cs:1711-1716, 1733).",
+      "The token is created in `SessionManager.GetAuthorizationToken` (SessionManager.cs:1784-1813): `IDeviceManager.CreateDevice` persists a new `Device` whose AccessToken is a GUID generated in the Device constructor (Device.cs:29).",
+      "The resulting `AuthenticationResult` is stored in `_authorizedSecrets` keyed by the secret and the request is marked Authenticated (QuickConnectManager.cs:163-165).",
+      "The TV app obtains it with POST Users/AuthenticateWithQuickConnect carrying the secret (`UserController.AuthenticateWithQuickConnect`, Jellyfin.Api/Controllers/UserController.cs:245-252) -> `QuickConnectManager.GetAuthorizedRequest` (173-184)."
+    ],
+    "evidence": [
+      "Jellyfin.Api/Controllers/QuickConnectController.cs:54-68",
+      "Jellyfin.Api/Controllers/QuickConnectController.cs:77-94",
+      "Jellyfin.Api/Controllers/QuickConnectController.cs:104-120",
+      "Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:26-34",
+      "Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:72-95",
+      "Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:98",
+      "Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:136-170",
+      "Emby.Server.Implementations/QuickConnect/QuickConnectManager.cs:173-184",
+      "Emby.Server.Implementations/Session/SessionManager.cs:1711-1716",
+      "Emby.Server.Implementations/Session/SessionManager.cs:1733",
+      "Emby.Server.Implementations/Session/SessionManager.cs:1762-1776",
+      "Emby.Server.Implementations/Session/SessionManager.cs:1784-1813",
+      "Jellyfin.Server.Implementations/Devices/DeviceManager.cs:98-109",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/Security/Device.cs:29",
+      "Jellyfin.Api/Controllers/UserController.cs:245-252"
+    ]
+  },
+  {
+    "id": "T3",
+    "family": "tracing",
+    "question_fr": "Un administrateur démarre le serveur avec l'option `--datadir /srv/jf`, sans autre réglage de base de données. Retracez comment cette valeur finit par déterminer le chemin du fichier de base de données SQLite que le serveur ouvre : chaque étape depuis l'analyse de la ligne de commande jusqu'à la chaîne de connexion, les valeurs de repli quand l'option est absente, la façon dont le fournisseur SQLite est choisi et reçoit les chemins, et le moyen de remplacer ce chemin par configuration.",
+    "question_en": "An administrator starts the server with the option `--datadir /srv/jf` and no other database setting. Trace how that value ends up determining the path of the SQLite database file the server opens: each step from command-line parsing to the connection string, the fallbacks used when the option is absent, how the SQLite provider is selected and receives the paths, and how this path can be overridden by configuration.",
+    "reference_answer": "1) Parsing: `StartupOptions.DataDir` is bound to `-d` / `--datadir` (Jellyfin.Server/StartupOptions.cs:18-19). `Program.Main` parses the arguments into `StartupOptions` and calls `StartApp` (Jellyfin.Server/Program.cs:81-85). 2) Paths: `StartApp` calls `StartupHelpers.CreateApplicationPaths(options)` (Program.cs:89; Jellyfin.Server/Helpers/StartupHelpers.cs:78-153). There `dataDir = options.DataDir ?? Environment.GetEnvironmentVariable(\"JELLYFIN_DATA_DIR\") ?? <LocalApplicationData>/jellyfin` (84-88), it is normalised with `Path.GetFullPath` (132), the directory is created, and `new ServerApplicationPaths(dataDir, logDir, configDir, cacheDir, webDir)` is returned (153). 3) `ServerApplicationPaths` passes the value to the `BaseApplicationPaths` constructor (Emby.Server.Implementations/ServerApplicationPaths.cs:20-32), which sets `ProgramDataPath = programDataPath` and `DataPath = Directory.CreateDirectory(Path.Combine(ProgramDataPath, \"data\")).FullName` (Emby.Server.Implementations/AppBase/BaseApplicationPaths.cs:31, 36). So the data dir is the program-data root and the database folder is its `data` subfolder. 4) Provider selection: `AddJellyfinDbContext` (Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:76-148) reads the `database` configuration; when no database type is configured (and no `migration-provider` startup argument) it falls back to `DatabaseType = \"Jellyfin-SQLite\"` and saves that (84-102). `GetSupportedDbProviders` (29-45) maps that key, via the `[JellyfinDatabaseProviderKey(\"Jellyfin-SQLite\")]` attribute on `SqliteDatabaseProvider` (src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:22), to a factory that builds the provider with `ActivatorUtilities.CreateInstance`, so its constructor receives `IApplicationPaths` from the container (line 34). The provider is registered as `IJellyfinDatabaseProvider` (124) and the pooled DbContext factory calls `provider.Initialise(opt, efCoreConfiguration)` (139-142). `AddJellyfinDbContext` is called twice: for the startup migration container in `Program.ApplyStartupMigrationAsync`, where `appPaths` is registered as `IApplicationPaths` (Program.cs:325-327), and for the main host in `Startup.ConfigureServices` (Jellyfin.Server/Startup.cs:74; `IApplicationPaths` registered in ApplicationHost.cs:509). 5) Connection string: `SqliteDatabaseProvider.Initialise` (SqliteDatabaseProvider.cs:44-78) builds a `SqliteConnectionStringBuilder` whose `DataSource` is the custom provider option named `path` if present, otherwise `Path.Combine(_applicationPaths.DataPath, \"jellyfin.db\")` (line 66), and passes the string to `UseSqlite`. With `--datadir /srv/jf` the file is therefore /srv/jf/data/jellyfin.db. Override: a `path` entry in the custom provider options of the database configuration replaces it.",
+    "key_points": [
+      "`--datadir` (`-d`) binds to `StartupOptions.DataDir` (Jellyfin.Server/StartupOptions.cs:18-19); `Program.StartApp` passes the options to `StartupHelpers.CreateApplicationPaths` (Program.cs:89).",
+      "`CreateApplicationPaths` computes `dataDir = options.DataDir ?? JELLYFIN_DATA_DIR environment variable ?? <LocalApplicationData>/jellyfin`, normalises it and returns `new ServerApplicationPaths(dataDir, ...)` (Jellyfin.Server/Helpers/StartupHelpers.cs:84-88, 132, 153).",
+      "`BaseApplicationPaths` stores it as `ProgramDataPath` and derives `DataPath = <ProgramDataPath>/data` (Emby.Server.Implementations/AppBase/BaseApplicationPaths.cs:31, 36).",
+      "`AddJellyfinDbContext` (Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:76-148) defaults the database type to `Jellyfin-SQLite`, resolves `SqliteDatabaseProvider` through its provider-key attribute, creates it via DI (so it receives `IApplicationPaths`) and has the DbContext factory call `provider.Initialise`.",
+      "`SqliteDatabaseProvider.Initialise` sets `DataSource` to `Path.Combine(_applicationPaths.DataPath, \"jellyfin.db\")` (src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:66), giving /srv/jf/data/jellyfin.db.",
+      "The path can be overridden by a custom provider option named `path` in the database configuration, which takes precedence in the same statement (SqliteDatabaseProvider.cs:62-66)."
+    ],
+    "evidence": [
+      "Jellyfin.Server/StartupOptions.cs:18-19",
+      "Jellyfin.Server/Program.cs:81-89",
+      "Jellyfin.Server/Program.cs:325-327",
+      "Jellyfin.Server/Startup.cs:74",
+      "Jellyfin.Server/Helpers/StartupHelpers.cs:78-153",
+      "Emby.Server.Implementations/ServerApplicationPaths.cs:20-32",
+      "Emby.Server.Implementations/AppBase/BaseApplicationPaths.cs:31",
+      "Emby.Server.Implementations/AppBase/BaseApplicationPaths.cs:36",
+      "Emby.Server.Implementations/ApplicationHost.cs:509",
+      "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:29-45",
+      "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:76-148",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:22",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:34",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:44-78"
+    ]
+  },
+  {
+    "id": "A1",
+    "family": "absence",
+    "question_fr": "Après l'installation ou la désinstallation d'un plugin, le serveur se signale lui-même comme nécessitant un redémarrage. À ce moment-là, existe-t-il dans le code de production un chemin qui pousse réellement le message WebSocket « RestartRequired » vers les sessions clientes connectées ? Justifiez votre réponse en montrant ce que font réellement les éléments qui semblent s'en charger, et indiquez par quel autre moyen un client peut savoir qu'un redémarrage est en attente.",
+    "question_en": "After a plugin is installed or uninstalled, the server flags itself as needing a restart. At that moment, is there any production code path that actually pushes the 'RestartRequired' WebSocket message to the connected client sessions? Justify your answer by showing what the pieces that appear to do this really amount to, and say by what other means a client can find out that a restart is pending.",
+    "reference_answer": "No. Nothing in the repository ever sends the RestartRequired message. What was checked: (a) The only code that sends `SessionMessageType.RestartRequired` is `SessionManager.SendRestartRequiredNotification` (Emby.Server.Implementations/Session/SessionManager.cs:1614-1619; declared on ISessionManager.cs:236). Its only caller in the whole repository is `PendingRestartNotifier.OnEvent` (Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs:26-29). (b) `PendingRestartNotifier` is registered as `IEventConsumer<PendingRestartEventArgs>` (Jellyfin.Server.Implementations/Events/EventingServiceCollectionExtensions.cs:48). Consumers are only invoked by `EventManager.Publish/PublishAsync<T>`, which resolves `IEventConsumer<T>` for the published type (Jellyfin.Server.Implementations/Events/EventManager.cs:30-52). But `PendingRestartEventArgs` (Jellyfin.Data/Events/System/PendingRestartEventArgs.cs:8) is never instantiated or published anywhere: a search for the type name finds only its declaration, the consumer and the registration, and none of the `Publish`/`PublishAsync` call sites (UserManager, SessionManager, InstallationManager) passes it. (c) What does happen on plugin install/uninstall: `InstallationManager` calls `_applicationHost.NotifyPendingRestart()` (Emby.Server.Implementations/Updates/InstallationManager.cs:344 and 408; also called from BackupService.cs:79 and after a configuration change in ApplicationHost.cs:829). `ApplicationHost.NotifyPendingRestart` (Emby.Server.Implementations/ApplicationHost.cs:863-875) only logs, sets `HasPendingRestart = true` and raises the plain C# event `HasPendingRestartChanged`; that event (declared at IApplicationHost.cs:23 and ApplicationHost.cs:186) has no subscriber anywhere in the repository, so it does not bridge to the event manager. Look-alikes that are not counter-examples: `RestartRequiredMessage` (MediaBrowser.Controller/Net/WebSocketMessages/Outbound/RestartRequiredMessage.cs) is only a message schema class; on shutdown `SessionManager.OnApplicationStopping` sends `ServerRestarting` or `ServerShuttingDown` (SessionManager.cs:2261-2268), a different message at a different moment; the plugin events that are published at install time (PluginInstalled/PluginUpdated/PluginUninstalled) have their own notifier consumers. A client can still learn about the pending restart by polling the system info: `SystemManager.GetSystemInfo` copies `_applicationHost.HasPendingRestart` into `SystemInfo.HasPendingRestart` (Emby.Server.Implementations/SystemManager.cs:60).",
+    "key_points": [
+      "No: the RestartRequired message is never pushed. Its only sender is `SessionManager.SendRestartRequiredNotification` (Emby.Server.Implementations/Session/SessionManager.cs:1614-1619), whose only caller is `PendingRestartNotifier.OnEvent` (Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs:26-29).",
+      "`PendingRestartNotifier` is registered as `IEventConsumer<PendingRestartEventArgs>` (EventingServiceCollectionExtensions.cs:48) and would only run if that event type were published through the event manager, but `PendingRestartEventArgs` is never instantiated or published anywhere in the repository.",
+      "On plugin install/uninstall `InstallationManager` only calls `ApplicationHost.NotifyPendingRestart` (InstallationManager.cs:344, 408), which sets `HasPendingRestart` and raises the C# event `HasPendingRestartChanged` (ApplicationHost.cs:863-875); that event has no subscribers anywhere.",
+      "Look-alikes are not counter-examples: `RestartRequiredMessage` is only a schema class, and the `ServerRestarting`/`ServerShuttingDown` messages sent in `SessionManager.OnApplicationStopping` (SessionManager.cs:2261-2268) are different messages sent at shutdown.",
+      "A client can still learn of the pending restart by polling system info: `SystemManager.GetSystemInfo` exposes `HasPendingRestart` (Emby.Server.Implementations/SystemManager.cs:60)."
+    ],
+    "evidence": [
+      "Emby.Server.Implementations/Session/SessionManager.cs:1614-1619",
+      "MediaBrowser.Controller/Session/ISessionManager.cs:236",
+      "Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs:26-29",
+      "Jellyfin.Server.Implementations/Events/EventingServiceCollectionExtensions.cs:48",
+      "Jellyfin.Server.Implementations/Events/EventManager.cs:30-52",
+      "Jellyfin.Data/Events/System/PendingRestartEventArgs.cs:8",
+      "Emby.Server.Implementations/Updates/InstallationManager.cs:344",
+      "Emby.Server.Implementations/Updates/InstallationManager.cs:408",
+      "Jellyfin.Server.Implementations/FullSystemBackup/BackupService.cs:79",
+      "Emby.Server.Implementations/ApplicationHost.cs:186",
+      "Emby.Server.Implementations/ApplicationHost.cs:829",
+      "Emby.Server.Implementations/ApplicationHost.cs:863-875",
+      "MediaBrowser.Common/IApplicationHost.cs:23",
+      "MediaBrowser.Controller/Net/WebSocketMessages/Outbound/RestartRequiredMessage.cs:9-13",
+      "Emby.Server.Implementations/Session/SessionManager.cs:2261-2268",
+      "Emby.Server.Implementations/SystemManager.cs:60"
+    ]
+  },
+  {
+    "id": "A2",
+    "family": "absence",
+    "question_fr": "Les options d'une bibliothèque comportent une liste de lecteurs de métadonnées locales désactivés. Cette liste est-elle consultée quelque part pour empêcher un lecteur local (le lecteur NFO, par exemple) de s'exécuter sur les éléments de la bibliothèque ? Sinon, qu'est-ce qui détermine réellement quels lecteurs de métadonnées locales s'exécutent et dans quel ordre, et quelles listes « désactivé » d'apparence similaire sont, elles, réellement prises en compte pour d'autres types de fournisseurs ?",
+    "question_en": "A library's options include a list of disabled local metadata readers. Is that list consulted anywhere to stop a local reader (the NFO reader, for example) from running on the library's items? If not, what actually determines which local metadata readers run and in what order, and which similar-looking 'disabled' lists are really honoured for other kinds of providers?",
+    "reference_answer": "No. `LibraryOptions.DisabledLocalMetadataReaders` is declared at MediaBrowser.Model/Configuration/LibraryOptions.cs:92 and initialised to an empty array in the constructor (line 20); a search of the whole repository (production, tests, non-C# files) finds no other occurrence, so it is serialised with the library options but never read. What actually governs local readers is `ProviderManager` (MediaBrowser.Providers/Manager/ProviderManager.cs): `GetMetadataProvidersInternal` (517-525) takes the ordered provider list from `GetOrCreateOrderedProviders` and filters it with `CanRefreshMetadata`. In `CanRefreshMetadataForCache` (566-588) and `CanRefreshMetadata` (590-634), any provider that is not an `IRemoteMetadataProvider` is accepted unconditionally (`if (forceEnableInternetMetadata || provider is not IRemoteMetadataProvider) return true;`, lines 577 and 613); the only case in which a local provider is rejected is when the item itself does not support local metadata (`!item.SupportsLocalMetadata && provider is ILocalMetadataProvider`, line 597). Neither function looks at any per-library list of disabled local readers. Local readers are only ordered: `LibraryOptions.LocalMetadataReaderOrder`, falling back to the global `MetadataOptions.LocalMetadataReaderOrder` (line 542), is used as the sort key for `ILocalMetadataProvider` instances (line 553). The API's library-options info endpoint lists the readers with `DefaultEnabled = true` (Jellyfin.Api/Controllers/LibraryController.cs:891-899), which is informational only. Look-alikes that are honoured, for other provider kinds: remote metadata fetchers via the library's `TypeOptions.MetadataFetchers` or the global `MetadataOptions.DisabledMetadataFetchers` (MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:40-46, reached from ProviderManager.cs:633); image fetchers via `ImageFetchers` / `DisabledImageFetchers` (BaseItemManager.cs:64-70); metadata savers via `LibraryOptions.MetadataSavers` / `MetadataOptions.DisabledMetadataSavers` (ProviderManager.cs:894-922); `DisabledSubtitleFetchers` (MediaBrowser.Providers/Subtitles/SubtitleManager.cs:83); `DisabledMediaSegmentProviders` (Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs:57); `DisabledLyricFetchers` (MediaBrowser.Providers/Lyric/LyricManager.cs:100).",
+    "key_points": [
+      "No: `LibraryOptions.DisabledLocalMetadataReaders` is only declared (MediaBrowser.Model/Configuration/LibraryOptions.cs:92) and initialised to an empty array (line 20); it is never read anywhere in the repository.",
+      "Provider selection in `ProviderManager` (`CanRefreshMetadataForCache` and `CanRefreshMetadata`, MediaBrowser.Providers/Manager/ProviderManager.cs:566-634) accepts every provider that is not an `IRemoteMetadataProvider`; a local reader is excluded only when the item does not support local metadata (line 597).",
+      "Local readers are only ordered, by `LibraryOptions.LocalMetadataReaderOrder` with fallback to the global `MetadataOptions.LocalMetadataReaderOrder` (ProviderManager.cs:542, 553).",
+      "Similar lists that are honoured concern other provider kinds: remote metadata fetchers (TypeOptions.MetadataFetchers / DisabledMetadataFetchers in BaseItemManager.cs:40-46), image fetchers (BaseItemManager.cs:64-70), metadata savers (ProviderManager.cs:894-922), and DisabledSubtitleFetchers, DisabledMediaSegmentProviders, DisabledLyricFetchers (SubtitleManager.cs:83, MediaSegmentManager.cs:57, LyricManager.cs:100)."
+    ],
+    "evidence": [
+      "MediaBrowser.Model/Configuration/LibraryOptions.cs:20",
+      "MediaBrowser.Model/Configuration/LibraryOptions.cs:92",
+      "MediaBrowser.Model/Configuration/LibraryOptions.cs:94",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:517-525",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:542",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:553",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:566-588",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:590-634",
+      "MediaBrowser.Providers/Manager/ProviderManager.cs:894-922",
+      "MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:40-46",
+      "MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:64-70",
+      "Jellyfin.Api/Controllers/LibraryController.cs:891-899",
+      "MediaBrowser.Providers/Subtitles/SubtitleManager.cs:83",
+      "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs:57",
+      "MediaBrowser.Providers/Lyric/LyricManager.cs:100"
+    ]
+  },
+  {
+    "id": "A3",
+    "family": "absence",
+    "question_fr": "Du code situé en dehors du projet principal d'encodage multimédia (MediaBrowser.MediaEncoding) lance-t-il directement un processus externe du système d'exploitation (ffmpeg, ffprobe ou autre) ? Donnez la liste complète, par projet, des endroits du code de production où un processus est créé et démarré, dites ce que chacun des endroits situés hors de ce projet exécute, et précisez si la couche API HTTP (Jellyfin.Api) en lance un elle-même. Signalez aussi les usages du type processus qui ressemblent à un lancement sans en être un.",
+    "question_en": "Does any code outside the main media-encoding project (MediaBrowser.MediaEncoding) directly launch an external operating-system process (ffmpeg, ffprobe or anything else)? Give the complete list, by project, of the places in production code where a process is created and started, say what each of the places outside that project runs, and state whether the HTTP API layer (Jellyfin.Api) ever launches one itself. Also point out uses of the process type that look like a launch but are not.",
+    "reference_answer": "Yes: three other projects launch processes, and only they. Searched: every `new Process`, `ProcessStartInfo`, `Process.Start` and `.Start()` on a process in all C# files outside tests. Complete list of launch sites. Inside MediaBrowser.MediaEncoding (9 sites): Encoder/MediaEncoder.cs:524 (ffprobe media info), 783 (image extraction) and 1043 (interval image extraction), all three started through the private `StartProcess` at 1154-1156; Encoder/EncoderValidator.cs:638 and 678 (probing the ffmpeg binary); Transcoding/TranscodeManager.cs:417 (the transcoding job, started at 492); Subtitles/SubtitleEncoder.cs:881 (in `RunSubtitleExtractionProcess`); Attachments/AttachmentExtractor.cs:172 and 309. Outside it (4 sites in 3 projects): (1) Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs:232-246, in `CalculateLUFSAsync`, runs ffmpeg (`_mediaEncoder.EncoderPath`) with an `ebur128` filter to measure loudness; (2) src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:81-115 runs ffmpeg to record a live stream to a file; (3) src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:813-828 runs the user-configured recording post-processor executable (`RecordingPostProcessor` with `RecordingPostProcessorArguments`), i.e. an arbitrary program, not ffmpeg; (4) src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs:23-46 runs ffprobe to extract keyframe data. Nowhere else: Jellyfin.Api contains no reference to the `Process` type at all; it reaches ffmpeg only through services such as the transcode manager and media encoder. The same holds for Jellyfin.Server, Jellyfin.Server.Implementations, MediaBrowser.Providers, the drawing, networking, database and HLS projects. Look-alikes that are not launches: MediaBrowser.Controller/MediaEncoding/TranscodingJob.cs:65 merely holds a `Process?` property for the running transcode (stopped/disposed at 304-333); MediaBrowser.Common/Extensions/ProcessExtensions.cs:20 is a `WaitForExitAsync` extension helper; MediaBrowser.Controller/MediaEncoding/TranscodingThrottler.cs:62 and 138 only write to the standard input of the already running transcode; `PercentPlayedDrawer.Process(...)` in src/Jellyfin.Drawing.Skia (PercentPlayedDrawer.cs:20) is an unrelated static method name; `Environment.Is64BitProcess` in Jellyfin.Server/Helpers/StartupHelpers.cs:57 is only logged; and tests/Jellyfin.MediaEncoding.Tests/Encoder/ProcessWrapperTests.cs starts shell processes but is test code.",
+    "key_points": [
+      "Yes, processes are also launched outside MediaBrowser.MediaEncoding, in exactly three other projects: Emby.Server.Implementations, Jellyfin.LiveTv and Jellyfin.MediaEncoding.Keyframes.",
+      "Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs:232-246 starts ffmpeg (ebur128 loudness measurement).",
+      "src/Jellyfin.LiveTv launches two: `EncodedRecorder` (IO/EncodedRecorder.cs:81-115, ffmpeg recording) and `RecordingsManager` (Recordings/RecordingsManager.cs:813-828, the user-configured recording post-processor executable).",
+      "src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs:23-46 starts ffprobe for keyframe extraction.",
+      "Within MediaBrowser.MediaEncoding the launch sites are MediaEncoder (524, 783, 1043 via StartProcess 1154-1156), EncoderValidator (638, 678), TranscodeManager (417), SubtitleEncoder (881) and AttachmentExtractor (172, 309).",
+      "Jellyfin.Api never creates or starts a process (no reference to the Process type); `TranscodingJob.Process` (MediaBrowser.Controller/MediaEncoding/TranscodingJob.cs:65) and `ProcessExtensions.WaitForExitAsync` (MediaBrowser.Common/Extensions/ProcessExtensions.cs:20) only hold or wait on a process and are not launch sites."
+    ],
+    "evidence": [
+      "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:524",
+      "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:783",
+      "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:1043",
+      "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:1154-1156",
+      "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:638",
+      "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:678",
+      "MediaBrowser.MediaEncoding/Transcoding/TranscodeManager.cs:417",
+      "MediaBrowser.MediaEncoding/Transcoding/TranscodeManager.cs:492",
+      "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:881",
+      "MediaBrowser.MediaEncoding/Attachments/AttachmentExtractor.cs:172",
+      "MediaBrowser.MediaEncoding/Attachments/AttachmentExtractor.cs:309",
+      "Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs:232-246",
+      "src/Jellyfin.LiveTv/IO/EncodedRecorder.cs:81-115",
+      "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:813-828",
+      "src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs:23-46",
+      "MediaBrowser.Controller/MediaEncoding/TranscodingJob.cs:65",
+      "MediaBrowser.Common/Extensions/ProcessExtensions.cs:20",
+      "src/Jellyfin.Drawing.Skia/PercentPlayedDrawer.cs:20",
+      "Jellyfin.Server/Helpers/StartupHelpers.cs:57"
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+1796018634.932275764	T1	0	655	655	gx search "unrecoverable|UNRECOVERABLE" packages/service-worker --no-tests
+1796018641.753619215	T1	0	1697	1697	gx search "UNRECOVERABLE_STATE|notifyClientsAboutUnrecoverableState" packages/service-worker --all
+1796018644.796670680	T1	0	6466	6466	gx show packages/service-worker/worker/src/driver.ts:575-650 + show packages/service-worker/worker/src/driver.ts:1205-1245 + search "isUnrecoverableState|SwUnrecoverableStateError" packages/service-worker --no-tests --all
+1796018647.444240226	T1	0	8080	8080	gx show packages/service-worker/worker/src/assets.ts:385-470 + callers cacheBustedFetchFromNetwork + callers fetchAndCacheOnce + show packages/service-worker/worker/src/error.ts:10-30
+1796018650.797968848	T1	0	11006	11006	gx show packages/service-worker/worker/src/assets.ts:121-176 + show packages/service-worker/worker/src/assets.ts:300-384 + search "handleFetch" packages/service-worker/worker/src/app-version.ts + show packages/service-worker/src/low_level.ts:95-105 + show packages/service-worker/src/update.ts:60-75 + search "eventsOfType|message|serviceWorker.addEventListener|fromEvent" packages/service-worker/src/low_level.ts
+1796018653.176077809	T1	0	4029	4029	gx show packages/service-worker/src/low_level.ts:194-250 + show packages/service-worker/worker/src/app-version.ts:146-182

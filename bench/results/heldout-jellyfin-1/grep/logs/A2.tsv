@@ -1,0 +1,7 @@
+1796018404.220252132	A2	0	1350	1350	grep -rn "DisabledMetadataReaders\|LocalMetadataReaderOrder\|MetadataReaders" --include=*.cs .
+1796018407.513471564	A2	0	4495	4495	sed -n 500,600p MediaBrowser.Providers/Manager/ProviderManager.cs
+1796018407.556046586	A2	0	4642	4642	grep -rn "DisabledMetadataFetchers\|DisabledImageFetchers\|DisabledSubtitleFetchers\|DisabledLyricFetchers\|DisabledMediaSegmentProviders\|DisabledLocalMetadataReaders" --include=*.cs . | grep -v tests/
+1796018411.565772235	A2	0	2274	2274	sed -n 600,650p MediaBrowser.Providers/Manager/ProviderManager.cs; grep -n "GetConfiguredOrder\|GetDefaultOrder" MediaBrowser.Providers/Manager/ProviderManager.cs
+1796018411.614787671	A2	0	816	816	sed -n 880,900p Jellyfin.Api/Controllers/LibraryController.cs
+1796018411.659559098	A2	0	680	680	grep -rn "GetMetadataProviders<\|ILocalMetadataProvider<" --include=*.cs MediaBrowser.Providers/Manager | head -20
+1796018414.474268559	A2	0	2462	2462	sed -n 649,665p MediaBrowser.Providers/Manager/ProviderManager.cs; sed -n 40,72p MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs; sed -n 800,812p MediaBrowser.Providers/Manager/MetadataService.cs

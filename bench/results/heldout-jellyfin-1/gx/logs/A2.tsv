@@ -1,0 +1,5 @@
+1796018482.845926276	A2	0	1432	1432	gx search "DisabledLocalMetadataReaders|LocalMetadataReaderOrder" --no-tests
+1796018484.985372114	A2	0	7734	7734	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:480-640
+1796018489.222156364	A2	0	5258	5258	gx show MediaBrowser.Providers/Manager/ProviderManager.cs:636-670 + search "DisabledLocalMetadataReaders|DisabledSubtitleFetchers|DisabledLyricFetchers|DisabledMediaSegmentProviders|DisabledLocalMetadata" --all
+1796018489.518457852	A2	0	510	510	gx def IsMetadataFetcherEnabled
+1796018491.926668662	A2	0	1374	1374	gx show MediaBrowser.Controller/BaseItemManager/BaseItemManager.cs:20-50

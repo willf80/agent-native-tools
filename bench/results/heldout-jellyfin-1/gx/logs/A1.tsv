@@ -1,0 +1,6 @@
+1796018483.550826419	A1	0	6713	6713	gx search "RestartRequired|HasPendingRestart|RestartPending|SetPendingRestart|OnPendingRestart" --no-tests
+1796018486.375939420	A1	0	2875	2875	gx callers SendRestartRequiredNotification + callers NotifyPendingRestart + search "HasPendingRestart|NotifyPendingRestart|SendRestartRequiredNotification|RestartRequired" --include *.cs --no-tests -w
+1796018490.905937253	A1	0	2957	2957	gx show Jellyfin.Server.Implementations/Events/Consumers/System/PendingRestartNotifier.cs + show Emby.Server.Implementations/ApplicationHost.cs:860-876 + show Emby.Server.Implementations/Session/SessionManager.cs:1610-1620 + search "PendingRestartNotifier|PendingRestartEventArgs|HasPendingRestartChanged" --include *.cs
+1796018493.084831287	A1	0	1439	1439	gx search "PendingRestartEventArgs|HasPendingRestartChanged" --no-tests -k call,ref,use,def
+1796018495.643425494	A1	0	132	132	gx search "HasPendingRestart|PluginStatus.Restart|RestartRequired = " --include *.cs --no-tests --exclude-dir Localization -C1
+1796018498.228898970	A1	0	1591	1591	gx search "HasPendingRestart = |PluginStatus.Restart|RestartRequired = " --no-tests --exclude-dir Localization -C1
