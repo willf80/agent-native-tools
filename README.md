@@ -274,6 +274,8 @@ The owner's order of work since 2026-11-30: cover what agents use these tools fo
 | [`docs/design/principles.md`](docs/design/principles.md) | What `gx` is for: how an agent reads, the design principles, and how progress is measured |
 | [`docs/specs/`](docs/specs/) | Specs handed from the research lead to the Rust implementer |
 | [`scripts/tour.sh`](scripts/tour.sh) | Builds `gx` and shows its answers on a project of yours |
+| [`scripts/bench-setup.sh`](scripts/bench-setup.sh), [`bench/RUNNING.md`](bench/RUNNING.md) | Fetch the corpora and run the benchmark from a clone |
+| [`docs/handover.md`](docs/handover.md) | Where the project stands and what is open |
 | [`AGENTS.md`](AGENTS.md) | Rules for the AI agents working here: who does what, and research integrity |
 
 ## Who made this

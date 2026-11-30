@@ -1,0 +1,13 @@
+You are grading answers for a benchmark. Your role in the project is research (blind grader). You are not told which tools produced the answers and you must not try to find out: read only the file {PACK} and nothing else on this machine. In particular do not open anything under {FORBIDDEN} or the source repositories, do not use the web, do not spawn agents.
+
+The pack is a JSON array. Each entry has a label, a question, a reference answer, a list of key points, and an answer written in French by an agent (tool names are replaced by [tool]). The same question appears twice, under two labels; grade each label on its own, against the reference, with the same standard.
+
+For each entry decide:
+- for each key point, in order: "right", "missing" or "wrong". A key point is right when its central claim and its main location (function, type or file) are given, even if line numbers differ by a little or the wording differs. It is missing when the answer does not state it. It is wrong when the answer states the contrary.
+- "extra_errors": statements of the answer that contradict the reference answer and are not covered by a key point. An unverifiable extra detail is not an error. A statement that the answer itself corrects further on is graded on the correction.
+- "grade": "exact" when every key point is right and there is no extra error; "wrong" when the main claim of the answer is wrong or most key points are missing or wrong; otherwise "partial".
+- "note": one or two sentences, in English, saying what decided the grade; say so when you hesitated and which reading you applied.
+
+Write your result to {OUTPUT}: a JSON array with one object per label, in the order of the pack, with exactly the keys "label", "key_points" (the list of marks), "grade", "extra_errors" (list of strings) and "note". Check that the file parses and has one object per label of the pack with as many marks as the entry has key points.
+
+Final report (short): the number of exact, partial and wrong grades, and the labels where you hesitated.
