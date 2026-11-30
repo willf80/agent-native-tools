@@ -1,0 +1,5 @@
+1796025237.848067581	L1	0	618	618	grep -rniE "kubeScheduler" --include=*.yaml --include=*.tpl -l charts/kube-prometheus-stack/templates
+1796025240.952748147	L1	0	1803	1803	cat -n charts/kube-prometheus-stack/templates/exporters/kube-scheduler/service.yaml
+1796025240.991555983	L1	0	1349	1349	grep -rniE "kubeVersionOverride|kubeScheduler" charts/kube-prometheus-stack/templates/_helpers.tpl charts/kube-prometheus-stack/values.yaml
+1796025244.266512678	L1	0	2320	2320	sed -n 270,325p charts/kube-prometheus-stack/templates/_helpers.tpl | cat -n
+1796025244.316487436	L1	0	1192	1192	sed -n 2626,2660p charts/kube-prometheus-stack/values.yaml | cat -n

@@ -1,0 +1,5 @@
+1796025434.923204722	L2	0	1643	1643	gx search "HEALTHCHECK|healthcheck" --no-tests
+1796025440.731918670	L2	0	1310	1310	gx search "immich-healthcheck" --exclude-dir docs --exclude-dir e2e + search "IMMICH_WORKERS_EXCLUDE|IMMICH_WORKERS_INCLUDE" --exclude-dir docs --exclude-dir e2e --no-tests
+1796025443.588538291	L2	0	4064	4064	gx show server/bin/immich-healthcheck + show server/src/repositories/config.repository.ts:195-215 + search "workers" server/src/repositories/config.repository.ts + search "ping|server-info/ping" server/src/controllers/server.controller.ts server/src/services/server.service.ts + show server/Dockerfile:150-165
+1796025446.332455616	L2	0	3924	3924	gx show server/src/services/server.service.ts:84-90 + show server/src/controllers/server.controller.ts:30-35 + search "res: .pong" server/src/dtos --include *.ts + search "config.workers|\.workers\b|ImmichWorker.Api" server/src --no-tests --exclude-dir migrations
+1796025448.668252767	L2	0	2593	2593	gx show server/src/main.ts:20-60 + show server/src/controllers/server.controller.ts:62-76 + search "ServerPingResponse" server/src/dtos + search "globalPrefix|setGlobalPrefix" server/src --no-tests

@@ -1,0 +1,2 @@
+1796025238.367263743	L2	0	2392	2392	grep -rnE "cluster|peer|9094|headless" charts/alertmanager/templates charts/alertmanager/values.yaml
+1796025240.668205065	L2	0	2969	2969	sed -n "1,6p;183,200p;208,218p" charts/alertmanager/templates/statefulset.yaml; echo ----; sed -n "40,72p" charts/alertmanager/templates/services.yaml; echo ----; grep -n "replicaCount\|statefulSet:\|^  enabled\|^service:" charts/alertmanager/values.yaml | head; sed -n "118,126p" charts/alertmanager/values.yaml

@@ -1,0 +1,3 @@
+1796025297.734890953	I1	0	3770	3770	gx search "configmap-reload|config-reloader|configReloader" charts --include "values*.yaml" -i
+1796025302.827493857	I1	0	7428	7428	gx search "prometheus-config-reloader" charts -A 4 --budget 20000
+1796025306.250594939	I1	0	185	185	gx search "^appVersion" charts/kube-prometheus-stack/Chart.yaml

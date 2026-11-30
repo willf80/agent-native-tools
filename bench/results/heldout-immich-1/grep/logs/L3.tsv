@@ -1,0 +1,4 @@
+1796025361.525894505	L3	0	2510	2510	grep -rniE "lockedauth|locked.?session|sessionunlock|pinExpiresAt|pin_expires" --include=*.ts server/src | grep -v spec | head -60
+1796025365.932977252	L3	0	6736	6736	sed -n 590,680p server/src/services/auth.service.ts; grep -rn "hasElevatedPermission" --include=*.ts server/src | grep -v spec
+1796025369.588422356	L3	0	2126	2126	sed -n 560,590p server/src/services/auth.service.ts; sed -n 430,450p server/src/utils/access.ts; sed -n 192,202p server/src/repositories/access.repository.ts; grep -n "validateRequest\|validateApiKey\|validateSession" server/src/services/auth.service.ts
+1796025371.961658633	L3	0	1324	1324	sed -n 290,325p server/src/services/auth.service.ts

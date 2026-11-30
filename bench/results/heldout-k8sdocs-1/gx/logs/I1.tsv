@@ -1,0 +1,2 @@
+1796025169.561145983	I1	0	842	842	gx search "evict" content/en/docs/reference/glossary --include "*.md" -l
+1796025172.554365199	I1	0	4404	4404	gx show content/en/docs/reference/glossary/api-eviction.md + search "glossary_tooltip[^>]*api-eviction|api-eviction" content/en/docs --not "^content/en/docs/reference/glossary/api-eviction.md"

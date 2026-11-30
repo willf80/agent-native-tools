@@ -1,0 +1,6 @@
+1796025435.847720230	I2	0	713	713	gx search "VideoCodec" server/src --no-tests -l
+1796025439.375869240	I2	0	4775	4775	gx search "VideoCodec" server/src/constants.ts server/src/dtos/config.dto.ts server/src/enum.ts server/src/schema/enums.ts server/src/types.ts server/src/utils/config.ts server/src/services/media.service.ts server/src/services/transcoding.service.ts --budget 14000
+1796025444.850359072	I2	0	4748	4748	gx search "VideoCodec|SUPPORTED_HWA_CODECS|HLS_CRF" server/src/utils/media.ts server/src/services/hls.service.ts server/src/services/transcoding.service.ts --no-tests --budget 14000 + search "SUPPORTED_HWA_CODECS|HLS_CRF|video_stream_variant_codec_enum" server/src --no-tests -l
+1796025445.036708441	I2	0	375	375	gx search "VideoCodec|vp9|hevc" web/src --include *.svelte --include *.ts -i -l
+1796025447.424382510	I2	0	5316	5316	gx search "VideoCodec|vp9|hevc|av1" web/src/routes/admin/system-settings/FFmpegSettings.svelte -i --budget 9000 + show server/src/utils/media.ts:106-145 + show server/src/utils/media.ts:86-104 + search "video_stream_variant_codec_enum" -C2 server/src/schema/tables/video-stream.table.ts
+1796025450.806213628	I2	0	5322	5322	gx show server/src/utils/media.ts:51-85 + show server/src/enum.ts:537-546 + show server/src/dtos/config.dto.ts:107-144 + show server/src/constants.ts:220-240

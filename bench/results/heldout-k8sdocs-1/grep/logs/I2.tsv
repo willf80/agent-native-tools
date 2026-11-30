@@ -1,0 +1,6 @@
+1796025116.663948424	I2	0	3192	3192	grep -rn "GracefulNodeShutdown" . | cut -c1-220
+1796025119.755254622	I2	0	1235	1235	grep -rnwo "GracefulNodeShutdown" content | sort | uniq -c
+1796025119.818093543	I2	0	1092	1092	grep -rnw "GracefulNodeShutdown" content | cut -c1-90
+1796025119.876997135	I2	0	1049	1049	grep -rn "GracefulNodeShutdown" content --include=* -l
+1796025124.404194574	I2	0	1112	1112	grep -rnoE "(Windows)?GracefulNodeShutdown[A-Za-z]+" content | sort | uniq -c
+1796025127.438757164	I2	0	845	845	grep -rnow "WindowsGracefulNodeShutdown" content | sort

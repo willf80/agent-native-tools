@@ -1,0 +1,3 @@
+1796025113.043573723	L3	0	465	465	grep -rniE "cgroup.?driver.*(fallback|deprecat|removed|remov)|KubeletCgroupDriverFromCRI|cri.*cgroup.*driver" content/en/docs --include=*.md | cut -c1-300 | head -50
+1796025115.137615809	L3	0	1086	1086	grep -rniE "kubelet_cri_losing_support|losing_support|RuntimeConfig" content/en/docs | cut -c1-400 | head -30
+1796025117.471640165	L3	0	5237	5237	sed -n 2474,2500p content/en/docs/reference/instrumentation/metrics.md; echo ----; sed -n 20,45p content/en/docs/reference/command-line-tools-reference/feature-gates/KubeletCgroupDriverFromCRI.md; echo ----; sed -n 140,165p content/en/docs/setup/production-environment/container-runtimes.md

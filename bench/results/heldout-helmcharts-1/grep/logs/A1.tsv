@@ -1,0 +1,10 @@
+1796025232.054466322	A1	0	68	68	grep -rlni "kind: PodSecurityPolicy" charts
+1796025232.206983143	A1	0	1118	1118	grep -rniE "podsecuritypolic|psp" charts --include=*.yaml --include=*.tpl --include=*.txt -l
+1796025235.625764409	A1	0	1782	1782	grep -niE "podsecuritypolic|psp" charts/prometheus-couchdb-exporter/templates/*  charts/prometheus-couchdb-exporter/values.yaml charts/prometheus-smartctl-exporter/templates/rolebinding.yaml charts/prometheus-smartctl-exporter/values.yaml charts/kube-prometheus-stack/values.yaml charts/prometheus-kafka-exporter/values.yaml charts/prometheus-pgbouncer-exporter/templates/role.yaml charts/prometheus-redis-exporter/templates/role.yaml
+1796025238.786987335	A1	0	868	868	grep -rn -B2 -A2 "pspEnabled" charts/prometheus-pgbouncer-exporter charts/prometheus-redis-exporter
+1796025238.850726470	A1	0	136	136	grep -rn "pspEnabled" charts/kube-prometheus-stack --include=*.yaml --include=*.tpl
+1796025238.901348225	A1	0	513	513	cat charts/prometheus-smartctl-exporter/templates/rolebinding.yaml
+1796025238.947576385	A1	0	213	213	sed -n 128,136p charts/prometheus-smartctl-exporter/values.yaml
+1796025238.996318529	A1	0	529	529	sed -n 1,12p charts/prometheus-couchdb-exporter/templates/podsecuritypolicy.yaml
+1796025241.186329132	A1	0	740	740	grep -n -A4 "^rbac" charts/prometheus-pgbouncer-exporter/values.yaml charts/prometheus-redis-exporter/values.yaml
+1796025241.233602249	A1	0	352	352	grep -n -B3 -A3 "pspEnabled" charts/kube-prometheus-stack/values.yaml

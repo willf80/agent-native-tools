@@ -1,0 +1,2 @@
+1796025297.262154509	T3	0	4182	4182	gx search "collectors|extraResources|metricLabelsAllowlist" charts/kube-state-metrics --exclude-dir ci --exclude "*.md"
+1796025299.621524434	T3	0	7074	7074	gx show charts/kube-state-metrics/templates/_helpers.tpl:165-205 + show charts/kube-state-metrics/templates/deployment.yaml:95-112 + show charts/kube-state-metrics/templates/role.yaml:10-60 + show charts/kube-state-metrics/values.yaml:436-500

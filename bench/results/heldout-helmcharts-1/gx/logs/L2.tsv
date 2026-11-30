@@ -1,0 +1,2 @@
+1796025297.861424018	L2	0	2041	2041	gx search "peer|cluster" charts/alertmanager --no-tests
+1796025300.613566949	L2	0	4410	4410	gx show charts/alertmanager/templates/statefulset.yaml:180-220 + show charts/alertmanager/templates/services.yaml:40-75 + search "replicaCount|headless" charts/alertmanager/values.yaml charts/alertmanager/templates/statefulset.yaml

@@ -1,0 +1,5 @@
+1796025171.288790570	T3	0	2666	2666	gx search "include|readfile|tab" content/en/docs/tasks/tools/install-kubectl-macos.md
+1796025171.419599542	T3	0	3555	3555	gx search "include|readfile|tab" content/en/docs/tasks/tools/install-kubectl-linux.md
+1796025171.561633302	T3	0	981	981	gx search "include|readfile|tab" content/en/docs/tasks/tools/install-kubectl-windows.md
+1796025174.899004274	T3	0	3988	3988	gx show content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md
+1796025175.043949629	T3	0	547	547	gx show content/en/docs/tasks/tools/install-kubectl-windows.md:155-168

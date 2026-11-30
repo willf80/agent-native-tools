@@ -1,0 +1,2 @@
+1796025235.977279659	T3	0	7575	7575	grep -rn "collectors" charts/kube-state-metrics --include=*.yaml --include=*.tpl --include=*.md
+1796025238.732916574	T3	0	10380	10380	sed -n "440,500p" charts/kube-state-metrics/values.yaml; echo ----; sed -n "165,200p" charts/kube-state-metrics/templates/_helpers.tpl; echo ----; sed -n "92,125p" charts/kube-state-metrics/templates/deployment.yaml; echo ----; sed -n "10,60p" charts/kube-state-metrics/templates/role.yaml; grep -rn "kube-state-metrics.collectors\|activeCollectors" charts/kube-state-metrics/templates

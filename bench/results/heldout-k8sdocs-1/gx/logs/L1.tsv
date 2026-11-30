@@ -1,0 +1,3 @@
+1796025169.974446912	L1	0	568	568	gx search "LeastAllocated" content/en/docs
+1796025172.554981216	L1	0	4852	4852	gx show content/en/docs/reference/scheduling/config.md:140-175 + search "weight" content/en/docs/reference/config-api/kube-scheduler-config.v1.md + search -i "podgroup" content/en/docs/reference/scheduling/config.md content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md
+1796025175.229213646	L1	0	1469	1469	gx show content/en/docs/reference/config-api/kube-scheduler-config.v1.md:1312-1328 + show content/en/docs/reference/config-api/kube-scheduler-config.v1.md:556-564

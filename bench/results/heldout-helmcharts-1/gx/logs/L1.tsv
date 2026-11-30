@@ -1,0 +1,3 @@
+1796025298.341750903	L1	0	5046	5046	gx search "kubeScheduler" -i --include *.yaml --include *.tpl charts/kube-prometheus-stack/templates/exporters --no-tests
+1796025300.763693563	L1	0	3185	3185	gx search "kubeScheduler.insecureScrape|kubeVersionOverride" charts/kube-prometheus-stack/templates/_helpers.tpl charts/kube-prometheus-stack/values.yaml charts/kube-prometheus-stack/templates/exporters/kube-scheduler/service.yaml -A 12
+1796025303.592414197	L1	0	1056	1056	gx show charts/kube-prometheus-stack/templates/_helpers.tpl:270-296

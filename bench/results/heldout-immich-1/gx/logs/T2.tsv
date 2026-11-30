@@ -1,0 +1,7 @@
+1796025436.054596362	T2	0	3760	3760	gx search "SyncResetV1|SyncEntityType.SyncResetV1|SyncReset" --no-tests
+1796025438.704214568	T2	0	11664	11664	gx show server/src/services/sync.service.ts:100-230 + show server/src/repositories/session.repository.ts:30-50 + show server/src/repositories/session.repository.ts:135-150 + show mobile/lib/infrastructure/repositories/sync_stream.repository.dart:35-95
+1796025441.736891874	T2	0	923	923	gx search "needsFullSync" server/src/services/sync.service.ts + search "SyncResetV1|\.reset\(\)|reset: true|reset:" mobile/lib/domain/services/sync_stream.service.dart mobile/lib/infrastructure/repositories/sync_api.repository.dart --no-tests
+1796025444.248909731	T2	0	6317	6317	gx show server/src/services/sync.service.ts:232-262 + show mobile/lib/domain/services/sync_stream.service.dart:40-110 + show mobile/lib/domain/services/sync_stream.service.dart:280-300
+1796025446.739113871	T2	0	3238	3238	gx search "onReset|syncResetV1|reset|postSyncAck|ack" mobile/lib/infrastructure/repositories/sync_api.repository.dart --no-tests + search "MAX_DURATION =" server/src
+1796025449.655942144	T2	0	2161	2161	gx search "reset|_syncApiRepository.ack|\.ack\(" mobile/lib/domain/services/sync_stream.service.dart --no-tests + show mobile/lib/infrastructure/repositories/sync_api.repository.dart:76-112
+1796025451.666332120	T2	0	1490	1490	gx show mobile/lib/domain/services/sync_stream.service.dart:155-195

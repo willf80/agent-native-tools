@@ -1,0 +1,9 @@
+1796025236.857045485	T1	0	656	656	grep -rn "upgradeJob" charts/kube-prometheus-stack --include=*.yaml --include=*.tpl --include=*.py --include=*.sh -l
+1796025236.984957323	T1	0	498	498	ls charts/kube-prometheus-stack charts/kube-prometheus-stack/charts/crds charts/kube-prometheus-stack/charts/crds/templates charts/kube-prometheus-stack/hack
+1796025241.798880991	T1	0	7396	7396	cat -n charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml charts/kube-prometheus-stack/charts/crds/templates/upgrade/crds.yaml
+1796025241.955095874	T1	0	341	341	grep -n -B3 -A3 "upgradeJob\|crds:\|tar \|gzip\|crds.tgz\|files/" charts/kube-prometheus-stack/hack/update_crds.sh charts/kube-prometheus-stack/Chart.yaml
+1796025242.085833620	T1	1	0	0	grep -n -B2 -A6 "^crds:\|^  upgradeJob:\|    enabled" charts/kube-prometheus-stack/charts/crds/values.yaml
+1796025242.288165914	T1	0	450	450	grep -n "upgradeJob\|^crds:" -A3 charts/kube-prometheus-stack/values.yaml
+1796025245.963443845	T1	0	790	790	sed -n 25,50p charts/kube-prometheus-stack/hack/update_crds.sh
+1796025246.116493496	T1	0	772	772	sed -n 30,48p charts/kube-prometheus-stack/values.yaml
+1796025246.244800496	T1	0	381	381	grep -n -B2 -A4 "crds" charts/kube-prometheus-stack/Chart.yaml

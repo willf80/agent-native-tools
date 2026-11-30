@@ -1,0 +1,14 @@
+1796025360.496149865	A1	0	230	230	grep -rniI "x-immich-checksum" . --exclude-dir=node_modules --exclude-dir=.git | cut -c1-220
+1796025363.771630911	A1	0	1448	1448	grep -rnI "ImmichHeader.Checksum\|xImmichChecksum\|immich-checksum\|Checksum = " . --exclude-dir=node_modules --exclude-dir=.git --include=*.ts --include=*.svelte --include=*.dart --include=*.md --include=*.json | grep -v "fetch-client\|openapi/" | cut -c1-220
+1796025363.977882856	A1	0	2598	2598	grep -rniI "checksum" server/src/controllers/asset-media.controller.ts server/src/services/asset-media.service.ts server/src/dtos/asset-media.dto.ts | cut -c1-200
+1796025368.005176814	A1	0	7936	7936	grep -rnI "checkBulkUpload\|bulk-upload-check\|uploadAsset\|/assets\"\|/assets'\|assets/bulk" web/src cli/src packages/cli/src --include=*.ts --include=*.svelte | grep -v spec | cut -c1-200
+1796025368.159889116	A1	0	1565	1565	grep -rnIi "x-immich\|checksum\|bulk-upload-check\|checkBulkUpload" mobile/lib --include=*.dart -l | head -40
+1796025372.251485303	A1	0	2760	2760	sed -n 150,225p web/src/lib/utils/file-uploader.ts
+1796025372.393691171	A1	0	842	842	grep -n "headers\|Headers\|checksum\|x-immich\|_checkDuplicate\|bulk" mobile/lib/services/foreground_upload.service.dart mobile/lib/services/background_upload.service.dart mobile/lib/repositories/upload.repository.dart
+1796025372.559785592	A1	0	958	958	grep -n "headers\|Headers\|ImmichHeader\|FormData\|upload(\|formData\|\.post(\|\.fields\|\.files" packages/cli/src/commands/asset.ts packages/cli/src/utils.ts
+1796025379.100589034	A1	0	1671	1671	sed -n 405,450p mobile/lib/services/background_upload.service.dart
+1796025379.233911104	A1	0	89	89	grep -rn "checkBulkUpload\|getAssetsFromChecksum\|bulk-upload-check\|x-immich\|headers" mobile/lib/repositories/upload.repository.dart mobile/lib/repositories/asset_api.repository.dart mobile/lib/services/foreground_upload.service.dart mobile/lib/services/api.service.dart
+1796025379.388520581	A1	0	2505	2505	sed -n 222,300p packages/cli/src/commands/asset.ts
+1796025384.141875462	A1	0	481	481	grep -n -A14 "static Map<String, String> getRequestHeaders" mobile/lib/services/api.service.dart
+1796025384.258565749	A1	0	1001	1001	grep -rn "checksum" mobile/lib/infrastructure/repositories/backup.repository.dart mobile/lib/services/foreground_upload.service.dart | head -20
+1796025384.427546341	A1	0	1641	1641	sed -n 10,35p server/src/middleware/asset-upload.interceptor.ts; sed -n 50,60p server/src/controllers/asset-media.controller.ts; sed -n 4925,4931p packages/sdk/src/fetch-client.ts; sed -n 3974,3982p open-api/immich-openapi-specs.json

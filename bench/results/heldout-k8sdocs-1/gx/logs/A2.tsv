@@ -1,0 +1,5 @@
+1796025171.024463439	A2	0	331	331	gx search "safe" content/en/docs/reference/node/kernel-version-requirements.md
+1796025171.160837573	A2	0	718	718	gx search "kernel.shm_rmid_forced" content/en/docs
+1796025173.696491935	A2	0	6687	6687	gx show content/en/docs/reference/node/kernel-version-requirements.md:15-60 + show content/en/docs/tasks/administer-cluster/sysctl-cluster.md:60-95 + show content/en/docs/concepts/security/pod-security-standards.md:300-330
+1796025176.095827123	A2	0	274	274	gx search "conn_reuse_mode" content/en/docs
+1796025178.514697769	A2	0	290	290	gx search "ipv4\.vs|net/ipv4/vs|conn_reuse" content/en

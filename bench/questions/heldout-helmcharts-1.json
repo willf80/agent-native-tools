@@ -1,0 +1,337 @@
+[
+  {
+    "id": "L1",
+    "family": "localisation",
+    "question_fr": "Dans le chart kube-prometheus-stack, le port du Service que le chart crée pour scraper kube-scheduler n'est pas fixé dans les valeurs par défaut. Où le chart décide-t-il du numéro de port que reçoit ce Service dans ce cas ? Donnez les deux numéros de port candidats et le fichier où ils sont écrits, le seuil de version de Kubernetes qui départage les deux et l'endroit où il est écrit, ainsi que la valeur qu'un opérateur peut définir pour forcer la version de Kubernetes utilisée pour cette décision.",
+    "question_en": "In the kube-prometheus-stack chart, the port of the Service that the chart creates to scrape kube-scheduler is not set in the default values. Where does the chart decide which port number that Service gets in that case? Give the two candidate port numbers and the file where they are written, the Kubernetes version threshold that selects between them and where it is written, and the value an operator can set to force the Kubernetes version used for this decision.",
+    "reference_answer": "The defaults leave the port unset: charts/kube-prometheus-stack/values.yaml:2642-2648 has `kubeScheduler.service.port: null` and `targetPort: null`, with a comment saying the value is then determined dynamically from the target Kubernetes version because the default port changed in Kubernetes 1.23. The decision is made in the Service template charts/kube-prometheus-stack/templates/exporters/kube-scheduler/service.yaml:19-23: it declares `$kubeSchedulerDefaultInsecurePort := 10251` and `$kubeSchedulerDefaultSecurePort := 10259` and computes both `port` and `targetPort` with the named template `kube-prometheus-stack.kubeScheduler.insecureScrape`, called with (context, 10251, 10259, user value). The Endpoints template of the same component repeats the two constants and the call (templates/exporters/kube-scheduler/endpoints.yaml:18-20). That helper is defined in charts/kube-prometheus-stack/templates/_helpers.tpl:306-312 and forwards to `kube-prometheus-stack.kubeVersionDefaultValue` with the constraint `>= 1.23-0`. `kubeVersionDefaultValue` (_helpers.tpl:279-294) prints the user value if one is set; otherwise it prints the secure port 10259 when the Kubernetes version satisfies `>= 1.23-0` and the insecure port 10251 when it does not. The version that is compared comes from `kube-prometheus-stack.kubeVersion` (_helpers.tpl:274-276): `.Values.kubeVersionOverride` when set, else `.Capabilities.KubeVersion.Version`. The value to force it is therefore `kubeVersionOverride` (values.yaml:17-19, default empty string). Look-alikes that are not the answer: `kubeTargetVersionOverride` (values.yaml:15) is a different value, read by the rules and dashboards templates and not by this helper; kube-controller-manager has its own helper with threshold `>= 1.22-0` (_helpers.tpl:297-303) and ports 10252/10257.",
+    "key_points": [
+      "The two candidate ports are 10251 (insecure) and 10259 (secure), written as local variables in charts/kube-prometheus-stack/templates/exporters/kube-scheduler/service.yaml:19-20 (repeated in the same component's endpoints.yaml:18-19); the default values leave `kubeScheduler.service.port` and `targetPort` at null (values.yaml:2647-2648).",
+      "The port is computed in that Service template (service.yaml:21 and 23) by calling the named template `kube-prometheus-stack.kubeScheduler.insecureScrape` with the two ports and the user value.",
+      "The threshold is the semver constraint `>= 1.23-0`, written in the helper `kube-prometheus-stack.kubeScheduler.insecureScrape` in charts/kube-prometheus-stack/templates/_helpers.tpl:306-312 (line 311).",
+      "Via `kube-prometheus-stack.kubeVersionDefaultValue` (_helpers.tpl:279-294): a user-set value wins; otherwise 10259 is used when the Kubernetes version is >= 1.23 and 10251 when it is older.",
+      "The Kubernetes version used can be forced with the top-level value `kubeVersionOverride` (values.yaml:19), read by `kube-prometheus-stack.kubeVersion` in _helpers.tpl:274-276 (falls back to .Capabilities.KubeVersion.Version); it is not `kubeTargetVersionOverride` (values.yaml:15)."
+    ],
+    "evidence": [
+      "charts/kube-prometheus-stack/values.yaml:2642-2648",
+      "charts/kube-prometheus-stack/values.yaml:15-19",
+      "charts/kube-prometheus-stack/templates/exporters/kube-scheduler/service.yaml:17-23",
+      "charts/kube-prometheus-stack/templates/exporters/kube-scheduler/endpoints.yaml:16-20",
+      "charts/kube-prometheus-stack/templates/_helpers.tpl:273-294",
+      "charts/kube-prometheus-stack/templates/_helpers.tpl:296-312"
+    ]
+  },
+  {
+    "id": "L2",
+    "family": "localisation",
+    "question_fr": "Dans le chart Alertmanager autonome (charts/alertmanager), un opérateur passe le nombre de réplicas à 3 en gardant toutes les autres valeurs par défaut. Où le chart indique-t-il aux réplicas comment se trouver entre eux ? Précisez quel template construit les adresses des pairs et sous quelle forme, où est défini le port utilisé pour cela et quelle est sa valeur par défaut, quel objet Kubernetes rendu par le chart rend ces noms de pairs résolubles, et quels ports cet objet ouvre pour ce trafic.",
+    "question_en": "In the standalone Alertmanager chart (charts/alertmanager), an operator raises the replica count to 3 and keeps every other default. Where does the chart tell the replicas how to find each other? Say which template builds the peer addresses and what form they take, where the port used for this is defined and its default value, which Kubernetes object rendered by the chart makes those peer names resolvable, and which ports that object opens for this traffic.",
+    "reference_answer": "The peer list is built in the container arguments of charts/alertmanager/templates/statefulset.yaml. When `replicaCount` is greater than 1 (or `additionalPeers` is set) the template adds `--cluster.advertise-address=[$(POD_IP)]:<port>` and `--cluster.listen-address=0.0.0.0:<port>` (statefulset.yaml:186-189); when `replicaCount` is greater than 1 it loops over the replica indexes and adds one `--cluster.peer=<fullname>-<i>.<fullname>-headless:<port>` per replica (statefulset.yaml:190-195), so with 3 replicas there are three such arguments for indexes 0, 1 and 2. Entries of `additionalPeers` are appended as further `--cluster.peer` arguments (196-200). The port is `service.clusterPort`, default 9094 (charts/alertmanager/values.yaml:119-124, line 124); the template reads it into `$svcClusterPort` on statefulset.yaml:1. The names `<fullname>-<i>.<fullname>-headless` resolve because the StatefulSet declares `serviceName: <fullname>-headless` (statefulset.yaml:23) and the chart renders that headless Service (`clusterIP: None`) as the second document of charts/alertmanager/templates/services.yaml:44-75. Under the same condition (replicaCount > 1 or additionalPeers) that Service exposes the cluster port twice, as `cluster-tcp` (TCP, targetPort `clusterpeer-tcp`) and `cluster-udp` (UDP, targetPort `clusterpeer-udp`) (services.yaml:61-70); the matching container ports are declared in statefulset.yaml:211-218. With the defaults (`replicaCount: 1`, values.yaml:6; `additionalPeers: []`, values.yaml:93) none of these cluster arguments or ports are rendered.",
+    "key_points": [
+      "charts/alertmanager/templates/statefulset.yaml:190-195 adds, only when replicaCount > 1, one argument `--cluster.peer=<fullname>-<i>.<fullname>-headless:<port>` per replica index (0 to replicaCount-1).",
+      "The port is the value `service.clusterPort` in charts/alertmanager/values.yaml:124, default 9094 (read into `$svcClusterPort` at statefulset.yaml:1).",
+      "The peer names resolve through the headless Service `<fullname>-headless` (`clusterIP: None`) rendered by charts/alertmanager/templates/services.yaml:44-75, which the StatefulSet references as its `serviceName` (statefulset.yaml:23).",
+      "When replicaCount > 1 (or additionalPeers is set) that headless Service exposes the cluster port as two ports, `cluster-tcp` (TCP) and `cluster-udp` (UDP) (services.yaml:61-70)."
+    ],
+    "evidence": [
+      "charts/alertmanager/templates/statefulset.yaml:1",
+      "charts/alertmanager/templates/statefulset.yaml:23",
+      "charts/alertmanager/templates/statefulset.yaml:186-200",
+      "charts/alertmanager/templates/statefulset.yaml:207-218",
+      "charts/alertmanager/templates/services.yaml:44-75",
+      "charts/alertmanager/values.yaml:6",
+      "charts/alertmanager/values.yaml:93",
+      "charts/alertmanager/values.yaml:119-124"
+    ]
+  },
+  {
+    "id": "L3",
+    "family": "localisation",
+    "question_fr": "Un opérateur installe kube-prometheus-stack avec les valeurs par défaut et veut modifier l'expression régulière qui fait ignorer certains points de montage au collecteur « filesystem » du node exporter. Où ce flag par défaut est-il défini (chart, fichier, clé de valeurs), quel template le transmet au conteneur, sous quelle clé des valeurs de kube-prometheus-stack faudrait-il écrire la surcharge, et contre quoi la documentation du corpus met-elle en garde si l'on place un tel flag dans la liste des arguments supplémentaires ?",
+    "question_en": "An operator installs kube-prometheus-stack with default values and wants to change the regular expression that makes the node exporter's filesystem collector ignore certain mount points. Where is that default flag set (chart, file, values key), which template passes it to the container, under which key of the kube-prometheus-stack values would the override have to be written, and what does the documentation in the corpus warn about putting such a flag into the extra-arguments list?",
+    "reference_answer": "The flag is not set by kube-prometheus-stack but by its dependency chart. charts/prometheus-node-exporter/values.yaml:505-510 defines the list `defaultArgs`, whose first entry is `--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/containerd/.+|var/lib/docker/.+|var/lib/kubelet/.+)($|/)` (line 509; line 510 is the companion `--collector.filesystem.fs-types-exclude=...`). `extraArgs` is a separate, empty list (values.yaml:512-514). charts/prometheus-node-exporter/templates/daemonset.yaml:112-117 renders `defaultArgs` and then `extraArgs` into the args of the node-exporter container. kube-prometheus-stack pulls this chart in as the dependency `prometheus-node-exporter` version 6.0.0 (charts/kube-prometheus-stack/Chart.yaml:58-61) and configures it under the top-level key `prometheus-node-exporter:` (charts/kube-prometheus-stack/values.yaml:2954-2968). That block only sets `extraArgs: []` (line 2968) and no `defaultArgs`, so the default comes from the subchart, and the override has to be written as `prometheus-node-exporter.defaultArgs` in the stack's values. The warning is in the node exporter chart's upgrade notes, charts/prometheus-node-exporter/README.md:44-49 (\"5.x to 6.x\"): the default filesystem collector arguments moved from `extraArgs` to the new `defaultArgs`, `extraArgs` is now empty and what you add there no longer replaces the defaults; if the defaults are also given in `extraArgs`, node-exporter refuses a flag given twice and would not start; to change or drop a default, override `defaultArgs` instead. The same note is repeated for the prometheus chart in charts/prometheus/README.md:106-112 (\"To 30.0\"). The kube-prometheus-stack README and UPGRADE.md do not mention `defaultArgs`.",
+    "key_points": [
+      "The default flag `--collector.filesystem.mount-points-exclude=...` is set in the prometheus-node-exporter chart, in the `defaultArgs` list of charts/prometheus-node-exporter/values.yaml:508-509 (not in kube-prometheus-stack's own values).",
+      "charts/prometheus-node-exporter/templates/daemonset.yaml:112-117 passes `defaultArgs` and then `extraArgs` to the node-exporter container args.",
+      "Through kube-prometheus-stack the override goes under the subchart key, i.e. `prometheus-node-exporter.defaultArgs` (block `prometheus-node-exporter:` at charts/kube-prometheus-stack/values.yaml:2956, which itself only sets `extraArgs: []` at line 2968; dependency declared in Chart.yaml:58-61).",
+      "The warning (charts/prometheus-node-exporter/README.md:44-49, section \"5.x to 6.x\"; repeated in charts/prometheus/README.md:106-112): arguments in `extraArgs` are added to the defaults and no longer replace them, node-exporter refuses a flag given twice and would not start, so a default must be changed or dropped by overriding `defaultArgs`."
+    ],
+    "evidence": [
+      "charts/prometheus-node-exporter/values.yaml:505-514",
+      "charts/prometheus-node-exporter/templates/daemonset.yaml:102-117",
+      "charts/prometheus-node-exporter/README.md:44-49",
+      "charts/prometheus/README.md:106-112",
+      "charts/kube-prometheus-stack/Chart.yaml:58-61",
+      "charts/kube-prometheus-stack/values.yaml:2954-2968"
+    ]
+  },
+  {
+    "id": "I1",
+    "family": "impact",
+    "question_fr": "Une nouvelle version de l'image config-reloader du Prometheus Operator est publiée. Dans l'ensemble des charts sous charts/, quels fichiers de valeurs par défaut définissent cette image, et à quelles lignes son tag est-il écrit en dur et doit donc être relevé ? Donnez le nombre de charts et le nombre de lignes de tag en dur. Un chart définit l'image mais laisse le tag vide : lequel, et d'où vient alors son tag ? Quelles occurrences ressemblantes (autres images de rechargement, documentation, exemples, tests) ne sont pas des valeurs par défaut d'image et ne doivent pas être comptées ?",
+    "question_en": "A new release of the Prometheus Operator's config-reloader image is published. Across all charts under charts/, which default values files set that image, and on which lines is its tag hard-coded so that it has to be bumped? Give the number of charts and the number of hard-coded tag lines. One chart sets the image but leaves the tag empty: which one, and where does its tag come from? Which similar-looking occurrences (other reloader images, documentation, examples, tests) are not image defaults and must not be counted?",
+    "reference_answer": "Search used: `grep -rn 'prometheus-config-reloader' charts` (CRD files excluded), then `grep -rn '0\\.95\\.2' charts`, each hit read. Five charts set the image `prometheus-operator/prometheus-config-reloader` (registry quay.io) in their values.yaml: (1) charts/prometheus/values.yaml:58-60, `configmapReload.prometheus.image` with `repository: quay.io/prometheus-operator/prometheus-config-reloader` and `tag: v0.95.2` (line 60); (2) charts/alertmanager/values.yaml:420-422, `configmapReload.image`, `tag: v0.95.2` (line 422); (3) charts/prometheus-snmp-exporter/values.yaml:172-174, `configmapReload.image`, `tag: v0.95.2` (line 174); (4) charts/prometheus-blackbox-exporter/values.yaml:50-55, `configReloader.image` with `registry: quay.io`, `repository: prometheus-operator/prometheus-config-reloader`, `tag: \"v0.95.2\"` (line 55); (5) charts/kube-prometheus-stack/values.yaml:3825-3830, `prometheusOperator.prometheusConfigReloader.image` with `registry: quay.io`, the same repository and `tag: \"\"`. So there are 4 hard-coded tag lines to bump (all `v0.95.2`). kube-prometheus-stack hard-codes none: its operator Deployment builds the `--prometheus-config-reloader=` argument with `...image.tag | default .Chart.AppVersion` (charts/kube-prometheus-stack/templates/prometheus-operator/deployment.yaml:99-103), so the tag follows `appVersion: v0.95.2` in charts/kube-prometheus-stack/Chart.yaml:33. Not counted: charts/prometheus-modbus-exporter/values.yaml:105-109 sets a different reloader image (`openenergyprojects/config-reloader-sidecar`); the `Ref:` comment lines pointing at the upstream source (charts/prometheus/values.yaml:28, charts/alertmanager/values.yaml:407, charts/prometheus-snmp-exporter/values.yaml:153); upgrade notes and READMEs that only mention the image (charts/prometheus/README.md:210-211 and 278-279, charts/alertmanager/README.md:56-57, charts/prometheus-snmp-exporter/README.md:91, and the before/after example with tag v0.60.1 in charts/kube-prometheus-stack/UPGRADE.md:952-968); the CI values that use the string as an environment variable value (charts/prometheus/ci/02-config-reloader-deployment-values.yaml:6 and 03-config-reloader-sts-values.yaml:6); and the other `0.95.2` strings, which are chart appVersions of the operator CRDs and admission webhook charts (charts/prometheus-operator-crds/Chart.yaml:13, charts/prometheus-operator-admission-webhook/Chart.yaml:7), not reloader image tags.",
+    "key_points": [
+      "Five charts set the Prometheus Operator config-reloader image in their default values.yaml: prometheus (values.yaml:59), alertmanager (values.yaml:421), prometheus-snmp-exporter (values.yaml:173), prometheus-blackbox-exporter (values.yaml:54) and kube-prometheus-stack (values.yaml:3828).",
+      "Four tag lines are hard-coded, all `v0.95.2`: charts/prometheus/values.yaml:60, charts/alertmanager/values.yaml:422, charts/prometheus-snmp-exporter/values.yaml:174 and charts/prometheus-blackbox-exporter/values.yaml:55.",
+      "kube-prometheus-stack leaves `prometheusOperator.prometheusConfigReloader.image.tag` empty (values.yaml:3830); the operator Deployment template falls back to `.Chart.AppVersion` (templates/prometheus-operator/deployment.yaml:100 and 102), i.e. `appVersion: v0.95.2` in charts/kube-prometheus-stack/Chart.yaml:33.",
+      "Not counted: charts/prometheus-modbus-exporter/values.yaml:109 sets a different reloader image (`openenergyprojects/config-reloader-sidecar`).",
+      "Not counted: mentions that are not image defaults - README/UPGRADE notes and examples (e.g. charts/kube-prometheus-stack/UPGRADE.md:952-968 with tag v0.60.1, charts/prometheus/README.md:210-211, charts/alertmanager/README.md:56-57), `Ref:` comment lines in values files, and the CI environment-variable value in charts/prometheus/ci/02-config-reloader-deployment-values.yaml:6 and 03-config-reloader-sts-values.yaml:6."
+    ],
+    "evidence": [
+      "charts/prometheus/values.yaml:58-60",
+      "charts/alertmanager/values.yaml:420-422",
+      "charts/prometheus-snmp-exporter/values.yaml:172-174",
+      "charts/prometheus-blackbox-exporter/values.yaml:50-55",
+      "charts/kube-prometheus-stack/values.yaml:3825-3830",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/deployment.yaml:99-103",
+      "charts/kube-prometheus-stack/Chart.yaml:33",
+      "charts/prometheus-modbus-exporter/values.yaml:105-109",
+      "charts/kube-prometheus-stack/UPGRADE.md:952-968",
+      "charts/prometheus/README.md:210-211",
+      "charts/prometheus/README.md:278-279",
+      "charts/alertmanager/README.md:56-57",
+      "charts/prometheus-snmp-exporter/README.md:91",
+      "charts/prometheus/ci/02-config-reloader-deployment-values.yaml:6",
+      "charts/prometheus/ci/03-config-reloader-sts-values.yaml:6",
+      "charts/prometheus/values.yaml:28",
+      "charts/alertmanager/values.yaml:407",
+      "charts/prometheus-snmp-exporter/values.yaml:153",
+      "charts/prometheus-operator-crds/Chart.yaml:13",
+      "charts/prometheus-operator-admission-webhook/Chart.yaml:7"
+    ]
+  },
+  {
+    "id": "I2",
+    "family": "impact",
+    "question_fr": "kube-prometheus-stack donne aux charges de travail qu'il déploie lui-même un sélecteur de nœuds par défaut sur le label de système d'exploitation des nœuds, afin de les tenir à l'écart des nœuds Windows. Un mainteneur veut modifier cette valeur par défaut. Listez chaque ligne du fichier de valeurs par défaut du chart où elle est définie, avec le chemin de valeurs (composant) auquel chacune appartient, et donnez le nombre total. Dites ensuite où le même label apparaît ailleurs dans ce chart et pourquoi ces occurrences ne sont pas des valeurs par défaut, et quels autres charts sous charts/ définissent indépendamment leur propre valeur par défaut pour ce label.",
+    "question_en": "kube-prometheus-stack gives the workloads it deploys itself a default node selector on the operating-system node label, to keep them off Windows nodes. A maintainer wants to change that default. List every line of the chart's default values file where it is set, with the values path (component) each one belongs to, and give the count. Then say where else the same label appears inside this chart and why those occurrences are not defaults, and which other charts under charts/ set their own default for that label independently.",
+    "reference_answer": "Search used: `grep -rn 'kubernetes.io/os' charts` (CRD files excluded) and `grep -n 'nodeSelector' charts/kube-prometheus-stack/values.yaml`, then the parent keys of each hit read in the values file. The default is `nodeSelector: {kubernetes.io/os: linux}` and it is set 7 times in charts/kube-prometheus-stack/values.yaml, which are also the only seven `nodeSelector:` keys of that file: line 76 under `crds.upgradeJob.nodeSelector` (75-76); line 1196 under `alertmanager.alertmanagerSpec.nodeSelector` (1195-1196); line 3322 under `prometheusOperator.admissionWebhooks.deployment.nodeSelector` (3321-3322); line 3407 under `prometheusOperator.admissionWebhooks.patch.nodeSelector` (3406-3407); line 3710 under `prometheusOperator.nodeSelector` (3709-3710); line 4773 under `prometheus.prometheusSpec.nodeSelector` (4772-4773); line 6132 under `thanosRuler.thanosRulerSpec.nodeSelector` (6131-6132). This is the same list of seven that the upgrade note \"From 91.x to 92.x\" gives (charts/kube-prometheus-stack/UPGRADE.md:47-58). Other occurrences inside the chart, which are not defaults: UPGRADE.md:49 and UPGRADE.md:58 (prose of that upgrade note) and 18 lines of charts/kube-prometheus-stack/unittests/node_selector_test.yaml (expected values of the rendered manifests, e.g. line 19, and test inputs that override the label with `custom` or `null`, e.g. lines 99 and 110). No template of the chart hard-codes the label; the values are passed through. The subchart blocks in the stack's values (`grafana`, `kube-state-metrics`, `prometheus-node-exporter`, `prometheus-windows-exporter`) do not set it; UPGRADE.md:53-54 says those subcharts keep the defaults of their own charts. Independent defaults in other charts: charts/kube-state-metrics/values.yaml:370-371 (linux), charts/prometheus-node-exporter/values.yaml:481-482 (linux), charts/prometheus-systemd-exporter/values.yaml:171-172 (linux) and charts/prometheus-windows-exporter/values.yaml:290-291 (windows).",
+    "key_points": [
+      "Count: the default `kubernetes.io/os: linux` is set on 7 lines of charts/kube-prometheus-stack/values.yaml, each under a `nodeSelector` key.",
+      "Four of them: line 76 (`crds.upgradeJob`), line 1196 (`alertmanager.alertmanagerSpec`), line 4773 (`prometheus.prometheusSpec`) and line 6132 (`thanosRuler.thanosRulerSpec`).",
+      "The three under the operator: line 3322 (`prometheusOperator.admissionWebhooks.deployment`), line 3407 (`prometheusOperator.admissionWebhooks.patch`) and line 3710 (`prometheusOperator` itself).",
+      "Elsewhere in the chart the label appears only in charts/kube-prometheus-stack/UPGRADE.md (lines 49 and 58, the 91.x to 92.x upgrade note) and in charts/kube-prometheus-stack/unittests/node_selector_test.yaml (test expectations and override inputs); these document or test the default, they do not set it, and no template hard-codes it.",
+      "Other charts set their own default in their own values.yaml: charts/kube-state-metrics/values.yaml:371, charts/prometheus-node-exporter/values.yaml:482 and charts/prometheus-systemd-exporter/values.yaml:172 (`linux`), and charts/prometheus-windows-exporter/values.yaml:291 (`windows`); the subchart blocks of the stack's values do not set it."
+    ],
+    "evidence": [
+      "charts/kube-prometheus-stack/values.yaml:75-76",
+      "charts/kube-prometheus-stack/values.yaml:1195-1196",
+      "charts/kube-prometheus-stack/values.yaml:3321-3322",
+      "charts/kube-prometheus-stack/values.yaml:3406-3407",
+      "charts/kube-prometheus-stack/values.yaml:3709-3710",
+      "charts/kube-prometheus-stack/values.yaml:4772-4773",
+      "charts/kube-prometheus-stack/values.yaml:6131-6132",
+      "charts/kube-prometheus-stack/UPGRADE.md:47-58",
+      "charts/kube-prometheus-stack/unittests/node_selector_test.yaml:12-19",
+      "charts/kube-prometheus-stack/unittests/node_selector_test.yaml:95-110",
+      "charts/kube-state-metrics/values.yaml:370-371",
+      "charts/prometheus-node-exporter/values.yaml:481-482",
+      "charts/prometheus-systemd-exporter/values.yaml:171-172",
+      "charts/prometheus-windows-exporter/values.yaml:290-291"
+    ]
+  },
+  {
+    "id": "I3",
+    "family": "impact",
+    "question_fr": "Plusieurs charts d'exporteurs sous charts/ contiennent un template nommé dont le seul rôle est de choisir la version d'API des objets RBAC selon ce que propose le cluster, avec repli sur l'API bêta. Un mainteneur veut le supprimer partout. Dans quels charts ce helper est-il défini (fichier et ligne), quels templates l'appellent (fichier et ligne), et combien y a-t-il de définitions et de sites d'appel ? Dans quels charts est-il défini sans jamais être appelé, et qu'utilisent à la place les manifestes RBAC de ces charts ?",
+    "question_en": "Several exporter charts under charts/ carry a named template whose only job is to choose the API version of RBAC objects from what the cluster offers, falling back to the beta API. A maintainer wants to delete it everywhere. In which charts is this helper defined (file and line), which templates call it (file and line), and how many definitions and call sites are there? In which charts is it defined but never called, and what do those charts' RBAC manifests use instead?",
+    "reference_answer": "The helper is the named template `rbac.apiVersion`: it prints `rbac.authorization.k8s.io/v1` when the cluster has that API and `rbac.authorization.k8s.io/v1beta1` otherwise. Search used: `grep -rn 'rbac.apiVersion' charts`, which returns 16 lines, all read: 8 definitions and 8 calls. Definitions (8, one per chart, all in templates/_helpers.tpl): charts/prometheus-cloudwatch-exporter/templates/_helpers.tpl:63, charts/prometheus-couchdb-exporter/templates/_helpers.tpl:48, charts/prometheus-elasticsearch-exporter/templates/_helpers.tpl:44, charts/prometheus-ipmi-exporter/templates/_helpers.tpl:68, charts/prometheus-kafka-exporter/templates/_helpers.tpl:48, charts/prometheus-pgbouncer-exporter/templates/_helpers.tpl:57, charts/prometheus-pingmesh-exporter/templates/_helpers.tpl:68, charts/prometheus-redis-exporter/templates/_helpers.tpl:48. Call sites (8, in 4 charts): line 2, `apiVersion: {{ template \"rbac.apiVersion\" . }}`, of templates/role.yaml and templates/rolebinding.yaml in prometheus-couchdb-exporter, prometheus-kafka-exporter, prometheus-pgbouncer-exporter and prometheus-redis-exporter. Defined but never called (4 charts): prometheus-cloudwatch-exporter, whose RBAC manifests hard-code `apiVersion: rbac.authorization.k8s.io/v1` (templates/clusterrole.yaml:2, templates/clusterrolebinding.yaml:2); and prometheus-elasticsearch-exporter, prometheus-ipmi-exporter and prometheus-pingmesh-exporter, which have no Role, ClusterRole or binding template at all, so there the helper is dead code. Look-alikes that are separate helpers and not affected: `deployment.apiVersion` (charts/prometheus-cloudwatch-exporter/templates/_helpers.tpl:52), `alertmanager.ingress.apiVersion`, `prometheus.networkPolicy.apiVersion`, `prometheus-statsd-exporter.hpa.apiVersion`. No other chart defines or calls `rbac.apiVersion`, and the string `rbac.authorization.k8s.io/v1beta1` occurs in no template outside these eight helper definitions.",
+    "key_points": [
+      "The helper is the named template `rbac.apiVersion`, defined 8 times, once in templates/_helpers.tpl of each of these charts: prometheus-cloudwatch-exporter (line 63), prometheus-couchdb-exporter (48), prometheus-elasticsearch-exporter (44), prometheus-ipmi-exporter (68), prometheus-kafka-exporter (48), prometheus-pgbouncer-exporter (57), prometheus-pingmesh-exporter (68), prometheus-redis-exporter (48).",
+      "There are 8 call sites, in 4 charts: line 2 of templates/role.yaml and of templates/rolebinding.yaml in prometheus-couchdb-exporter, prometheus-kafka-exporter, prometheus-pgbouncer-exporter and prometheus-redis-exporter.",
+      "It is defined but never called in 4 charts: prometheus-cloudwatch-exporter, prometheus-elasticsearch-exporter, prometheus-ipmi-exporter and prometheus-pingmesh-exporter.",
+      "In those charts: prometheus-cloudwatch-exporter hard-codes `rbac.authorization.k8s.io/v1` in templates/clusterrole.yaml:2 and templates/clusterrolebinding.yaml:2, while the elasticsearch, ipmi and pingmesh exporter charts have no Role/ClusterRole/binding template at all."
+    ],
+    "evidence": [
+      "charts/prometheus-cloudwatch-exporter/templates/_helpers.tpl:63-69",
+      "charts/prometheus-couchdb-exporter/templates/_helpers.tpl:48-54",
+      "charts/prometheus-elasticsearch-exporter/templates/_helpers.tpl:44-50",
+      "charts/prometheus-ipmi-exporter/templates/_helpers.tpl:68-74",
+      "charts/prometheus-kafka-exporter/templates/_helpers.tpl:48-54",
+      "charts/prometheus-pgbouncer-exporter/templates/_helpers.tpl:57-63",
+      "charts/prometheus-pingmesh-exporter/templates/_helpers.tpl:68-74",
+      "charts/prometheus-redis-exporter/templates/_helpers.tpl:48-54",
+      "charts/prometheus-couchdb-exporter/templates/role.yaml:2",
+      "charts/prometheus-couchdb-exporter/templates/rolebinding.yaml:2",
+      "charts/prometheus-kafka-exporter/templates/role.yaml:2",
+      "charts/prometheus-kafka-exporter/templates/rolebinding.yaml:2",
+      "charts/prometheus-pgbouncer-exporter/templates/role.yaml:2",
+      "charts/prometheus-pgbouncer-exporter/templates/rolebinding.yaml:2",
+      "charts/prometheus-redis-exporter/templates/role.yaml:2",
+      "charts/prometheus-redis-exporter/templates/rolebinding.yaml:2",
+      "charts/prometheus-cloudwatch-exporter/templates/clusterrole.yaml:2",
+      "charts/prometheus-cloudwatch-exporter/templates/clusterrolebinding.yaml:2",
+      "charts/prometheus-cloudwatch-exporter/templates/_helpers.tpl:52"
+    ]
+  },
+  {
+    "id": "T1",
+    "family": "tracing",
+    "question_fr": "kube-prometheus-stack propose en option un job qui met à niveau les CRD du Prometheus Operator lors d'un `helm upgrade`. Retracez le trajet des manifestes de CRD depuis le chart jusqu'au cluster quand cette option est activée : quelle valeur l'active et de quel (sous-)chart elle conditionne les templates, dans quel fichier empaqueté les manifestes sont livrés et quel script le produit, quel objet transporte ce fichier dans le cluster, quel conteneur le décompresse et comment, et quelle commande l'applique finalement (y compris ce que change l'option de forçage).",
+    "question_en": "kube-prometheus-stack offers an optional job that upgrades the Prometheus Operator CRDs during a `helm upgrade`. Trace how the CRD manifests travel from the chart to the cluster when that option is enabled: which value turns it on and which (sub)chart's templates it gates, in which packaged file the manifests are shipped and which script produces it, which object carries that file into the cluster, which container unpacks it and how, and which command finally applies it (including what the force option changes).",
+    "reference_answer": "Step 1, the switch: `crds.upgradeJob.enabled` in charts/kube-prometheus-stack/values.yaml:33-43 (default `false`, line 40). The key `crds` is the name of the bundled subchart declared as a dependency in charts/kube-prometheus-stack/Chart.yaml:50-53 (name `crds`, version 0.0.0, condition `crds.enabled`) and located in charts/kube-prometheus-stack/charts/crds; inside it the value is read as `.Values.upgradeJob.enabled` (subchart default false, charts/crds/values.yaml:3-4) and gates every template of charts/crds/templates/upgrade/ (job.yaml:1, crds.yaml:1, clusterrole.yaml:1, ...). Step 2, the packaged file: the manifests are shipped as one bzip2 archive, charts/kube-prometheus-stack/charts/crds/files/crds.bz2. It is produced by charts/kube-prometheus-stack/hack/update_crds.sh, which downloads the ten CRD files into charts/crds/crds/ (lines 13-40) and then concatenates them with `---` separators and pipes them through `bzip2 --best` into files/crds.bz2 (lines 42-47). Step 3, the carrier: charts/kube-prometheus-stack/charts/crds/templates/upgrade/crds.yaml renders a ConfigMap whose `binaryData` key `crds.bz2` is `.Files.Get \"files/crds.bz2\" | b64enc` (lines 13-14); it is a pre-install/pre-upgrade/pre-rollback hook with weight -2 (lines 7-10). The ConfigMap is named with the helper `kube-prometheus-stack.crd.upgradeJob.serviceAccountName` (crds.yaml:5) while the Job mounts a ConfigMap named by `kube-prometheus-stack.crd.upgradeJob.name` (job.yaml:117-119); with the default `crds.upgradeJob.serviceAccount` settings (create true, empty name, charts/kube-prometheus-stack/values.yaml:130-135) both resolve to `<fullname>-upgrade` (charts/crds/templates/_helpers.tpl:1-4 and 16-23). Step 4, unpacking: the Job in charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml (same hooks, weight 5, lines 7-10) mounts that ConfigMap as volume `crds` at /crds/ and an emptyDir `tmp` at /tmp/ (lines 58-62 and 114-119). Its init container `busybox` runs `sh -c \"bzcat /crds/crds.bz2 > /tmp/crds.yaml\"` (lines 35-49). Step 5, applying: the main container `kubectl` runs `kubectl apply --server-side --filename /tmp/crds.yaml`, and inserts `--force-conflicts` when `upgradeJob.forceConflicts` is true (job.yaml:83-92); that value defaults to true (charts/kube-prometheus-stack/values.yaml:41-43) and makes the server-side apply take ownership of fields from the manager that installed the CRDs. The ClusterRole of the job only allows these CRDs, by listing the names found in the subchart's crds/*.yaml files (charts/crds/templates/upgrade/clusterrole.yaml:13-27).",
+    "key_points": [
+      "The option is `crds.upgradeJob.enabled` (charts/kube-prometheus-stack/values.yaml:39-40, default false); it gates the templates under templates/upgrade/ of the bundled `crds` subchart (charts/kube-prometheus-stack/charts/crds, dependency declared in Chart.yaml:51-53), where it is read as `.Values.upgradeJob.enabled`.",
+      "The manifests are shipped as the bzip2 archive charts/kube-prometheus-stack/charts/crds/files/crds.bz2, produced by charts/kube-prometheus-stack/hack/update_crds.sh (lines 42-47), which concatenates the CRD YAML files of charts/crds/crds/ and compresses them with bzip2.",
+      "A ConfigMap rendered by charts/kube-prometheus-stack/charts/crds/templates/upgrade/crds.yaml carries the archive into the cluster as `binaryData` key `crds.bz2` (`.Files.Get \"files/crds.bz2\" | b64enc`, lines 13-14).",
+      "In the Job (charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml) the init container `busybox` unpacks it with `bzcat /crds/crds.bz2 > /tmp/crds.yaml` (lines 35-49), the ConfigMap being mounted at /crds/ and an emptyDir at /tmp/.",
+      "The main container `kubectl` then runs `kubectl apply --server-side --filename /tmp/crds.yaml` (job.yaml:83-92), with `--force-conflicts` added when `crds.upgradeJob.forceConflicts` is true, which is the default (values.yaml:43)."
+    ],
+    "evidence": [
+      "charts/kube-prometheus-stack/values.yaml:33-43",
+      "charts/kube-prometheus-stack/Chart.yaml:50-53",
+      "charts/kube-prometheus-stack/charts/crds/values.yaml:3-4",
+      "charts/kube-prometheus-stack/hack/update_crds.sh:13-47",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/crds.yaml:1-15",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml:1-10",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml:35-49",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml:58-62",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml:83-92",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml:114-119",
+      "charts/kube-prometheus-stack/charts/crds/templates/upgrade/clusterrole.yaml:13-27",
+      "charts/kube-prometheus-stack/charts/crds/templates/_helpers.tpl:1-4",
+      "charts/kube-prometheus-stack/charts/crds/templates/_helpers.tpl:16-23",
+      "charts/kube-prometheus-stack/values.yaml:130-135"
+    ]
+  },
+  {
+    "id": "T2",
+    "family": "tracing",
+    "question_fr": "Le chart prometheus (charts/prometheus) installe Alertmanager par une dépendance. Avec les valeurs par défaut, retracez comment le serveur Prometheus finit par savoir où envoyer ses alertes : où la dépendance et son interrupteur sont déclarés, quel template écrit la section d'alerting de la configuration du serveur et à quelle condition, quel mécanisme de découverte et quels filtres il utilise, et quelles définitions du chart Alertmanager produisent les labels et le port sur lesquels ces filtres s'appuient. Quelle valeur remplace cette découverte automatique ?",
+    "question_en": "The prometheus chart (charts/prometheus) installs Alertmanager through a dependency. With default values, trace how the Prometheus server ends up knowing where to send its alerts: where the dependency and its switch are declared, which template writes the alerting section of the server configuration and under what condition, which discovery mechanism and which filters it uses, and which definitions in the Alertmanager chart produce the labels and the port those filters rely on. Which value replaces this automatic discovery?",
+    "reference_answer": "Step 1, the dependency: charts/prometheus/Chart.yaml:33-37 declares the dependency `alertmanager` (version 2.5.2, i.e. the chart in charts/alertmanager) with `condition: alertmanager.enabled`; the default values set `alertmanager.enabled: true` (charts/prometheus/values.yaml:1216-1219). Step 2, the configuration: charts/prometheus/templates/cm.yaml renders the server ConfigMap. For the `prometheus.yml` key it appends an `alerting:` block with `alertmanagers:` when `alertmanager.enabled` or `server.alertmanagers` is set (cm.yaml:93-99). Step 3, discovery: since `server.alertmanagers` is empty by default (charts/prometheus/values.yaml:623), the template takes the else branch (cm.yaml:102-107) and writes a `kubernetes_sd_configs` entry with `role: pod`, authenticated with the pod's service account CA file and bearer token file. Step 4, filters: four `keep` relabel rules (cm.yaml:111-123) retain only pods whose namespace equals the release namespace, whose label `app.kubernetes.io/instance` equals the release name, whose label `app.kubernetes.io/name` equals `alertmanager.nameOverride` or by default `alertmanager`, and whose container port number is 9093. Step 5, the Alertmanager chart side: `alertmanager.selectorLabels` (charts/alertmanager/templates/_helpers.tpl:49-52) sets `app.kubernetes.io/name` to `alertmanager.name` (the chart name or nameOverride, _helpers.tpl:5-7) and `app.kubernetes.io/instance` to the release name; the StatefulSet puts these labels on the pods (charts/alertmanager/templates/statefulset.yaml:25-27) and declares the container port 9093 (statefulset.yaml:207-210). Replacement: setting `server.alertmanagers` (charts/prometheus/values.yaml:621-623) makes the template emit that list verbatim instead of the pod discovery (cm.yaml:100-101).",
+    "key_points": [
+      "The dependency on the `alertmanager` chart is declared in charts/prometheus/Chart.yaml:34-37 with `condition: alertmanager.enabled`, and the default is `alertmanager.enabled: true` (charts/prometheus/values.yaml:1216-1219).",
+      "charts/prometheus/templates/cm.yaml (lines 93-99) writes the `alerting:` / `alertmanagers:` block into `prometheus.yml` when `alertmanager.enabled` or `server.alertmanagers` is set.",
+      "By default it uses Kubernetes pod service discovery: `kubernetes_sd_configs` with `role: pod`, using the service account CA and bearer token files (cm.yaml:103-107).",
+      "Four keep filters (cm.yaml:111-123): namespace = release namespace, label app.kubernetes.io/instance = release name, label app.kubernetes.io/name = `alertmanager.nameOverride` or `alertmanager`, container port number = 9093.",
+      "In the Alertmanager chart the two labels come from `alertmanager.selectorLabels` (charts/alertmanager/templates/_helpers.tpl:49-52), applied to the pod template in charts/alertmanager/templates/statefulset.yaml:25-27, and the container port 9093 is declared in statefulset.yaml:208-209.",
+      "`server.alertmanagers` (charts/prometheus/values.yaml:623, default `[]`) replaces the automatic discovery: when set it is rendered verbatim (cm.yaml:100-101)."
+    ],
+    "evidence": [
+      "charts/prometheus/Chart.yaml:33-37",
+      "charts/prometheus/values.yaml:1216-1219",
+      "charts/prometheus/values.yaml:621-623",
+      "charts/prometheus/templates/cm.yaml:93-124",
+      "charts/alertmanager/templates/_helpers.tpl:5-7",
+      "charts/alertmanager/templates/_helpers.tpl:49-52",
+      "charts/alertmanager/templates/statefulset.yaml:25-27",
+      "charts/alertmanager/templates/statefulset.yaml:207-210",
+      "charts/alertmanager/Chart.yaml:9"
+    ]
+  },
+  {
+    "id": "T3",
+    "family": "tracing",
+    "question_fr": "Dans le chart kube-state-metrics, un opérateur veut cesser de surveiller un type de ressource et en ajouter un optionnel sans redéfinir toute la liste par défaut. Retracez la chaîne : quelles valeurs sont en jeu et quels sont leurs défauts, quel template nommé calcule la liste effective et selon quelle règle, et quels templates consomment cette liste et ce que chacun en tire.",
+    "question_en": "In the kube-state-metrics chart, an operator wants to stop watching one resource type and add an opt-in one without redefining the whole default list. Trace the chain: which values are involved and what their defaults are, which named template computes the effective list and by what rule, and which templates consume that list and what each one produces from it.",
+    "reference_answer": "Step 1, values (charts/kube-state-metrics/values.yaml): `collectors` (line 445) is the default list of 28 resource types (lines 446-473; opt-in ones are commented out below, 474-486); `collectorsExclude: []` (line 493) removes entries from that list and `collectorsExtra: []` (line 496) appends entries after exclusion, deduplicated (comments at 488-495). Step 2, the helper: the named template `kube-state-metrics.collectors` (charts/kube-state-metrics/templates/_helpers.tpl:168-192) reads the three values (a single string is turned into a one-element list), keeps every entry of `collectors` that is not in `collectorsExclude`, concatenates `collectorsExtra`, removes duplicates with `mustUniq`, and prints the result as a YAML list. Step 3, first consumer: charts/kube-state-metrics/templates/deployment.yaml:99-102 includes the helper (`fromYamlArray`) and, if the list is not empty, passes it to the container as `--resources=<comma-separated list>`. Step 4, second consumer: charts/kube-state-metrics/templates/role.yaml:17 includes the same helper, and each RBAC rule of the Role/ClusterRole is wrapped in `if has \"<collector>\" $activeCollectors` (first one at role.yaml:23-28, the same pattern for each of the other collectors down to volumeattachments at line 251), so `list`/`watch` permissions are granted only for the selected collectors. charts/kube-state-metrics/README.md:106 states this, and charts/kube-state-metrics/unittests/collectors_test.yaml tests both templates. No other template of the chart includes the helper.",
+    "key_points": [
+      "Three values in charts/kube-state-metrics/values.yaml: `collectors` (line 445, the default list of 28 resource types), `collectorsExclude` (line 493, default `[]`) and `collectorsExtra` (line 496, default `[]`).",
+      "The named template `kube-state-metrics.collectors` (charts/kube-state-metrics/templates/_helpers.tpl:171-192) computes the effective list: entries of `collectors` not present in `collectorsExclude`, then `collectorsExtra` appended, duplicates removed.",
+      "charts/kube-state-metrics/templates/deployment.yaml:99-102 consumes it to build the container argument `--resources=<comma-joined list>`, emitted only when the list is non-empty.",
+      "charts/kube-state-metrics/templates/role.yaml:17 consumes it to build the Role/ClusterRole: each list/watch rule is rendered only if its collector is in the list (`has \"...\" $activeCollectors`, from line 23 on)."
+    ],
+    "evidence": [
+      "charts/kube-state-metrics/values.yaml:443-496",
+      "charts/kube-state-metrics/templates/_helpers.tpl:168-192",
+      "charts/kube-state-metrics/templates/deployment.yaml:99-102",
+      "charts/kube-state-metrics/templates/role.yaml:17-28",
+      "charts/kube-state-metrics/templates/role.yaml:251",
+      "charts/kube-state-metrics/README.md:106",
+      "charts/kube-state-metrics/unittests/collectors_test.yaml:1-12"
+    ]
+  },
+  {
+    "id": "A1",
+    "family": "absence",
+    "question_fr": "PodSecurityPolicy a été retiré de Kubernetes en 1.25. Existe-t-il encore, dans un chart sous charts/, un template qui crée un objet PodSecurityPolicy ? Citez chaque template concerné et la condition de son rendu. Dites aussi quels autres charts gardent dans leurs templates ou leurs valeurs une logique liée aux PSP sans créer l'objet, et si la valeur testée par ces templates est définie dans le values.yaml du chart en question.",
+    "question_en": "PodSecurityPolicy was removed from Kubernetes in 1.25. Is there still, in any chart under charts/, a template that creates a PodSecurityPolicy object? Name every such template and the condition under which it renders. Also say which other charts keep PSP-related logic in their templates or values without creating the object, and whether the value those templates test is defined in that chart's own values.yaml.",
+    "reference_answer": "Searched: `grep -rn 'kind: PodSecurityPolicy' charts` (1 hit) and `grep -rni 'podsecuritypolic\\|psp' charts` (CRD files excluded), every hit read. Exactly one template creates the object: charts/prometheus-couchdb-exporter/templates/podsecuritypolicy.yaml (`apiVersion: policy/v1beta1`, `kind: PodSecurityPolicy`, lines 2-3). Line 1 renders it only when `.Values.rbac.pspEnabled` is true and the cluster still advertises `policy/v1beta1/PodSecurityPolicy`; `rbac.pspEnabled` defaults to true (charts/prometheus-couchdb-exporter/values.yaml:5-9). The same chart's Role grants `use` on that PSP under the same value (templates/role.yaml:11-17). PSP leftovers that do not create a PodSecurityPolicy: (a) charts/prometheus-pgbouncer-exporter/templates/role.yaml:11-17 and charts/prometheus-redis-exporter/templates/role.yaml:8-14 add a Role rule `use` on `podsecuritypolicies` when `.Values.rbac.pspEnabled` is set, but neither chart has a PSP template and neither defines `pspEnabled` in its values.yaml (their `rbac:` block only has `create`: charts/prometheus-pgbouncer-exporter/values.yaml:74-76, charts/prometheus-redis-exporter/values.yaml:1-3), so the rule is off unless the user sets an undocumented value; (b) charts/prometheus-smartctl-exporter/templates/rolebinding.yaml:8-11 binds the service account to a ClusterRole named by `rbac.podSecurityPolicy`, which is defined (charts/prometheus-smartctl-exporter/values.yaml:132-134, default `unrestricted-psp`); the chart creates no PSP; (c) charts/kube-prometheus-stack/values.yaml:1528-1531 (`grafana.rbac.pspEnabled: false`) and 3053-3056 (`prometheus-node-exporter.rbac.pspEnabled: false`) are values passed to subcharts; kube-prometheus-stack has no PSP template (its UPGRADE.md:390 records the removal of all PodSecurityPolicy resources), and the prometheus-node-exporter chart of this repository does not read `pspEnabled`. Not counter-examples either: the schema entry `pspEnabled` in charts/prometheus/values.schema.json:162, and documentation that only records the removal or the old option (charts/prometheus-adapter/README.md:48, charts/prometheus-elasticsearch-exporter/README.md:64, charts/prometheus-postgres-exporter/README.md:94, charts/prometheus-consul-exporter/README.md:51, charts/prometheus-blackbox-exporter/README.md:118, charts/kube-prometheus-stack/UPGRADE.md:1137-1139).",
+    "key_points": [
+      "Yes, exactly one: charts/prometheus-couchdb-exporter/templates/podsecuritypolicy.yaml (kind PodSecurityPolicy, apiVersion policy/v1beta1, lines 2-3) is the only template under charts/ that creates a PodSecurityPolicy.",
+      "It renders only if `rbac.pspEnabled` is true - its default in charts/prometheus-couchdb-exporter/values.yaml:9 - and the cluster still offers the `policy/v1beta1/PodSecurityPolicy` API (podsecuritypolicy.yaml:1).",
+      "charts/prometheus-pgbouncer-exporter/templates/role.yaml:11-17 and charts/prometheus-redis-exporter/templates/role.yaml:8-14 still add a Role rule granting `use` on `podsecuritypolicies` under `.Values.rbac.pspEnabled`, without any PSP template, and that value is not defined in either chart's values.yaml (their `rbac` block only has `create`).",
+      "charts/prometheus-smartctl-exporter/templates/rolebinding.yaml:8-11 binds to a ClusterRole named by `rbac.podSecurityPolicy`, which is defined in its values.yaml:134 (`unrestricted-psp`); no PSP object is created by that chart.",
+      "kube-prometheus-stack only passes `pspEnabled: false` to subcharts (values.yaml:1531 for grafana, 3056 for prometheus-node-exporter) and has no PSP template; README/UPGRADE mentions (e.g. charts/kube-prometheus-stack/UPGRADE.md:390) only document the removal."
+    ],
+    "evidence": [
+      "charts/prometheus-couchdb-exporter/templates/podsecuritypolicy.yaml:1-3",
+      "charts/prometheus-couchdb-exporter/values.yaml:5-9",
+      "charts/prometheus-couchdb-exporter/templates/role.yaml:11-17",
+      "charts/prometheus-pgbouncer-exporter/templates/role.yaml:11-17",
+      "charts/prometheus-pgbouncer-exporter/values.yaml:74-76",
+      "charts/prometheus-redis-exporter/templates/role.yaml:8-14",
+      "charts/prometheus-redis-exporter/values.yaml:1-3",
+      "charts/prometheus-smartctl-exporter/templates/rolebinding.yaml:8-11",
+      "charts/prometheus-smartctl-exporter/values.yaml:132-134",
+      "charts/kube-prometheus-stack/values.yaml:1528-1531",
+      "charts/kube-prometheus-stack/values.yaml:3053-3056",
+      "charts/kube-prometheus-stack/UPGRADE.md:390",
+      "charts/kube-prometheus-stack/UPGRADE.md:1137-1139",
+      "charts/prometheus/values.schema.json:162",
+      "charts/prometheus-adapter/README.md:48",
+      "charts/prometheus-elasticsearch-exporter/README.md:64",
+      "charts/prometheus-postgres-exporter/README.md:94",
+      "charts/prometheus-consul-exporter/README.md:51",
+      "charts/prometheus-blackbox-exporter/README.md:118"
+    ]
+  },
+  {
+    "id": "A2",
+    "family": "absence",
+    "question_fr": "Le fichier de helpers du chart prometheus-sql-exporter contient la définition d'un conteneur sidecar de rechargement de configuration (config-reloader). Ce chart rend-il jamais ce sidecar, et un opérateur peut-il l'activer par les valeurs ? Justifiez : dites où le sidecar est défini, si quelque chose utilise cette définition, si les valeurs qu'il lit existent dans les valeurs par défaut, le schéma ou la documentation du chart, et ce que fait réellement le chart quand la configuration de l'exporteur change.",
+    "question_en": "The helper file of the prometheus-sql-exporter chart contains the definition of a config-reloader sidecar container. Does this chart ever render that sidecar, and can an operator switch it on through values? Justify: say where the sidecar is defined, whether anything uses that definition, whether the values it reads exist in the chart's defaults, schema or documentation, and what the chart actually does when the exporter configuration changes.",
+    "reference_answer": "No: the sidecar is never rendered and cannot be enabled through values. Where it is defined: charts/prometheus-sql-exporter/templates/_helpers.tpl defines a named template `prometheus-sql-exporter.podSpec` (line 106, comment at 103-105: a pod spec \"to be reused by highlevel resources (deployment, daemonset)\"), inside which a container `config-reloader` is emitted when `.Values.configReloader.enabled` (lines 167-197); its image comes from another helper, `prometheus-sql-exporter.config-reloader.image` (lines 97-101), built from `.Values.configReloader.image.*`. Nothing uses it: `grep -rn 'podSpec' charts/prometheus-sql-exporter` returns only the definition on _helpers.tpl:106. The chart's only workload template, charts/prometheus-sql-exporter/templates/deployment.yaml, writes its pod spec inline with a single exporter container (lines 51-102) and takes its image directly from `.Values.image` (line 69); there is no daemonset template. The only reference to `prometheus-sql-exporter.config-reloader.image` is inside the unused podSpec (_helpers.tpl:169). The values do not exist: `grep -rni 'reloader' charts/prometheus-sql-exporter` matches only _helpers.tpl. `configReloader` is absent from charts/prometheus-sql-exporter/values.yaml (its top-level keys run from `replicaCount` to `extraManifests`), from values.schema.json, from README.md, from ci/ and from unittests/. Setting `configReloader.enabled=true` therefore changes nothing in the rendered manifests. What the chart really does: the configuration is rendered into a ConfigMap (templates/config.yaml:11-13) and the Deployment's pod template carries the annotation `checksum/config: {{ toYaml .Values.config | sha256sum }}` (deployment.yaml:27), so a configuration change made through values changes the pod template and rolls the pods instead of reloading in place. A sidecar could only be added by hand through `extraContainers` (values.yaml:165-166, deployment.yaml:100-102). Look-alike that is not a counter-example: charts/prometheus-blackbox-exporter has the same kind of helper (`prometheus-blackbox-exporter.podSpec`, templates/_helpers.tpl:99), but there it is included by templates/deployment.yaml:40 and templates/daemonset.yaml:32 and `configReloader` is defined in its values.yaml:43.",
+    "key_points": [
+      "The sidecar exists only inside the named template `prometheus-sql-exporter.podSpec` in charts/prometheus-sql-exporter/templates/_helpers.tpl (defined at line 106; `config-reloader` container at lines 167-197, gated by `.Values.configReloader.enabled`; image helper `prometheus-sql-exporter.config-reloader.image` at lines 97-101).",
+      "That `podSpec` template is not included by any template of the chart: charts/prometheus-sql-exporter/templates/deployment.yaml (the only workload template) writes its own pod spec with a single container (lines 51-102), so the sidecar is never rendered.",
+      "`configReloader` is defined neither in charts/prometheus-sql-exporter/values.yaml nor in values.schema.json, and is not mentioned in README.md, ci/ or unittests/; setting it has no effect, so the sidecar cannot be switched on.",
+      "What the chart does instead: the Deployment's pod template has a `checksum/config` annotation computed from `.Values.config` (deployment.yaml:27), so a config change rolls the pods; a sidecar can only be added manually via `extraContainers` (deployment.yaml:100-102, values.yaml:166)."
+    ],
+    "evidence": [
+      "charts/prometheus-sql-exporter/templates/_helpers.tpl:94-106",
+      "charts/prometheus-sql-exporter/templates/_helpers.tpl:167-197",
+      "charts/prometheus-sql-exporter/templates/deployment.yaml:27",
+      "charts/prometheus-sql-exporter/templates/deployment.yaml:51-102",
+      "charts/prometheus-sql-exporter/templates/config.yaml:11-13",
+      "charts/prometheus-sql-exporter/values.yaml:165-166",
+      "charts/prometheus-blackbox-exporter/templates/_helpers.tpl:99",
+      "charts/prometheus-blackbox-exporter/templates/deployment.yaml:40",
+      "charts/prometheus-blackbox-exporter/templates/daemonset.yaml:32",
+      "charts/prometheus-blackbox-exporter/values.yaml:43"
+    ]
+  },
+  {
+    "id": "A3",
+    "family": "absence",
+    "question_fr": "kube-prometheus-stack peut rendre des politiques réseau pour certains de ses composants, soit dans la variante Kubernetes standard, soit dans une variante Cilium. Peut-il rendre une politique de variante Cilium pour Alertmanager, et peut-il rendre une politique réseau quelconque pour Thanos Ruler ? Justifiez à partir des valeurs par défaut et des templates, et dites pour quels composants chaque variante existe.",
+    "question_en": "kube-prometheus-stack can render network policies for some of its components, either in the plain Kubernetes flavour or in a Cilium flavour. Can it render a Cilium-flavoured policy for Alertmanager, and can it render any network policy at all for Thanos Ruler? Justify from the default values and the templates, and say for which components each flavour exists.",
+    "reference_answer": "No to both. Searched: `grep -n 'networkPolicy' charts/kube-prometheus-stack/values.yaml` (3 keys), `grep -rl 'NetworkPolicy' charts/kube-prometheus-stack/templates` (9 files) and `grep -rni 'cilium\\|flavor' charts/kube-prometheus-stack` (CRD files excluded), plus the listing of templates/alertmanager and templates/thanos-ruler. Values: there are exactly three `networkPolicy` blocks, `alertmanager.networkPolicy` (charts/kube-prometheus-stack/values.yaml:431), `prometheusOperator.networkPolicy` (3499) and `prometheus.networkPolicy` (3910). Only the last two have a `flavor` key, `kubernetes` by default, with `cilium` as the documented alternative (values.yaml:3504-3508 and 3913-3917). Alertmanager: its block (values.yaml:431-500) has `enabled`, `policyTypes`, `gateway`, `additionalIngress`, `egress`, `enableClusterRules`, `monitoringRules` and no `flavor`. Its only policy template, templates/alertmanager/networkpolicy.yaml, is gated on `alertmanager.enabled` and `alertmanager.networkPolicy.enabled` alone and always renders `apiVersion: networking.k8s.io/v1`, `kind: NetworkPolicy` (lines 1-3); there is no ciliumnetworkpolicy template in templates/alertmanager/. Cilium flavour exists only for Prometheus and the operator: `kind: CiliumNetworkPolicy` appears in four templates, templates/prometheus/ciliumnetworkpolicy.yaml (needs `prometheus.networkPolicy.flavor` = cilium and a `cilium` sub-block, line 1), templates/prometheus-operator/ciliumnetworkpolicy.yaml, and the two admission-webhook patch-job policies templates/prometheus-operator/admission-webhooks/job-patch/ciliumnetworkpolicy-createSecret.yaml and ciliumnetworkpolicy-patchWebhook.yaml, which also follow `prometheusOperator.networkPolicy.flavor`. Kubernetes flavour exists for Alertmanager, Prometheus and the operator: templates/alertmanager/networkpolicy.yaml, templates/prometheus/networkpolicy.yaml, templates/prometheus-operator/networkpolicy.yaml, and job-patch/networkpolicy-createSecret.yaml and networkpolicy-patchWebhook.yaml. Thanos Ruler: the `thanosRuler:` block (values.yaml:5704 to 6375, just before `cleanPrometheusOperatorObjectNames` at 6376) contains no `networkPolicy` key, and templates/thanos-ruler/ holds nine files (extrasecret, ingress, podDisruptionBudget, route, ruler, secret, service, serviceaccount, servicemonitor), none of which is a network policy. Look-alikes that are not counter-examples: the word `cilium` in values.yaml:2022 is part of a kubelet metric-relabeling regex; the chart's README and UPGRADE.md do not mention network policies for these components.",
+    "key_points": [
+      "No Cilium flavour for Alertmanager: `alertmanager.networkPolicy` (charts/kube-prometheus-stack/values.yaml:431-500) has no `flavor` key, and templates/alertmanager/networkpolicy.yaml (lines 1-3) is gated only on `alertmanager.enabled` and `alertmanager.networkPolicy.enabled` and always renders a `networking.k8s.io/v1` NetworkPolicy; templates/alertmanager/ has no CiliumNetworkPolicy template.",
+      "The `flavor` key (default `kubernetes`, alternative `cilium`) exists only under `prometheusOperator.networkPolicy` (values.yaml:3499-3508) and `prometheus.networkPolicy` (values.yaml:3910-3917).",
+      "CiliumNetworkPolicy is rendered by four templates only: templates/prometheus/ciliumnetworkpolicy.yaml, templates/prometheus-operator/ciliumnetworkpolicy.yaml, and templates/prometheus-operator/admission-webhooks/job-patch/ciliumnetworkpolicy-createSecret.yaml and ciliumnetworkpolicy-patchWebhook.yaml - i.e. for Prometheus and for the operator (with its webhook patch jobs).",
+      "No network policy of any flavour for Thanos Ruler: the `thanosRuler:` block of values.yaml (from line 5704) has no `networkPolicy` key and templates/thanos-ruler/ contains no NetworkPolicy or CiliumNetworkPolicy template.",
+      "The plain Kubernetes NetworkPolicy exists for Alertmanager (templates/alertmanager/networkpolicy.yaml), Prometheus (templates/prometheus/networkpolicy.yaml) and the operator (templates/prometheus-operator/networkpolicy.yaml, plus the job-patch networkpolicy-createSecret.yaml / networkpolicy-patchWebhook.yaml)."
+    ],
+    "evidence": [
+      "charts/kube-prometheus-stack/values.yaml:429-500",
+      "charts/kube-prometheus-stack/values.yaml:3499-3513",
+      "charts/kube-prometheus-stack/values.yaml:3909-3930",
+      "charts/kube-prometheus-stack/values.yaml:5704",
+      "charts/kube-prometheus-stack/values.yaml:6376",
+      "charts/kube-prometheus-stack/values.yaml:2022",
+      "charts/kube-prometheus-stack/templates/alertmanager/networkpolicy.yaml:1-3",
+      "charts/kube-prometheus-stack/templates/prometheus/ciliumnetworkpolicy.yaml:1-3",
+      "charts/kube-prometheus-stack/templates/prometheus/networkpolicy.yaml:1-3",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/ciliumnetworkpolicy.yaml:1-3",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/networkpolicy.yaml:1-3",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/admission-webhooks/job-patch/ciliumnetworkpolicy-createSecret.yaml:1-4",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/admission-webhooks/job-patch/ciliumnetworkpolicy-patchWebhook.yaml:1-4",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/admission-webhooks/job-patch/networkpolicy-createSecret.yaml:1-4",
+      "charts/kube-prometheus-stack/templates/prometheus-operator/admission-webhooks/job-patch/networkpolicy-patchWebhook.yaml:1-4"
+    ]
+  }
+]

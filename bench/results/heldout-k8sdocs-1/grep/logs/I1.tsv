@@ -1,0 +1,3 @@
+1796025110.745510087	I1	0	213	213	grep -rln "api-eviction\|API-initiated eviction" content/en/docs/reference/glossary; ls content/en/docs/reference/glossary | grep -i evict
+1796025112.662350522	I1	0	2573	2573	head -12 content/en/docs/reference/glossary/api-eviction.md; grep -rn "api-eviction" content/en/docs | grep -v "^content/en/docs/reference/glossary/api-eviction.md"
+1796025117.921106177	I1	0	630	630	grep -rn "^id:" content/en/docs/reference/glossary | grep -i "evict\|preempt\|disrupt\|drain\|taint"; grep -rn "term_id=.eviction.\|term_id=.node-pressure-eviction." content/en/docs | wc -l

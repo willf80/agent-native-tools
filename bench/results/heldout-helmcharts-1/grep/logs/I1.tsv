@@ -1,0 +1,4 @@
+1796025231.933033435	I1	0	666	666	grep -rniE "config-?reloader" --include=values*.yaml charts | grep -iE "repository|tag|image"
+1796025234.516742144	I1	0	3072	3072	grep -rnE -A4 "prometheus-config-reloader" --include=values*.yaml charts
+1796025234.556874370	I1	0	3403	3403	grep -rnE "prometheus-config-reloader|prometheus-operator/prometheus-config" charts | grep -v "values.yaml"
+1796025237.531366813	I1	0	9292	9292	grep -rnE "config-?reloader|configmap-reload|v0\.95\.2" charts --include=*.yaml --include=*.tpl --include=*.txt | grep -vE "^charts/(prometheus|alertmanager|prometheus-snmp-exporter|prometheus-blackbox-exporter)/values.yaml" | grep -vE "templates/.*(\.Values|include)" | cut -c1-220 | head -60

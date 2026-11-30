@@ -1,0 +1,4 @@
+1796025297.525883563	L3	0	2073	2073	gx search "collector.filesystem" --no-tests -C 2
+1796025299.884470566	L3	0	4095	4095	gx search "defaultArgs|extraArgs" charts/prometheus-node-exporter/templates charts/prometheus-node-exporter/values.yaml charts/kube-prometheus-stack/values.yaml charts/kube-prometheus-stack/README.md charts/prometheus-node-exporter/README.md -C 3 --no-tests
+1796025303.623264123	L3	0	1113	1113	gx search "^prometheus-node-exporter:|name: prometheus-node-exporter|alias" charts/kube-prometheus-stack/values.yaml charts/kube-prometheus-stack/Chart.yaml
+1796025303.756806748	L3	0	840	840	gx show charts/kube-prometheus-stack/values.yaml:2950-2970

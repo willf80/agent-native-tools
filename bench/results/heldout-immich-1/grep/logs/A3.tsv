@@ -1,0 +1,11 @@
+1796025356.458844661	A3	0	86	86	grep -rn "MACHINE_LEARNING_ENABLED" . --include=*.yml --include=*.yaml --include=*.ts --include=*.md --include=*.mdx --include=*.json --exclude-dir=node_modules -l
+1796025362.224164685	A3	0	260	260	grep -rn "MACHINE_LEARNING_ENABLED\|IMMICH_MACHINE_LEARNING_ENABLED" . --exclude-dir=node_modules --exclude-dir=.git
+1796025362.454500658	A3	0	150	150	grep -rn "_ENABLED" e2e/docker-compose.yml e2e/docker-compose.dev.yml
+1796025365.820187963	A3	0	1375	1375	sed -n 670,720p server/src/dtos/config.dto.ts
+1796025365.995904705	A3	0	3430	3430	grep -rn "IMMICH_MACHINE_LEARNING\|IMMICH_.*_ENABLED\|process.env.IMMICH" server/src docs/docs/install/environment-variables.md --include=*.ts --include=*.md
+1796025369.214903935	A3	0	10161	10161	grep -rn "MACHINE_LEARNING" docs/docs server/src/dtos/env.dto.ts server/src/repositories/config.repository.ts
+1796025369.413303624	A3	0	314	314	grep -rn "defaults\b" server/src/utils/config.ts
+1796025372.934373646	A3	0	2998	2998	sed -n 30,125p server/src/utils/config.ts
+1796025373.109386309	A3	0	1184	1184	grep -rn "IMMICH_CONFIG_FILE\|configFile" server/src --include=*.ts --exclude=*.spec.ts
+1796025377.102984397	A3	0	382	382	grep -rn "IMMICH_MACHINE\|IMMICH_ML" server/src docs/docs e2e/docker-compose.yml e2e/docker-compose.dev.yml e2e/src docker --include=* -r
+1796025377.248477012	A3	0	871	871	sed -n 20,40p e2e/docker-compose.yml

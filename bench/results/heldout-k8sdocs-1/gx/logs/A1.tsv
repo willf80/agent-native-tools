@@ -1,0 +1,9 @@
+1796025172.277929764	A1	2	126	126	gx files content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join_phase*
+1796025172.412660203	A1	0	1094	1094	gx search "kubeadm-join-phase|join phase|join-phase" content/en/docs/reference/setup-tools/kubeadm --include "kubeadm-join-phase.md" -i
+1796025175.488861866	A1	0	4010	4010	gx show content/en/docs/reference/setup-tools/kubeadm/kubeadm-join-phase.md
+1796025175.662262911	A1	0	688	688	gx search "wait-control-plane|kubeadm_join_phase_wait|join_phase_wait" content/en/docs -l
+1796025179.821343531	A1	0	1947	1947	gx files content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join
+1796025179.955749355	A1	0	1731	1731	gx show content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/kubeadm_join_phase.md
+1796025183.465176703	A1	0	629	629	gx search "kubelet-wait-bootstrap|kubelet_wait_bootstrap" content/en/docs
+1796025183.606129709	A1	0	161	161	gx search "kubelet-wait-bootstrap|kubelet_wait_bootstrap" content kubeadm -il --exclude-dir docs
+1796025186.241089203	A1	0	1058	1058	gx show content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/_index.md:64-80

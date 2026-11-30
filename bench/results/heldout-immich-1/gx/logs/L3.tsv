@@ -1,0 +1,4 @@
+1796025435.587403242	L3	0	5045	5045	gx search -i "pinAuth\|AuthDto\|sessionPin\|pinExpiresAt" server/src --include "*.ts" --no-tests -l
+1796025437.869535595	L3	0	6134	6134	gx search "pinExpiresAt|hasElevatedPermission|elevated|Elevated" server/src --no-tests --exclude "*.spec.ts" --exclude-dir migrations
+1796025439.924787457	L3	0	4243	4243	gx show server/src/services/auth.service.ts:575-675 + show server/src/utils/access.ts:436-445
+1796025442.332010240	L3	0	1835	1835	gx search "validateApiKey|validateSession\(|x-api-key" server/src/services/auth.service.ts + show server/src/repositories/access.repository.ts:187-202

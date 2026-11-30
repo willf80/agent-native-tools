@@ -1,0 +1,303 @@
+[
+  {
+    "id": "L1",
+    "family": "localisation",
+    "question_fr": "Le plugin de l'ordonnanceur qui vérifie qu'un nœud dispose d'assez de ressources libres pour un Pod peut noter les nœuds de plusieurs façons, et la page de concept sur le « bin packing » des ressources ne décrit que les stratégies qui tassent les Pods. Où la documentation indique-t-elle quelle stratégie de notation ce plugin applique quand rien n'est configuré, quelles ressources et quels poids il prend alors en compte, et quelle plage de poids est autorisée ? La même stratégie par défaut s'applique-t-elle quand le plugin note un placement pour un PodGroup ?",
+    "question_en": "The scheduler plugin that checks whether a node has enough free resources for a Pod can score nodes in several ways, and the concept page on resource bin packing only describes the strategies that pack Pods tightly. Where does the documentation state which scoring strategy this plugin applies when nothing is configured, which resources and weights it then takes into account, and what range of weights is allowed? Does the same default strategy apply when the plugin scores a placement for a PodGroup?",
+    "reference_answer": "The plugin is NodeResourcesFit. The bin packing concept page (content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md:17-18) only presents MostAllocated and RequestedToCapacityRatio and, for the defaults, sends the reader to the API documentation of NodeResourcesFitArgs (lines 55-56); it does not state the default itself. The default is stated in two reference pages. (1) content/en/docs/reference/scheduling/config.md:148-151, in the list of scheduling plugins: the score of NodeResourcesFit can use one of three strategies, `LeastAllocated` (default), `MostAllocated` and `RequestedToCapacityRatio`. (2) content/en/docs/reference/config-api/kube-scheduler-config.v1.md:557-562, type NodeResourcesFitArgs, field `scoringStrategy`: \"The default strategy is LeastAllocated with an equal \"cpu\" and \"memory\" weight.\" The resources and weights are detailed in the same file at lines 1318-1325 (type ScoringStrategy, field `resources`): the default resource set includes \"cpu\" and \"memory\" with an equal weight, allowed weights go from 1 to 100, and a weight defaults to 1 if it is not specified or is explicitly set to 0. For PodGroup scheduling the default is different: content/en/docs/reference/scheduling/config.md:152-153 says the plugin then calculates the resource utilization of the whole evaluated placement and the score uses the `MostAllocated` strategy. Look-alike that is not the answer: NodeResourcesBalancedAllocationArgs.resources in the same config API file (lines 514-518) also defaults to cpu and memory but belongs to another plugin.",
+    "key_points": [
+      "content/en/docs/reference/scheduling/config.md:148-151 (list of scheduling plugins, entry `NodeResourcesFit`) says the score can use one of three strategies and marks `LeastAllocated` as the default (the other two being `MostAllocated` and `RequestedToCapacityRatio`).",
+      "content/en/docs/reference/config-api/kube-scheduler-config.v1.md:557-562 (type `NodeResourcesFitArgs`, field `scoringStrategy`) states that the default strategy is LeastAllocated with an equal \"cpu\" and \"memory\" weight.",
+      "content/en/docs/reference/config-api/kube-scheduler-config.v1.md:1318-1325 (type `ScoringStrategy`, field `resources`) states that allowed weights go from 1 to 100 and that a weight defaults to 1 when unspecified or explicitly set to 0 (default resource set: cpu and memory, equal weight).",
+      "The default does not carry over to PodGroup scheduling: content/en/docs/reference/scheduling/config.md:152-153 says that for PodGroup scheduling the score uses the `MostAllocated` strategy."
+    ],
+    "evidence": [
+      "content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md:17-18",
+      "content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md:55-56",
+      "content/en/docs/reference/scheduling/config.md:148-154",
+      "content/en/docs/reference/config-api/kube-scheduler-config.v1.md:557-562",
+      "content/en/docs/reference/config-api/kube-scheduler-config.v1.md:1318-1325",
+      "content/en/docs/reference/config-api/kube-scheduler-config.v1.md:514-518"
+    ]
+  },
+  {
+    "id": "L2",
+    "family": "localisation",
+    "question_fr": "Quelqu'un maintient encore à la main des objets Endpoints pour un Service sans sélecteur et compte sur le plan de contrôle pour les recopier en EndpointSlices. Où la documentation indique-t-elle combien d'adresses par sous-ensemble (subset) sont recopiées au maximum ? Quelle option de quel composant du plan de contrôle fixe cette limite : quelle valeur par défaut l'en-tête de l'option donne-t-il, et que dit la phrase de description de cette même option ? Enfin, comment exclure un objet Endpoints donné de cette recopie, et où est-ce documenté ?",
+    "question_en": "Someone still maintains Endpoints objects by hand for a Service that has no selector and relies on the control plane copying them into EndpointSlices. Where does the documentation state how many addresses per subset are copied at most? Which option of which control-plane component sets that limit: what default does the option's heading give, and what does the description sentence of that same option say? Finally, how can a single Endpoints object be excluded from this copying, and where is that documented?",
+    "reference_answer": "The behaviour is called EndpointSlice mirroring and is described in content/en/docs/concepts/services-networking/endpoint-slices.md:205-234 (marked deprecated since v1.33 at line 207). Lines 233-234 state: \"A maximum of 1000 addresses per subset will be mirrored to EndpointSlices.\" The limit is set by the kube-controller-manager option `--mirroring-max-endpoints-per-subset`, documented in content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:756, whose heading reads `--mirroring-max-endpoints-per-subset int32 Default: 1000`. The description of that same option at line 759 says it is the maximum number of endpoints added to an EndpointSlice by the endpointslice-mirroring-controller and ends with \"Defaults to 100.\" - so the heading (1000) and the description (100) disagree; the concept page agrees with 1000. The corresponding configuration field is `MirroringMaxEndpointsPerSubset` of EndpointSliceMirroringControllerConfiguration (content/en/docs/reference/config-api/kube-controller-manager-config.v1alpha1.md:1368-1373), which states no default. A single Endpoints object is excluded by putting the label `endpointslice.kubernetes.io/skip-mirror` set to \"true\" on it: endpoint-slices.md:224-225 (first item of the list of cases in which the control plane does not mirror; the others are a `control-plane.alpha.kubernetes.io/leader` annotation, a missing Service, or a Service with a non-nil selector, lines 226-229) and the label's own entry in content/en/docs/reference/labels-annotations-taints/_index.md:1551-1560. Look-alike: `--max-endpoints-per-slice` (kube-controller-manager.md:721, Default: 100; endpoint-slices.md:62-66) limits the size of the EndpointSlices the control plane creates for Services with selectors; it is not the mirroring limit.",
+    "key_points": [
+      "content/en/docs/concepts/services-networking/endpoint-slices.md, section 'EndpointSlice mirroring' (lines 205-234), states at lines 233-234 that a maximum of 1000 addresses per subset is mirrored to EndpointSlices.",
+      "The limit is the kube-controller-manager option `--mirroring-max-endpoints-per-subset`, in content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:756, whose heading gives `Default: 1000`.",
+      "The description sentence of that same option (content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:759) ends with 'Defaults to 100.', which contradicts the 1000 of its heading.",
+      "A single Endpoints object is excluded with the label `endpointslice.kubernetes.io/skip-mirror` set to \"true\": stated in endpoint-slices.md:224-225 and in the label's entry in content/en/docs/reference/labels-annotations-taints/_index.md:1551-1560."
+    ],
+    "evidence": [
+      "content/en/docs/concepts/services-networking/endpoint-slices.md:205-234",
+      "content/en/docs/concepts/services-networking/endpoint-slices.md:62-66",
+      "content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:756",
+      "content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:759",
+      "content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:721",
+      "content/en/docs/reference/config-api/kube-controller-manager-config.v1alpha1.md:1368-1373",
+      "content/en/docs/reference/labels-annotations-taints/_index.md:1551-1560"
+    ]
+  },
+  {
+    "id": "L3",
+    "family": "localisation",
+    "question_fr": "Les kubelets récents demandent au runtime de conteneurs quel pilote de cgroup utiliser et ne se rabattent sur leur propre réglage que si le runtime est trop ancien pour répondre. Où la documentation décrit-elle ce repli et annonce-t-elle sa disparition, et où dit-elle à un administrateur comment repérer les nœuds qui en dépendent encore ? Donnez le nom de la métrique, le fichier qui la nomme, et ce que la référence des métriques consigne à son sujet (ce qu'elle mesure, type, niveau de stabilité, label, composant qui l'expose).",
+    "question_en": "Recent kubelets ask the container runtime which cgroup driver to use and only fall back to their own setting when the runtime is too old to answer. Where does the documentation describe this fallback and announce that it will go away, and where does it tell an administrator how to find the nodes that still depend on it? Give the name of the metric, the file that names it, and what the metrics reference records about it (what it measures, type, stability level, label, exposing component).",
+    "reference_answer": "The fallback is described in content/en/docs/setup/production-environment/container-runtimes.md:145-157: Kubernetes expects a runtime that supports the `RuntimeConfig` CRI RPC, in which case the kubelet detects the cgroup driver from the runtime; older runtimes (specifically containerd 1.y and below) do not support it, so the kubelet falls back to the value of its own `--cgroup-driver` flag (lines 151-154); \"In a future release of Kubernetes, this fallback behavior will be dropped\" (lines 156-157). That page names no metric. The metric is named only in the feature gate entry content/en/docs/reference/command-line-tools-reference/feature-gates/KubeletCgroupDriverFromCRI.md:22-36: when the CRI supports RuntimeConfig the kubelet ignores the `cgroupDriver` setting (or the deprecated `--cgroup-driver` argument), otherwise it uses the legacy mechanism, which the kubelet will stop falling back to in a future release; \"Admins can use the metric `kubelet_cri_losing_support` to see if there are any nodes in their cluster that rely on the legacy behavior\" (lines 34-36). The gate itself is stable and locked from 1.34 (lines 17-20). The metric is defined in content/en/docs/reference/instrumentation/metrics.md:2478-2483: name `kubelet_cri_losing_support`, help \"the Kubernetes version that the currently running CRI implementation will lose support on if not upgraded.\", Stability Level ALPHA, Type Gauge, label `version`, component kubelet (/metrics). The string `kubelet_cri_losing_support` occurs only in those two files.",
+    "key_points": [
+      "content/en/docs/setup/production-environment/container-runtimes.md:145-157 describes the mechanism: the kubelet detects the cgroup driver through the `RuntimeConfig` CRI RPC, falls back to its own `--cgroup-driver` value with older runtimes (containerd 1.y and below), and this fallback will be dropped in a future release.",
+      "The metric is `kubelet_cri_losing_support`; it is named in the feature gate entry content/en/docs/reference/command-line-tools-reference/feature-gates/KubeletCgroupDriverFromCRI.md:34-36 (not on the container runtimes page).",
+      "content/en/docs/reference/instrumentation/metrics.md:2478-2483 records it as a Gauge with Stability Level ALPHA, a `version` label, exposed by the kubelet (/metrics).",
+      "Its help text in metrics.md:2479 says it is the Kubernetes version that the currently running CRI implementation will lose support on if not upgraded."
+    ],
+    "evidence": [
+      "content/en/docs/setup/production-environment/container-runtimes.md:145-157",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/KubeletCgroupDriverFromCRI.md:17-36",
+      "content/en/docs/reference/instrumentation/metrics.md:2478-2483"
+    ]
+  },
+  {
+    "id": "I1",
+    "family": "impact",
+    "question_fr": "Le glossaire contient une entrée pour les évictions demandées via l'API de Kubernetes (par opposition à celles que le kubelet déclenche sous pression de ressources). Supposons qu'un mainteneur renomme cette entrée : son fichier dans le répertoire du glossaire et l'identifiant de son en-tête (front matter). Listez toutes les lignes de la documentation qui font appel à cette entrée par son identifiant au moyen d'un shortcode de glossaire (fichier et ligne, avec le total), et indiquez quelles lignes contiennent la même chaîne mais ne doivent pas changer parce que ce sont des liens vers la page de concept du même nom et non des références à l'entrée du glossaire. Quels autres identifiants de glossaire liés à l'éviction sont des faux amis à ne pas toucher ?",
+    "question_en": "The glossary has an entry for evictions that are requested through the Kubernetes API (as opposed to the ones the kubelet performs under resource pressure). Suppose a maintainer renames that entry: its file in the glossary directory and the identifier in its front matter. List every line of the docs that pulls in this entry by its identifier through a glossary shortcode (file and line, with the total), and say which lines contain the same string but must not change because they are links to the concept page of the same name, not references to the glossary entry. Which other eviction-related glossary identifiers are look-alikes that must be left alone?",
+    "reference_answer": "The entry is content/en/docs/reference/glossary/api-eviction.md, whose front matter has `id: api-eviction` at line 3 (title \"API-initiated eviction\"). Search used: every line under content/en/docs containing the string `api-eviction` (17 lines), each read and classified; a second pass over all glossary shortcodes, including multi-line ones, found no further reference. Lines that must change with the identifier - 5 shortcode references in 5 files: four `glossary_tooltip` with `term_id=\"api-eviction\"` at content/en/docs/tasks/job/pod-failure-policy.md:22, content/en/docs/concepts/workloads/controllers/job.md:624, content/en/docs/concepts/workloads/pods/pod-condition.md:150 and content/en/docs/concepts/workloads/pods/disruptions.md:251, and one `glossary_definition term_id=\"api-eviction\" length=\"short\"` at content/en/docs/concepts/scheduling-eviction/api-eviction.md:7. With the entry's own line 3 that makes 6 lines (plus the file name). Lines that contain `api-eviction` but must not change, because they are the URL /docs/concepts/scheduling-eviction/api-eviction/ of the concept page - 11 lines: content/en/docs/tasks/administer-cluster/safely-drain-node.md:134; content/en/docs/concepts/scheduling-eviction/_index.md:40; content/en/docs/concepts/scheduling-eviction/pod-priority-preemption.md:497; content/en/docs/concepts/architecture/nodes.md:222; content/en/docs/concepts/scheduling-eviction/node-pressure-eviction.md:20 and :561; content/en/docs/reference/glossary/eviction.md:17; content/en/docs/reference/glossary/node-pressure-eviction.md:24; content/en/docs/reference/using-api/api-concepts.md:52; and, inside the entry itself, reference/glossary/api-eviction.md:4 (`full_link`) and :26. The concept page file concepts/scheduling-eviction/api-eviction.md keeps its name too. Look-alike identifiers that are different glossary entries: `term_id=\"eviction\"` (content/en/docs/concepts/workloads/pods/pod-lifecycle.md:70, content/en/docs/concepts/configuration/manage-resources-containers.md:319) and `term_id=\"node-pressure-eviction\"` (content/en/docs/concepts/workloads/pods/disruptions.md:257, content/en/docs/concepts/workloads/pods/pod-condition.md:156, content/en/docs/concepts/scheduling-eviction/node-pressure-eviction.md:7).",
+    "key_points": [
+      "The entry is content/en/docs/reference/glossary/api-eviction.md and its identifier is `api-eviction`, set by `id: api-eviction` at line 3 of that file.",
+      "Exactly 5 shortcode references use that identifier: four `glossary_tooltip` at tasks/job/pod-failure-policy.md:22, concepts/workloads/controllers/job.md:624, concepts/workloads/pods/pod-condition.md:150 and concepts/workloads/pods/disruptions.md:251.",
+      "The fifth reference is a `glossary_definition` (not a tooltip) at concepts/scheduling-eviction/api-eviction.md:7.",
+      "Not to change: the 11 lines where `api-eviction` is part of the URL /docs/concepts/scheduling-eviction/api-eviction/ of the concept page (tasks/administer-cluster/safely-drain-node.md:134, concepts/scheduling-eviction/_index.md:40, concepts/scheduling-eviction/pod-priority-preemption.md:497, concepts/architecture/nodes.md:222, concepts/scheduling-eviction/node-pressure-eviction.md:20 and :561, reference/glossary/eviction.md:17, reference/glossary/node-pressure-eviction.md:24, reference/using-api/api-concepts.md:52), including the entry's own `full_link` at reference/glossary/api-eviction.md:4 and its line 26.",
+      "Look-alike identifiers that are other glossary entries and must be left alone: `eviction` (concepts/workloads/pods/pod-lifecycle.md:70, concepts/configuration/manage-resources-containers.md:319) and `node-pressure-eviction` (concepts/workloads/pods/disruptions.md:257, concepts/workloads/pods/pod-condition.md:156, concepts/scheduling-eviction/node-pressure-eviction.md:7)."
+    ],
+    "evidence": [
+      "content/en/docs/reference/glossary/api-eviction.md:3",
+      "content/en/docs/reference/glossary/api-eviction.md:4",
+      "content/en/docs/reference/glossary/api-eviction.md:26",
+      "content/en/docs/tasks/job/pod-failure-policy.md:22",
+      "content/en/docs/concepts/workloads/controllers/job.md:624",
+      "content/en/docs/concepts/workloads/pods/pod-condition.md:150",
+      "content/en/docs/concepts/workloads/pods/disruptions.md:251",
+      "content/en/docs/concepts/scheduling-eviction/api-eviction.md:7",
+      "content/en/docs/tasks/administer-cluster/safely-drain-node.md:134",
+      "content/en/docs/concepts/scheduling-eviction/_index.md:40",
+      "content/en/docs/concepts/scheduling-eviction/pod-priority-preemption.md:497",
+      "content/en/docs/concepts/architecture/nodes.md:222",
+      "content/en/docs/concepts/scheduling-eviction/node-pressure-eviction.md:20",
+      "content/en/docs/concepts/scheduling-eviction/node-pressure-eviction.md:561",
+      "content/en/docs/reference/glossary/eviction.md:17",
+      "content/en/docs/reference/glossary/node-pressure-eviction.md:24",
+      "content/en/docs/reference/using-api/api-concepts.md:52",
+      "content/en/docs/concepts/workloads/pods/pod-lifecycle.md:70",
+      "content/en/docs/concepts/configuration/manage-resources-containers.md:319",
+      "content/en/docs/concepts/workloads/pods/disruptions.md:257",
+      "content/en/docs/concepts/workloads/pods/pod-condition.md:156",
+      "content/en/docs/concepts/scheduling-eviction/node-pressure-eviction.md:7"
+    ]
+  },
+  {
+    "id": "I2",
+    "family": "impact",
+    "question_fr": "Sous Linux, la capacité du kubelet à retarder l'arrêt du système pour terminer proprement les Pods du nœud est contrôlée par une feature gate. Si cette gate était renommée, quelles lignes de la documentation nomment exactement cette gate (fichier et ligne, avec le nombre total de lignes et de fichiers), y compris dans les pages de référence générées des composants ? Quels identifiants au nom voisin ne doivent pas être touchés, et où apparaissent-ils ?",
+    "question_en": "On Linux, the kubelet's ability to delay a system shutdown so that the Pods on the node are terminated gracefully is controlled by a feature gate. If that gate were renamed, which lines of the docs name exactly that gate (file and line, with the total number of lines and of files), including the generated reference pages of the components? Which similarly named identifiers must be left alone, and where do they appear?",
+    "reference_answer": "The gate is `GracefulNodeShutdown`. Search used: case-sensitive search under content/en/docs for `GracefulNodeShutdown` with no letter immediately before or after it; it matches 12 lines in 11 files, each of which was read. (1) content/en/docs/reference/command-line-tools-reference/feature-gates/GracefulNodeShutdown.md:2 (`title: GracefulNodeShutdown`; the file itself would be renamed; stages alpha 1.20, beta from 1.21). (2) content/en/docs/concepts/cluster-administration/node-shutdown.md:45 (`feature-state feature_gate_name=\"GracefulNodeShutdown\"`) and (3) :47 (prose). (4) content/en/docs/reference/node/kubelet-files.md:159 (feature-state shortcode). (5) content/en/docs/tasks/administer-cluster/configure-feature-gates.md:240 (example of a kubelet-focused gate). (6) content/en/docs/reference/command-line-tools-reference/feature-gates/index.md:35 (`kubelet --feature-gates=GracefulNodeShutdown=true`). (7) content/en/docs/reference/config-api/kubelet-config.v1beta1.md:1661 (\"Requires the GracefulNodeShutdown feature gate to be enabled\", in the description of shutdownGracePeriodByPodPriority). (8-12) the single long line that describes the `--feature-gates` option in each of the five generated component pages, where the gate is listed as `GracefulNodeShutdown=true|false (BETA - default=true)`: content/en/docs/reference/command-line-tools-reference/kubelet.md:378, content/en/docs/reference/command-line-tools-reference/kube-apiserver.md:685, content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:528, content/en/docs/reference/command-line-tools-reference/kube-scheduler.md:178 and content/en/docs/reference/command-line-tools-reference/kube-proxy.md:170. Look-alikes that must not change: the gate `GracefulNodeShutdownBasedOnPodPriority` (node-shutdown.md:157 and :236, its own file content/en/docs/reference/command-line-tools-reference/feature-gates/GracefulNodeShutdownBasedOnPodPriority.md:2, and an entry in the same five --feature-gates lines); the gate `WindowsGracefulNodeShutdown` (node-shutdown.md:59 and :61, content/en/docs/reference/command-line-tools-reference/feature-gates/WindowsGracefulNodeShutdown.md:2, and the same five lines); and the node condition `GracefulNodeShutdownInProgress` (content/en/docs/reference/node/node-lifecycle-conditions.md:19). Prose such as \"graceful node shutdown\" and the link anchor #graceful-node-shutdown are not the gate name either.",
+    "key_points": [
+      "The gate is `GracefulNodeShutdown`, whose own entry is content/en/docs/reference/command-line-tools-reference/feature-gates/GracefulNodeShutdown.md (title at line 2; the file name changes too).",
+      "The exact name appears on 12 lines in 11 files.",
+      "Seven of these lines are outside the five generated component pages: reference/command-line-tools-reference/feature-gates/GracefulNodeShutdown.md:2, concepts/cluster-administration/node-shutdown.md:45 and :47, reference/node/kubelet-files.md:159, tasks/administer-cluster/configure-feature-gates.md:240, reference/command-line-tools-reference/feature-gates/index.md:35 and reference/config-api/kubelet-config.v1beta1.md:1661.",
+      "The other five are the `--feature-gates` option line of each generated component page: kubelet.md:378, kube-apiserver.md:685, kube-controller-manager.md:528, kube-scheduler.md:178 and kube-proxy.md:170 (all under reference/command-line-tools-reference/).",
+      "Look-alikes not counted: the gates `GracefulNodeShutdownBasedOnPodPriority` (node-shutdown.md:157, :236 and its own gate file) and `WindowsGracefulNodeShutdown` (node-shutdown.md:59, :61 and its own gate file), which also sit in the same five --feature-gates lines, and the node condition `GracefulNodeShutdownInProgress` (reference/node/node-lifecycle-conditions.md:19)."
+    ],
+    "evidence": [
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/GracefulNodeShutdown.md:2",
+      "content/en/docs/concepts/cluster-administration/node-shutdown.md:45",
+      "content/en/docs/concepts/cluster-administration/node-shutdown.md:47",
+      "content/en/docs/reference/node/kubelet-files.md:159",
+      "content/en/docs/tasks/administer-cluster/configure-feature-gates.md:240",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/index.md:35",
+      "content/en/docs/reference/config-api/kubelet-config.v1beta1.md:1661",
+      "content/en/docs/reference/command-line-tools-reference/kubelet.md:378",
+      "content/en/docs/reference/command-line-tools-reference/kube-apiserver.md:685",
+      "content/en/docs/reference/command-line-tools-reference/kube-controller-manager.md:528",
+      "content/en/docs/reference/command-line-tools-reference/kube-scheduler.md:178",
+      "content/en/docs/reference/command-line-tools-reference/kube-proxy.md:170",
+      "content/en/docs/concepts/cluster-administration/node-shutdown.md:59",
+      "content/en/docs/concepts/cluster-administration/node-shutdown.md:61",
+      "content/en/docs/concepts/cluster-administration/node-shutdown.md:157",
+      "content/en/docs/concepts/cluster-administration/node-shutdown.md:236",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/GracefulNodeShutdownBasedOnPodPriority.md:2",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/WindowsGracefulNodeShutdown.md:2",
+      "content/en/docs/reference/node/node-lifecycle-conditions.md:19"
+    ]
+  },
+  {
+    "id": "I3",
+    "family": "impact",
+    "question_fr": "kube-proxy fait tourner un serveur de contrôle de santé (health check) que les répartiteurs de charge du cloud interrogent. Si le port par défaut de ce serveur changeait, quelles lignes de la documentation indiquent le numéro de port actuel et devraient être modifiées (fichier et ligne, avec le total) ? Quel numéro voisin est le port par défaut d'un autre serveur de kube-proxy et ne doit pas être touché, et où apparaît-il ?",
+    "question_en": "kube-proxy runs a health check server that cloud load balancers probe. If the default port of that server changed, which lines of the docs state the current port number and would have to change (file and line, with the total)? Which neighbouring number is the default port of a different kube-proxy server and must not be touched, and where does it appear?",
+    "reference_answer": "The port is 10256. Search used: the number 10256 as a whole number under content/en/docs; it matches 6 lines in 4 files, each read. (1) content/en/docs/reference/command-line-tools-reference/kube-proxy.md:174, heading of the option `--healthz-bind-address ipport Default: 0.0.0.0:10256`; (2) content/en/docs/reference/command-line-tools-reference/kube-proxy.md:177, its description (\"defaulting to \"0.0.0.0:10256\"\"); (3) content/en/docs/reference/config-api/kube-proxy-config.v1alpha1.md:562 and (4) :563, field `healthzBindAddress` (\"0.0.0.0:10256\" if bindAddress is unset or IPv4, \"[::]:10256\" if IPv6); (5) content/en/docs/reference/networking/ports-and-protocols.md:30, the worker-node table row `TCP Inbound 10256 kube-proxy Self, Load balancers`; (6) content/en/docs/reference/networking/virtual-ips.md:626, load balancer health checks target `${NODE_IP}:10256/healthz`. Look-alike that must not change: 10249, the default port of kube-proxy's metrics server - content/en/docs/reference/command-line-tools-reference/kube-proxy.md:398 and :401 (`--metrics-bind-address`, Default: 127.0.0.1:10249), content/en/docs/reference/config-api/kube-proxy-config.v1alpha1.md:571-572 (`metricsBindAddress`), and content/en/docs/tutorials/services/source-ip.md:82, :95 and :98 (`http://localhost:10249/proxyMode`): 7 lines in 3 files. Also unrelated: the kubelet's healthz port 10248 (content/en/docs/reference/command-line-tools-reference/kubelet.md:403, content/en/docs/reference/config-api/kubelet-config.v1beta1.md:786, content/en/docs/tasks/administer-cluster/kubelet-config-file.md:208).",
+    "key_points": [
+      "The health check port is 10256 and it appears on exactly 6 lines in 4 files.",
+      "Two lines in content/en/docs/reference/command-line-tools-reference/kube-proxy.md: line 174 (heading of `--healthz-bind-address`, Default: 0.0.0.0:10256) and line 177 (its description).",
+      "Two lines in content/en/docs/reference/config-api/kube-proxy-config.v1alpha1.md: lines 562 and 563 (field `healthzBindAddress`, defaults 0.0.0.0:10256 for IPv4/unset and [::]:10256 for IPv6).",
+      "One line each in content/en/docs/reference/networking/ports-and-protocols.md:30 (worker node port table, row kube-proxy) and content/en/docs/reference/networking/virtual-ips.md:626 (`${NODE_IP}:10256/healthz`).",
+      "Look-alike not to change: 10249, the default port of kube-proxy's metrics server (`--metrics-bind-address` / `metricsBindAddress`), at kube-proxy.md:398 and :401, kube-proxy-config.v1alpha1.md:571-572 and tutorials/services/source-ip.md:82, :95, :98."
+    ],
+    "evidence": [
+      "content/en/docs/reference/command-line-tools-reference/kube-proxy.md:174",
+      "content/en/docs/reference/command-line-tools-reference/kube-proxy.md:177",
+      "content/en/docs/reference/config-api/kube-proxy-config.v1alpha1.md:562",
+      "content/en/docs/reference/config-api/kube-proxy-config.v1alpha1.md:563",
+      "content/en/docs/reference/networking/ports-and-protocols.md:30",
+      "content/en/docs/reference/networking/virtual-ips.md:626",
+      "content/en/docs/reference/command-line-tools-reference/kube-proxy.md:398",
+      "content/en/docs/reference/command-line-tools-reference/kube-proxy.md:401",
+      "content/en/docs/reference/config-api/kube-proxy-config.v1alpha1.md:571-572",
+      "content/en/docs/tutorials/services/source-ip.md:82",
+      "content/en/docs/tutorials/services/source-ip.md:95",
+      "content/en/docs/tutorials/services/source-ip.md:98",
+      "content/en/docs/reference/command-line-tools-reference/kubelet.md:403",
+      "content/en/docs/reference/config-api/kubelet-config.v1beta1.md:786",
+      "content/en/docs/tasks/administer-cluster/kubelet-config-file.md:208"
+    ]
+  },
+  {
+    "id": "T1",
+    "family": "tracing",
+    "question_fr": "La page de tâche sur les contextes de sécurité des Pods décrit un champ de niveau Pod qui permet à un Pod de refuser que les labels SELinux soient appliqués à ses volumes par des options de montage. Ce paragraphe porte un bandeau d'état de fonctionnalité alimenté par une feature gate. Suivez les références : (1) quelle gate le shortcode nomme-t-il ; (2) dans quel fichier le cycle de vie de cette gate est-il consigné et à partir de quelle version est-elle stable ; (3) quelle autre gate l'entrée de référence de cette gate exige-t-elle, et à partir de quelle version celle-ci est-elle stable ; (4) quelle troisième gate, d'après sa propre entrée, étend la deuxième à tous les volumes, et à partir de quelle version est-elle stable et activée par défaut ?",
+    "question_en": "The task page on Pod security contexts describes a Pod-level field that lets a Pod opt out of having SELinux labels applied to its volumes through mount options. That paragraph carries a feature-state banner fed from a feature gate. Follow the references: (1) which gate does the shortcode name; (2) in which file is that gate's lifecycle recorded and from which version is it stable; (3) which other gate does that gate's own reference entry require, and from which version is that one stable; (4) which third gate, according to its own entry, widens the second one to all volumes, and from which version is it stable and enabled by default?",
+    "reference_answer": "Step 1: content/en/docs/tasks/configure-pod-container/security-context.md:729 has `{{< feature-state feature_gate_name=\"SELinuxChangePolicy\" >}}` in front of the paragraph (lines 730-737) about setting `spec.securityContext.seLinuxChangePolicy` to `Recursive`. Step 2: the shortcode's gate name resolves to the gate's entry content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxChangePolicy.md, whose `stages` front matter (lines 8-19) records alpha (default false) in 1.32, beta (default true) from 1.33 to 1.35 and stable (default true) from 1.36. Step 3: the body of that entry says (lines 27-28) that enabling `SELinuxChangePolicy` requires the feature gate `SELinuxMountReadWriteOncePod` to be enabled. content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxMountReadWriteOncePod.md:8-23 records alpha 1.25-1.26, beta with default false in 1.27, beta with default true 1.28-1.35 and stable from 1.36; its description (lines 25-27) says the initial implementation focused on ReadWriteOncePod volumes. Step 4: content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxMount.md:25-26 says it \"widens the performance improvements behind the `SELinuxMountReadWriteOncePod` feature gate by extending the implementation to all volumes\"; its stages (lines 8-19) are alpha 1.30-1.32, beta with default false 1.33-1.36, and stable with default true from 1.37. This agrees with the summary on the task page itself (security-context.md:769-775: GA since 1.36, 1.36 and 1.37). Look-alike: content/en/docs/reference/command-line-tools-reference/feature-gates/NewVolumeManagerReconstruction.md:29-30 also mentions `SELinuxMountReadWriteOncePod` but is a removed gate about volume reconstruction, not the one that widens it.",
+    "key_points": [
+      "content/en/docs/tasks/configure-pod-container/security-context.md:729: the feature-state shortcode in front of the paragraph on `spec.securityContext.seLinuxChangePolicy` names the gate `SELinuxChangePolicy`.",
+      "Its lifecycle is recorded in content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxChangePolicy.md (stages, lines 8-19): alpha 1.32, beta 1.33-1.35, stable from 1.36.",
+      "That entry (SELinuxChangePolicy.md:27-28) requires the gate `SELinuxMountReadWriteOncePod`, which content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxMountReadWriteOncePod.md (lines 21-23) records as stable from 1.36.",
+      "The third gate is `SELinuxMount`: content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxMount.md:25-26 says it widens the improvements behind `SELinuxMountReadWriteOncePod` to all volumes.",
+      "SELinuxMount.md stages (lines 13-19): beta with default false from 1.33 to 1.36, stable with default true from 1.37."
+    ],
+    "evidence": [
+      "content/en/docs/tasks/configure-pod-container/security-context.md:729-737",
+      "content/en/docs/tasks/configure-pod-container/security-context.md:769-775",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxChangePolicy.md:8-28",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxMountReadWriteOncePod.md:8-27",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/SELinuxMount.md:8-26",
+      "content/en/docs/reference/command-line-tools-reference/feature-gates/NewVolumeManagerReconstruction.md:29-30"
+    ]
+  },
+  {
+    "id": "T2",
+    "family": "tracing",
+    "question_fr": "La page sur l'observabilité de l'allocation dynamique de ressources (DRA), dans sa partie sur l'état que les pilotes rapportent pour chaque périphérique alloué, renvoie le lecteur à la référence de l'API pour le détail de ce champ d'état. Suivez ce renvoi jusqu'au bout : vers quel fichier et quelle section le shortcode pointe-t-il ; quel est le type du champ et dans quelle section ce type est-il défini ; puis, en suivant le sous-champ de ce type consacré aux informations réseau, quelles limites de longueur la référence donne-t-elle pour le nom d'interface et pour l'adresse matérielle ? Combien de conditions l'état d'un périphérique peut-il contenir au plus ?",
+    "question_en": "The page on observability for Dynamic Resource Allocation, in its part about the status that drivers report for each allocated device, sends the reader to the API reference for the details of that status field. Follow that reference to the end: which file and section does the shortcode point to; what is the type of the field and in which section is that type defined; then, following that type's sub-field for network information, which length limits does the reference give for the interface name and for the hardware address? How many conditions may the status of one device contain at most?",
+    "reference_answer": "Step 1: content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability.md:108-109 (section \"ResourceClaim device status\", heading at line 37) says: for details about the `status.devices` field, see the `{{< api-reference page=\"resource/resource-claim-v1\" anchor=\"ResourceClaimStatus\" text=\"ResourceClaim\" >}}` API reference. The `page` parameter is the suffix of the URL of the API reference page (content/en/docs/contribute/style/hugo-shortcodes/index.md:138), so it points to content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md, section `## ResourceClaimStatus {#ResourceClaimStatus}` at line 79. Step 2: in that section the field `devices` (lines 92-94) has type \"AllocatedDeviceStatus array\", linked with `ref \"#AllocatedDeviceStatus\"` to the section `## AllocatedDeviceStatus` of the same file at line 133. Step 3: AllocatedDeviceStatus has a `conditions` field (lines 145-146, type Condition array, linked to ../definitions/condition-v1-meta#Condition) which \"Must not contain more than 8 entries\", and a `networkData` field (lines 161-162) of type NetworkDeviceData, linked with `ref \"#NetworkDeviceData\"`. Step 4: section `## NetworkDeviceData` at line 563 of the same file: `hardwareAddress` \"Must not be longer than 128 bytes\" (lines 573-574), `interfaceName` \"Must not be longer than 256 bytes\" (lines 577-578); `ips` are in CIDR notation (lines 581-582). AllocatedDeviceStatus and NetworkDeviceData are defined nowhere else in the docs.",
+    "key_points": [
+      "content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability.md:108-109 uses the `api-reference` shortcode with page=\"resource/resource-claim-v1\" and anchor=\"ResourceClaimStatus\", i.e. the section ResourceClaimStatus (line 79) of content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md.",
+      "In that section the field `devices` (resource-claim-v1.md:93) has type AllocatedDeviceStatus array, defined in the section AllocatedDeviceStatus of the same file (line 133).",
+      "AllocatedDeviceStatus.conditions must not contain more than 8 entries (resource-claim-v1.md:146).",
+      "The network sub-field is `networkData` (resource-claim-v1.md:161), of type NetworkDeviceData, defined at line 563 of the same file.",
+      "NetworkDeviceData: `interfaceName` must not be longer than 256 bytes (line 578) and `hardwareAddress` must not be longer than 128 bytes (line 574)."
+    ],
+    "evidence": [
+      "content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability.md:37",
+      "content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability.md:108-109",
+      "content/en/docs/contribute/style/hugo-shortcodes/index.md:138",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:79",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:92-94",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:133",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:145-146",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:161-162",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:563",
+      "content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:573-578"
+    ]
+  },
+  {
+    "id": "T3",
+    "family": "tracing",
+    "question_fr": "Sur la page d'installation de kubectl pour macOS, les instructions Bash pour l'autocomplétion du shell ne figurent pas dans le source de la page elle-même. Retracez d'où elles viennent : quelle ligne de la page les insère et depuis quel fichier, et que dit ce fichier sur les versions de Bash et de bash-completion requises ? La page d'installation pour Linux insère-t-elle le même fichier pour Bash ? Quels fragments d'autocomplétion les pages macOS et Linux ont-elles en commun, et qu'insère la page Windows à la place, et par quel moyen ?",
+    "question_en": "On the page for installing kubectl on macOS, the Bash instructions for shell autocompletion are not in the page's own source. Trace where they come from: which line of the page pulls them in and from which file, and what does that file say about the required versions of Bash and bash-completion? Does the Linux install page pull in the same file for Bash? Which autocompletion fragments do the macOS and Linux pages share, and what does the Windows page pull in instead, and by what means?",
+    "reference_answer": "Step 1: content/en/docs/tasks/tools/install-kubectl-macos.md:186-190 holds a `tabs` block named kubectl_autocompletion; line 187 is `{{< tab name=\"Bash\" include=\"included/optional-kubectl-configs-bash-mac.md\" />}}`, so the Bash text comes from content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md (a headless fragment: `headless: true`, `_build: render: never`, lines 4-8). Step 2: that fragment's warning (lines 19-28) says there are two versions of bash-completion, v1 for Bash 3.2 (the default on macOS) and v2 for Bash 4.1+; the kubectl completion script does not work correctly with bash-completion v1 and Bash 3.2 and requires bash-completion v2 and Bash 4.1+, so on macOS you have to install and use Bash 4.1+ (an \"Upgrade Bash\" section with `brew install bash` follows at lines 30-50). Step 3: the Linux page does not use that file: content/en/docs/tasks/tools/install-kubectl-linux.md:307 includes `included/optional-kubectl-configs-bash-linux.md`, which only says the script depends on bash-completion being installed (lines 16-19) and states no Bash version requirement. Step 4: the two pages share the Fish and Zsh fragments: `included/optional-kubectl-configs-fish.md` (macOS line 188, Linux line 308) and `included/optional-kubectl-configs-zsh.md` (macOS line 189, Linux line 309). Step 5: the Windows page has no tabs for this: content/en/docs/tasks/tools/install-kubectl-windows.md:164 uses the plain shortcode `{{< include \"included/optional-kubectl-configs-pwsh.md\" >}}`, i.e. the PowerShell fragment only (line 162: \"procedures to set up autocompletion for PowerShell\"). No page other than these three references the optional-kubectl-configs fragments.",
+    "key_points": [
+      "content/en/docs/tasks/tools/install-kubectl-macos.md:187 is a `tab` named Bash with include=\"included/optional-kubectl-configs-bash-mac.md\", i.e. the file content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md.",
+      "That fragment (warning, lines 19-28) says kubectl completion requires bash-completion v2 and Bash 4.1+, and does not work with bash-completion v1 and Bash 3.2, the default Bash on macOS.",
+      "The Linux page pulls in a different file: content/en/docs/tasks/tools/install-kubectl-linux.md:307 includes included/optional-kubectl-configs-bash-linux.md, which states no Bash version requirement.",
+      "Shared by both pages: the Fish and Zsh fragments included/optional-kubectl-configs-fish.md and included/optional-kubectl-configs-zsh.md (macOS lines 188-189, Linux lines 308-309).",
+      "The Windows page (content/en/docs/tasks/tools/install-kubectl-windows.md:164) pulls in only included/optional-kubectl-configs-pwsh.md (PowerShell), with a plain `include` shortcode rather than tabs."
+    ],
+    "evidence": [
+      "content/en/docs/tasks/tools/install-kubectl-macos.md:186-190",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md:4-8",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md:19-28",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md:30-50",
+      "content/en/docs/tasks/tools/install-kubectl-linux.md:306-310",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-linux.md:16-19",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-fish.md:11-23",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-zsh.md:11-21",
+      "content/en/docs/tasks/tools/install-kubectl-windows.md:162-164",
+      "content/en/docs/tasks/tools/included/optional-kubectl-configs-pwsh.md:11-27"
+    ]
+  },
+  {
+    "id": "A1",
+    "family": "absence",
+    "question_fr": "`kubeadm join` exécute une suite de phases, et la référence comporte une page rédigée à la main qui présente chaque sous-commande `kubeadm join phase` dans son propre onglet. Toutes les phases du workflow de join figurent-elles sur cette page ? S'il en manque une, nommez-la, dites où son texte de référence existe malgré tout, et si une page quelconque de la documentation insère ce texte ou mentionne cette phase.",
+    "question_en": "`kubeadm join` runs a sequence of phases, and the reference has a hand-written page that shows each `kubeadm join phase` sub-command in its own tab. Is every phase of the join workflow shown on that page? If one is missing, name it, say where its reference text nevertheless exists, and whether any page of the docs pulls that text in or mentions the phase.",
+    "reference_answer": "No. The join workflow is listed in content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/_index.md:63-77 (\"The \"join [api-server-endpoint]\" command executes the following phases\"): seven top-level phases - preflight, control-plane-prepare, kubelet-start, etcd-join, kubelet-wait-bootstrap, control-plane-join, wait-control-plane. The hand-written page content/en/docs/reference/setup-tools/kubeadm/kubeadm-join-phase.md has, after the generic `kubeadm join phase` tab (lines 14-18), sections with tabs for only six of them: preflight (lines 20-26), control-plane-prepare (28-39), kubelet-start (41-47), etcd-join (49-55), control-plane-join (57-65) and wait-control-plane (67-73). The missing phase is `kubelet-wait-bootstrap` (\"Wait for the kubelet to bootstrap itself\", _index.md:73). Its generated reference text exists as content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/kubeadm_join_phase_kubelet-wait-bootstrap.md (synopsis at lines 16-19: `kubeadm join phase kubelet-wait-bootstrap [flags]`), but no `include` shortcode or `tab include=` anywhere references that file: of the 16 files in generated/kubeadm_join/, 14 are included by kubeadm-join-phase.md, `_index.md` is included by content/en/docs/reference/setup-tools/kubeadm/kubeadm-join.md:13, and this one is included by nothing. What was searched: the strings `kubelet-wait-bootstrap`, `wait-bootstrap` and \"bootstrap itself\" over all of content/en/docs - they occur only in the two generated files (_index.md:73 and kubeadm_join_phase_kubelet-wait-bootstrap.md:16, :19, :56); and every include of a file under generated/ in the kubeadm reference pages was compared with the files on disk. So the only place a reader meets the phase is the phase list embedded in the `kubeadm join` page through kubeadm-join.md:13; no hand-written page mentions it. Not counter-examples: the `kubelet-start` and `wait-control-plane` phases have similar names but are different phases and do have their tabs.",
+    "key_points": [
+      "No: the workflow in content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/_index.md:63-77 lists seven top-level phases, while content/en/docs/reference/setup-tools/kubeadm/kubeadm-join-phase.md has sections/tabs for only six (preflight, control-plane-prepare, kubelet-start, etcd-join, control-plane-join, wait-control-plane).",
+      "The missing phase is `kubelet-wait-bootstrap` (\"Wait for the kubelet to bootstrap itself\", generated/kubeadm_join/_index.md:73).",
+      "Its reference text exists as the generated file content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/kubeadm_join_phase_kubelet-wait-bootstrap.md, but no include shortcode or tab in any page references that file.",
+      "The phase name appears nowhere outside the generated files: the only other occurrence is the phase list in generated/kubeadm_join/_index.md:73, which the `kubeadm join` page embeds through content/en/docs/reference/setup-tools/kubeadm/kubeadm-join.md:13; no hand-written page mentions it."
+    ],
+    "evidence": [
+      "content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/_index.md:63-77",
+      "content/en/docs/reference/setup-tools/kubeadm/kubeadm-join-phase.md:14-73",
+      "content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/kubeadm_join_phase_kubelet-wait-bootstrap.md:16-19",
+      "content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_join/kubeadm_join_phase_kubelet-wait-bootstrap.md:56",
+      "content/en/docs/reference/setup-tools/kubeadm/kubeadm-join.md:13"
+    ]
+  },
+  {
+    "id": "A2",
+    "family": "absence",
+    "question_fr": "La page de référence sur les versions minimales du noyau Linux introduit une liste de sysctls de Pod en affirmant qu'ils font partie de l'ensemble « sûr » (safe). Chaque sysctl de cette liste figure-t-il réellement dans la liste de l'ensemble sûr de la page de tâche sur l'utilisation des sysctls dans un cluster, et parmi les valeurs autorisées du contrôle Sysctls du niveau Baseline des Pod Security Standards ? Nommez celui ou ceux qui n'y figurent pas et dites où ils apparaissent ailleurs dans la documentation.",
+    "question_en": "The reference page on Linux kernel version requirements introduces a list of Pod sysctls by saying they are supported in the \"safe\" set. Is every sysctl of that list actually in the safe-set list of the task page about using sysctls in a cluster, and among the allowed values of the Sysctls control of the Baseline Pod Security Standard? Name any that is not, and say where else in the docs it appears.",
+    "reference_answer": "No, one is not. content/en/docs/reference/node/kernel-version-requirements.md:23-24 says \"The following sysctls have a minimal kernel version requirement, and are supported in the safe set\", followed by 11 entries at lines 29-39: net.ipv4.ip_local_reserved_ports, net.ipv4.tcp_keepalive_time, net.ipv4.tcp_fin_timeout, net.ipv4.tcp_keepalive_intvl, net.ipv4.tcp_keepalive_probes, net.ipv4.tcp_syncookies, net.ipv4.tcp_rmem, net.ipv4.tcp_wmem, net.ipv4.tcp_slow_start_after_idle, net.ipv4.tcp_notsent_lowat and net.ipv4.vs.conn_reuse_mode. The safe set on the task page is the 14-entry list at content/en/docs/tasks/administer-cluster/sysctl-cluster.md:74-87, and the Baseline allowed values are the 14 names at content/en/docs/concepts/security/pod-security-standards.md:317-330 (control \"Sysctls\", lines 307-331; line 316 is \"Undefined/nil\"). Those two lists contain exactly the same 14 names. Ten of the eleven kernel-page entries are in both. The exception is `net.ipv4.vs.conn_reuse_mode` (kernel-version-requirements.md:39, \"used in `ipvs` proxy mode, needs kernel 4.1+\"): it is in neither list. It also appears nowhere else: searching content/en/docs for `conn_reuse_mode` and for `net.ipv4.vs.` returns only that one line. Not counter-examples: `net.ipv4.tcp_syncookies` is worded differently on the kernel page (line 34, \"namespaced since kernel 4.6+\") but is present in both other lists (sysctl-cluster.md:76 and its note at :93; pod-security-standards.md:320); the four names that the other two lists have and the kernel page lacks (kernel.shm_rmid_forced, net.ipv4.ip_local_port_range, net.ipv4.ping_group_range, net.ipv4.ip_unprivileged_port_start) simply have no kernel requirement stated.",
+    "key_points": [
+      "The list in content/en/docs/reference/node/kernel-version-requirements.md:29-39 has 11 sysctls and is introduced (lines 23-24) as supported in the safe set.",
+      "One of them is in neither list: `net.ipv4.vs.conn_reuse_mode` (kernel-version-requirements.md:39) is absent from the safe set at content/en/docs/tasks/administer-cluster/sysctl-cluster.md:74-87 and from the Baseline allowed values at content/en/docs/concepts/security/pod-security-standards.md:317-330.",
+      "The other ten sysctls of the kernel page list are present in both the task page list and the Baseline allowed values.",
+      "`net.ipv4.vs.conn_reuse_mode` appears nowhere else in the docs: its only occurrence is kernel-version-requirements.md:39."
+    ],
+    "evidence": [
+      "content/en/docs/reference/node/kernel-version-requirements.md:23-39",
+      "content/en/docs/tasks/administer-cluster/sysctl-cluster.md:74-87",
+      "content/en/docs/tasks/administer-cluster/sysctl-cluster.md:93",
+      "content/en/docs/concepts/security/pod-security-standards.md:307-331"
+    ]
+  },
+  {
+    "id": "A3",
+    "family": "absence",
+    "question_fr": "De nombreuses pages de la documentation affichent des numéros de version relatifs à la version courante (par exemple la version mineure précédente ou suivante) au moyen d'un shortcode dédié. Le guide du contributeur contient une page sur les shortcodes Hugo propres au site, avec une section sur les chaînes de version. Cette page, ou une autre page de la documentation, décrit-elle ce shortcode de version relative ? Listez les shortcodes de version que cette section décrit effectivement, et dites lesquels ne sont utilisés nulle part dans la documentation en dehors de cette page.",
+    "question_en": "Many pages of the docs print version numbers relative to the current release (for example the previous or the next minor version) by means of a dedicated shortcode. The contributor guide has a page on the site's custom Hugo shortcodes, with a section about version strings. Does that page, or any other page of the docs, describe this relative-version shortcode? List the version shortcodes that the section does describe, and say which of them are used nowhere in the docs outside that page.",
+    "reference_answer": "The relative-version shortcode is `skew` (for example `{{< skew currentVersion >}}`, `prevMinorVersion`, `nextMinorVersion`, `currentVersionAddMinor N`, `latestVersion`, `currentPatchVersion`); it is invoked 315 times in 93 files under content/en/docs. It is not described anywhere. content/en/docs/contribute/style/hugo-shortcodes/index.md does not contain the string \"skew\" at all; its \"Version strings\" section (lines 402-465) describes five shortcodes: `param \"version\"` (heading at line 409), `latest-version` (428), `latest-semver` (438), `version-check` (447) and `latest-release-notes` (456). Elsewhere: seven contributor pages contain `skew`, but only as invocations inside their own text (contribute/localization.md:426-427, :431, :533-534; contribute/new-content/_index.md:111; contribute/new-content/new-features.md:103, :204; contribute/blog/release-comms.md:31; contribute/generate-ref-docs/kubectl.md, contribute-upstream.md and release-generation.md), never an explanation of the shortcode or of its parameters. What was searched: every occurrence of `skew` in content/en/docs; besides the invocations, the remaining matches (58 lines with lowercase `skew` and no invocation, plus `maxSkew`/`Skew` spellings) use the ordinary word (version skew policy, clock or time skew, topology spread skew and its `maxSkew` field, a metric name) and none documents the shortcode. Of the five documented shortcodes, two are used nowhere outside the shortcodes page: `latest-semver` and `latest-release-notes` (each occurs only in content/en/docs/contribute/style/hugo-shortcodes/index.md). `latest-version` is used once elsewhere (content/en/docs/contribute/localization.md:429); `version-check` (95 other files) and `param \"version\"` (61 other files) are widely used.",
+    "key_points": [
+      "The relative-version shortcode is `skew`, and content/en/docs/contribute/style/hugo-shortcodes/index.md never mentions it (the string does not occur in that file; its 'Version strings' section is lines 402-465).",
+      "No other page describes it either: the contributor pages that contain `skew` (for example contribute/localization.md:426-427 and contribute/new-content/new-features.md:103) only invoke it, and the other occurrences of the word in the docs are ordinary English (version skew, clock skew, topology spread skew).",
+      "The 'Version strings' section describes five shortcodes: `param \"version\"` (line 409), `latest-version` (428), `latest-semver` (438), `version-check` (447) and `latest-release-notes` (456).",
+      "`latest-semver` and `latest-release-notes` are used nowhere in the docs outside content/en/docs/contribute/style/hugo-shortcodes/index.md.",
+      "The other three are used elsewhere: `latest-version` once (content/en/docs/contribute/localization.md:429), `version-check` and `param \"version\"` in many pages."
+    ],
+    "evidence": [
+      "content/en/docs/contribute/style/hugo-shortcodes/index.md:402-465",
+      "content/en/docs/contribute/localization.md:426-431",
+      "content/en/docs/contribute/localization.md:533-534",
+      "content/en/docs/contribute/new-content/_index.md:111",
+      "content/en/docs/contribute/new-content/new-features.md:103",
+      "content/en/docs/contribute/new-content/new-features.md:204",
+      "content/en/docs/contribute/blog/release-comms.md:31"
+    ]
+  }
+]

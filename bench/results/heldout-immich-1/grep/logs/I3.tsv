@@ -1,0 +1,4 @@
+1796025354.679755784	I3	0	1890	1890	grep -rniE "partner" --include=*.ts -l server/src | head -50
+1796025356.966988959	I3	0	2271	2271	grep -rnE "getMyPartnerIds|PartnerIds|timelineEnabled" --include=*.ts server/src | grep -v migrations
+1796025359.913793534	I3	0	2983	2983	sed -n 110,145p server/src/utils/asset.util.ts; sed -n 70,80p server/src/services/person.service.ts; sed -n 220,230p server/src/services/person.service.ts; sed -n 8,18p server/src/services/map.service.ts; sed -n 30,42p server/src/services/timeline.service.ts; sed -n 358,368p server/src/services/search.service.ts; grep -rnE "getMyPartnerIds" --include=*.ts --include=*.js --include=*.svelte . -l | grep -v node_modules
+1796025363.011028215	I3	0	753	753	grep -nE "strict" server/tsconfig.json; sed -n 22,30p server/src/services/timeline.service.ts; sed -n 350,358p server/src/services/search.service.ts

@@ -1,0 +1,5 @@
+1796025297.288101096	T1	0	178	178	gx search "upgradeJob" charts/kube-prometheus-stack/values.yaml charts/kube-prometheus-stack/templates/prometheus-operator --no-tests
+1796025299.648663795	T1	0	6264	6264	gx search "upgradeJob|crds\.enabled|crds-upgrade|crds\.upgradeJob" charts/kube-prometheus-stack --exclude-dir ci --no-tests --budget 12000
+1796025302.215197092	T1	0	7355	7355	gx show charts/kube-prometheus-stack/charts/crds/templates/upgrade/job.yaml:28-120 + show charts/kube-prometheus-stack/charts/crds/templates/upgrade/crds.yaml + show charts/kube-prometheus-stack/Chart.yaml:48-56 + show charts/kube-prometheus-stack/values.yaml:25-60
+1796025305.156059923	T1	0	276	276	gx search "crds\.bz2|bzip2|bz2" charts/kube-prometheus-stack --exclude-dir templates --no-tests --not "^Binary"
+1796025307.057504046	T1	0	2088	2088	gx show charts/kube-prometheus-stack/hack/update_crds.sh:1-50

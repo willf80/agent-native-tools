@@ -1,0 +1,22 @@
+1796025359.662841536	T3	REFUSED	0	0	grep -rniE "language" --include=*.ts --include=*.svelte web/src/routes/(user)/search server/src/services/search.service.ts server/src/dtos/search.dto.ts server/src/repositories/machine-learning.repository.ts
+1796025359.834918858	T3	2	54	54	grep -rniE "language" machine-learning/app --include=*.py
+1796025362.561869625	T3	0	273	273	ls
+1796025362.721382606	T3	0	852	852	grep -rniE "language" server/src/services/search.service.ts server/src/dtos/search.dto.ts server/src/repositories/machine-learning.repository.ts
+1796025366.666017597	T3	0	1410	1410	grep -rnE "language" web/src --include=*.svelte --include=*.ts -i -l
+1796025366.875745525	T3	0	1562	1562	sed -n 315,350p server/src/services/search.service.ts
+1796025367.087257536	T3	0	1902	1902	sed -n 195,245p server/src/repositories/machine-learning.repository.ts
+1796025367.217292638	T3	0	2540	2540	grep -rniE "language" machine-learning --include=*.py
+1796025371.229860684	T3	0	2129	2129	sed -n 20,60p machine-learning/immich_ml/models/clip/textual.py
+1796025371.372411687	T3	0	2228	2228	sed -n 95,150p machine-learning/immich_ml/models/clip/textual.py
+1796025371.542593109	T3	0	662	662	grep -nE "language|searchSmart|getLocale|\$lang" "web/src/routes/(user)/search/[[photos=photos]]/[[assetId=id]]/+page.svelte" web/src/lib/utils/client.ts web/src/lib/utils.ts web/src/lib/managers/language-manager.svelte.ts
+1796025371.703297018	T3	0	1174	1174	grep -rnE "TextualOptions|FaceDetectionOptions|class .*Options|model_validate|def _parse|options" machine-learning/immich_ml/schemas.py machine-learning/immich_ml/main.py
+1796025376.258530507	T3	0	584	584	grep -nE -B2 -A12 "searchSmartQuery" web/src/lib/queries/search.query.ts
+1796025376.431471493	T3	0	1006	1006	grep -rnE "searchSmart|SmartSearchDto|smartSearch" server/src/controllers/search.controller.ts server/src/services/search.service.ts
+1796025376.577081358	T3	0	400	400	sed -n 120,140p machine-learning/immich_ml/schemas.py
+1796025376.742453038	T3	0	1183	1183	grep -rnE "WEBLATE_TO_FLORES200|\"entries\"|entries|def predict|json.loads|\"en\"|\"fr\"" machine-learning/immich_ml/main.py machine-learning/immich_ml/models/constants.py
+1796025376.898326267	T3	0	88	88	grep -rnE "\$lang|lang = |export const lang" web/src/lib/stores/preferences.store.ts
+1796025381.853893934	T3	0	1191	1191	sed -n 166,200p server/src/services/search.service.ts
+1796025382.037438013	T3	0	769	769	sed -n 281,300p server/src/services/search.service.ts
+1796025382.180307227	T3	0	613	613	sed -n 350,362p server/src/dtos/search.dto.ts
+1796025382.323333709	T3	0	159	159	sed -n 104,112p machine-learning/immich_ml/models/constants.py
+1796025382.516853720	T3	0	782	782	grep -nE "predict|machineLearning|urls|retry" server/src/repositories/machine-learning.repository.ts

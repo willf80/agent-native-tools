@@ -1,0 +1,4 @@
+1796025360.591477034	I2	0	8227	8227	grep -rn "VideoCodec" --include=*.ts server/src | head -80
+1796025364.100489763	I2	0	4704	4704	sed -n 535,548p server/src/enum.ts; sed -n 25,38p server/src/schema/enums.ts; sed -n 218,240p server/src/constants.ts; grep -n "VideoCodec\|SUPPORTED_HWA\|Codec" server/src/utils/media.ts | head -120
+1796025364.274997475	I2	0	6143	6143	grep -rn "VideoCodec\|Codec" web/src --include=*.svelte --include=*.ts | grep -iv "audio" | head -40; grep -rn "SUPPORTED_HWA_CODECS\|HLS_CRF" server/src | grep -v spec
+1796025366.575832614	I2	0	2139	2139	sed -n 72,125p server/src/utils/media.ts

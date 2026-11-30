@@ -1,0 +1,4 @@
+1796025110.870214150	T1	0	825	825	grep -rn -i "feature-state\|seLinuxChangePolicy" content/en/docs/tasks/configure-pod-container/security-context.md | grep -i -n "selinux"
+1796025113.254321938	T1	0	1321	1321	sed -n "722,734p" content/en/docs/tasks/configure-pod-container/security-context.md; grep -rn "SELinuxChangePolicy\|SELinuxMountReadWriteOncePod\|SELinuxMount" content/en/docs/reference/command-line-tools-reference/feature-gates/ -l
+1796025116.350876858	T1	0	4296	4296	cd content/en/docs/reference/command-line-tools-reference/feature-gates && grep -n "" SELinuxChangePolicy.md SELinuxMountReadWriteOncePod.md SELinuxMount.md
+1796025116.392944500	T1	0	0	0	grep -rn -B2 -A12 "name: SELinuxChangePolicy\|name: \"SELinuxChangePolicy\"" --include=*.md --include=*.yaml content/en/docs/reference/command-line-tools-reference/feature-gates* | head -50

@@ -1,0 +1,7 @@
+1796025232.463487675	I2	0	245	245	grep -n "kubernetes.io/os" charts/kube-prometheus-stack/values.yaml
+1796025232.589855458	I2	0	416	416	grep -rln "kubernetes.io/os" charts --include=* | sort
+1796025236.398733888	I2	0	1924	1924	grep -n -B6 "kubernetes.io/os" charts/kube-prometheus-stack/values.yaml
+1796025236.522522954	I2	0	3069	3069	grep -n "kubernetes.io/os" charts/kube-prometheus-stack/UPGRADE.md charts/kube-prometheus-stack/unittests/node_selector_test.yaml charts/kube-state-metrics/values.yaml charts/prometheus-node-exporter/values.yaml charts/prometheus-systemd-exporter/values.yaml charts/prometheus-windows-exporter/values.yaml charts/kube-state-metrics/README.md
+1796025241.669389702	I2	0	657	657	awk "/^[a-zA-Z]/{a=\$0} /^  [a-zA-Z]/{b=\$0} /^    [a-zA-Z]/{c=\$0} /^      [a-zA-Z]/{d=\$0} /kubernetes.io\/os/{print NR\": [\"a\"] [\"b\"] [\"c\"] [\"d\"]\"}" charts/kube-prometheus-stack/values.yaml
+1796025248.406202632	I2	0	1975	1975	sed -n "45,60p" charts/kube-prometheus-stack/UPGRADE.md; grep -n "name:\|repository" charts/kube-prometheus-stack/Chart.yaml | grep -n -A1 "kube-state-metrics\|node-exporter\|windows"; sed -n "1,20p" charts/kube-prometheus-stack/unittests/node_selector_test.yaml
+1796025251.334911515	I2	0	555	555	grep -n -B1 "kubernetes.io/os" charts/kube-state-metrics/values.yaml charts/prometheus-node-exporter/values.yaml charts/prometheus-systemd-exporter/values.yaml charts/prometheus-windows-exporter/values.yaml

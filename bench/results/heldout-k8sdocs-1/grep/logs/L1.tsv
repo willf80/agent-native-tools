@@ -1,0 +1,6 @@
+1796025111.246371801	L1	0	5726	5726	grep -rn "NodeResourcesFit" --include=*.md content/en/docs | head -50
+1796025114.909553776	L1	0	6107	6107	cat -n content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md | sed -n 10,125p
+1796025114.954298580	L1	0	861	861	cat -n content/en/docs/reference/scheduling/config.md | sed -n 144,156p
+1796025114.996945727	L1	0	2781	2781	cat -n content/en/docs/concepts/scheduling-eviction/topology-aware-scheduling.md | sed -n 18,70p;
+1796025115.143888440	L1	0	1053	1053	grep -n -i "LeastAllocated\|weight" content/en/docs/reference/config-api/kube-scheduler-config.v1.md | sed -n 1,60p
+1796025117.140863734	L1	0	1012	1012	sed -n 555,566p content/en/docs/reference/config-api/kube-scheduler-config.v1.md; sed -n 1312,1328p content/en/docs/reference/config-api/kube-scheduler-config.v1.md

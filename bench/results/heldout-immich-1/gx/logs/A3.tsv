@@ -1,0 +1,7 @@
+1796025435.756851393	A3	0	99	99	gx search "MACHINE_LEARNING_ENABLED" --include *.yml --include *.yaml
+1796025435.931780235	A3	0	671	671	gx search "IMMICH_[A-Z_]*(MACHINE_LEARNING|ML)[A-Z_]*" --no-tests --exclude-dir node_modules
+1796025439.626583754	A3	0	491	491	gx search "IMMICH_MACHINE_LEARNING|MACHINE_LEARNING_ENABLED|MACHINE_LEARNING_URL" docs server/src --include *.md --include *.mdx --include *.ts
+1796025439.790857780	A3	0	739	739	gx show server/src/dtos/config.dto.ts:680-700
+1796025440.000819290	A3	0	1066	1066	gx search "defaults\b" server/src/utils/config.ts server/src/services/system-config.service.ts
+1796025442.873123885	A3	0	2243	2243	gx show server/src/utils/config.ts:76-137
+1796025443.048509232	A3	0	2951	2951	gx search "IMMICH_(CONFIG_FILE|MACHINE|MEDIA_LOCATION|WORKERS_INCLUDE)|IMMICH_[A-Z_]*URL" server/src/repositories/config.repository.ts server/src/dtos/env.dto.ts docs/docs/install/environment-variables.md

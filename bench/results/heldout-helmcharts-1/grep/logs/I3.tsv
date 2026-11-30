@@ -1,0 +1,8 @@
+1796025232.796486558	I3	0	757	757	grep -rn "define \".*rbac.*apiVersion\|define \".*rbac.*version\|define \".*rbac.*api" --include=*.tpl --include=*.yaml charts
+1796025232.941446311	I3	0	1124	1124	grep -rn "rbac.authorization.k8s.io/v1beta1" charts
+1796025236.329988610	I3	0	1613	1613	grep -rn "rbac.apiVersion" charts
+1796025236.470333366	I3	0	223	223	grep -rn "apiVersion: rbac" charts/prometheus-couchdb-exporter charts/prometheus-ipmi-exporter charts/prometheus-pingmesh-exporter charts/prometheus-cloudwatch-exporter charts/prometheus-elasticsearch-exporter charts/prometheus-kafka-exporter charts/prometheus-pgbouncer-exporter charts/prometheus-redis-exporter
+1796025240.731967044	I3	0	1059	1059	grep -rnE "rbac\.authorization\.k8s\.io|kind: (Role|ClusterRole)" charts/prometheus-ipmi-exporter charts/prometheus-pingmesh-exporter charts/prometheus-elasticsearch-exporter --include=*.yaml --include=*.tpl
+1796025240.874072282	I3	0	856	856	grep -rnE "(include|template) +\"?rbac" charts
+1796025244.476418840	I3	0	913	913	ls charts/prometheus-ipmi-exporter/templates charts/prometheus-pingmesh-exporter/templates charts/prometheus-elasticsearch-exporter/templates charts/prometheus-cloudwatch-exporter/templates
+1796025244.623531521	I3	0	1664	1664	grep -rniE "rbac|kind: .*Role" charts/prometheus-ipmi-exporter/templates charts/prometheus-pingmesh-exporter/templates charts/prometheus-elasticsearch-exporter/templates

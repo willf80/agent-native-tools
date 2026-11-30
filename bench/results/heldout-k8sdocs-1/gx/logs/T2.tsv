@@ -1,0 +1,8 @@
+1796025170.788212090	T2	0	1171	1171	gx search "api-ref\|api/" --include "*observab*" content/en/docs
+1796025170.955695420	T2	0	1228	1228	gx files content/en/docs --include "*dra*"
+1796025173.892119696	T2	0	865	865	gx show content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability.md:95-112
+1796025174.042735977	T2	2	110	110	gx files content/en/docs/reference/kubernetes-api/workload-resources --include "resource-claim-v1*"
+1796025177.303431247	T2	0	189	189	gx files content/en/docs/reference --include "*resource-claim*"
+1796025177.445205227	T2	2	69	69	gx files layouts/shortcodes --include "api-reference*"
+1796025182.733950026	T2	0	1784	1784	gx search "AllocatedDeviceStatus|NetworkDeviceData|^- \*\*devices|conditions|interfaceName|hardwareAddress|maxItems|max length|at most" content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md --budget 14000
+1796025185.513910287	T2	0	3701	3701	gx show content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:85-95 + show content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:140-150 + show content/en/docs/reference/kubernetes-api/resource/resource-claim-v1.md:560-595

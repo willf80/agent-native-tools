@@ -1,0 +1,4 @@
+1796025170.835635812	I2	0	3147	3147	gx search "GracefulNodeShutdown" -w -n content/en/docs
+1796025171.022899147	I2	0	1384	1384	gx search "GracefulNodeShutdown" -l content/en/docs
+1796025175.609277419	I2	0	2714	2714	gx search "(Windows)?GracefulNodeShutdown[A-Za-z]+" -n --budget 20000 content/en/docs
+1796025177.558575902	I2	0	2389	2389	gx search "WindowsGracefulNodeShutdown" -n --budget 20000 content/en/docs

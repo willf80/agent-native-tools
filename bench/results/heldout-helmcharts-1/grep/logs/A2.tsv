@@ -1,0 +1,9 @@
+1796025232.181335004	A2	0	2060	2060	grep -rniE "reloader|config-reloader" charts/prometheus-sql-exporter
+1796025232.342206154	A2	0	1141	1141	find charts/prometheus-sql-exporter -type f
+1796025236.444066258	A2	0	1970	1970	sed -n 150,215p charts/prometheus-sql-exporter/templates/_helpers.tpl
+1796025236.585039848	A2	0	1298	1298	grep -rnE "include|checksum|configReloader|reload|template \"" charts/prometheus-sql-exporter/templates/deployment.yaml charts/prometheus-sql-exporter/templates/config.yaml
+1796025236.717333124	A2	0	254	254	grep -rniE "reloader|additionalContainers|sidecar" charts/prometheus-sql-exporter --include=values.yaml --include=values.schema.json --include=README.md --include=Chart.yaml --include=*_test.yaml --include=*-values.yaml
+1796025240.702530791	A2	0	1667	1667	grep -rnE "define |sql-exporter.(containers|pod)|\.Values\.configPath|configPath" charts/prometheus-sql-exporter/templates charts/prometheus-sql-exporter/values.yaml charts/prometheus-sql-exporter/values.schema.json
+1796025240.863496979	A2	0	1944	1944	sed -n 20,75p charts/prometheus-sql-exporter/templates/deployment.yaml
+1796025244.282120376	A2	0	677	677	grep -rnE "podSpec|config-reloader.image|\.Values\.global" charts/prometheus-sql-exporter
+1796025244.417202050	A2	0	1400	1400	grep -rnE "^(global|image|config|configPath|extraContainers):|^additionalProperties|\"global\"|\"additionalProperties\"" charts/prometheus-sql-exporter/values.yaml charts/prometheus-sql-exporter/values.schema.json

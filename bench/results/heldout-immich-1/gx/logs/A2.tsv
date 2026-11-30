@@ -1,0 +1,6 @@
+1796025435.168807429	A2	0	1951	1951	gx search "backup.list|BackupList|DatabaseBackupList" --no-tests
+1796025437.457660095	A2	0	4658	4658	gx show server/src/controllers/database-backup.controller.ts:1-70 + show server/src/maintenance/maintenance-worker.controller.ts:55-75 + search "Permission.Backup" server/src
+1796025440.888098938	A2	0	5852	5852	gx search "MaintenanceRoute|Permission\)|Object.values\(Permission|isAdmin|apiKey.*admin|requireElevatedPermission" server/src/maintenance server/src/middleware/auth.guard.ts server/src/services/auth.service.ts server/src/services/api-key.service.ts web/src --no-tests --brief
+1796025443.290695192	A2	0	5151	5151	gx show server/src/maintenance/maintenance-auth.guard.ts + show server/src/services/auth.service.ts:259-283 + show web/src/lib/components/ApiKeyPermissionsPicker.svelte:10-45 + search "Maintenance =|BackupList|BackupDownload" server/src/enum.ts
+1796025445.275013346	A2	0	1451	1451	gx search "async authenticate" -A 25 server/src/maintenance/maintenance-worker.service.ts
+1796025447.293226118	A2	0	1490	1490	gx search "isGranted = |function isGranted" -A 25 server/src/utils/access.ts server/src/utils

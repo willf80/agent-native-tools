@@ -1,0 +1,4 @@
+1796025111.098661945	A2	0	1183	1183	grep -rln "sysctl" content/en/docs --include=*.md | head -50; grep -rn "safe" content/en/docs/reference/node/kernel-version-requirements.md
+1796025114.008352333	A2	0	6611	6611	sed -n 15,50p content/en/docs/reference/node/kernel-version-requirements.md; echo ----; grep -n "net\.\|kernel\." content/en/docs/tasks/administer-cluster/sysctl-cluster.md; echo ----; grep -n -B3 -A25 "Sysctls" content/en/docs/concepts/security/pod-security-standards.md | sed -n 1,80p
+1796025116.909193245	A2	0	145	145	grep -rn "conn_reuse_mode" content/en/docs
+1796025119.340762938	A2	0	145	145	grep -rn "ipv4\.vs\|conn_reuse\|net\.ipv4\.vs" content/en | head

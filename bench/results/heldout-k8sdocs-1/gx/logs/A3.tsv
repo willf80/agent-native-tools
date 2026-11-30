@@ -1,0 +1,6 @@
+1796025170.369152512	A3	0	2740	2740	gx search "version" content/en/docs/contribute/style/hugo-shortcodes/index.md
+1796025176.362335084	A3	0	8978	8978	gx show content/en/docs/contribute/style/hugo-shortcodes/index.md:400-475 + search "version-check|latest-release-notes|latest-version" content/en/docs --include "*.md" -l
+1796025180.228685711	A3	2	7233	7233	gx search "latest-semver" content/en/docs layouts -l + search "latest-release-notes" content/en layouts -l + search "\{\{[<%] *version-check" content/en layouts -l + search "skew" content/en/docs/contribute -l + files layouts/shortcodes
+1796025182.965955376	A3	0	9544	9544	gx search "\{\{[<%]/?\*? *latest-version" content/en -l + search "\{\{[<%] *skew " content/en/docs -l --include "*.md" --exclude-dir tasks --exclude-dir setup + search "skew (currentVersion|nextMinorVersion|prevMinorVersion|latestVersion)" content/en/docs/contribute content/en/docs/home -C1
+1796025185.248241255	A3	0	1509	1509	gx search "skew|latest-version|version-check" content/en/docs/contribute/localization.md -C2 + search "skew" content/en/docs/contribute/style --include "*.md" -l
+1796025187.799512983	A3	0	4568	4568	gx search "param \"version\"" content/en -l
