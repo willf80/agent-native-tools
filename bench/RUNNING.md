@@ -21,7 +21,7 @@ Corpora go to `bench/.work/src/`, which git ignores. The commits are in the scri
        bench/results/heldout-angular-1-rerun --prompts v4
    ```
    It freezes the `gx` binary into the run, writes the two logging wrappers, the two answer recorders and 26 prompts: twelve questions and a calibration (`X0`) per condition. The parameters used so far: angular as above; jellyfin `C#` `"static void Main"` `"*.cs"`; Kubernetes docs `"Markdown avec shortcodes Hugo"` `"feature-gates"` `"*.md"`; Helm charts `"charts Helm : YAML et gabarits Go"` `"serviceMonitor"` `"*.yaml"`; immich `"TypeScript, Svelte, Dart, SQL, YAML, Markdown"` `"constructor("` `"*.ts"`. The runs on the Rust corpora were made with the earlier prompt files, which name Rust and take no such parameters.
-3. **Start the subjects.** One fresh agent per prompt file, all on the model of the run, each given exactly the sentence `new_run.py` prints. A subject reaches the corpus only through its wrapper and records its answer once.
+3. **Start the subjects.** One fresh agent per prompt file, all on the model of the run, each given exactly the sentence `new_run.py` prints.  A harness may cap the agents that run at once (Claude Code: 20); start the two conditions of a question together and note the order in the deviations. A subject reaches the corpus only through its wrapper and records its answer once.
 4. **Record usage.** In the result directory, `usage.csv` with the header `condition,id,batch,agent_tokens,harness_tool_uses,duration_s,status` and one line per subject: the tokens, tool uses and duration the harness reports; status `calibration` for `X0`, `answered` otherwise, `failed` for a subject that recorded nothing usable. Commit the raw run before grading.
 5. **Grade blind.**
    ```

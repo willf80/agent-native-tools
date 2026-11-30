@@ -1,0 +1,316 @@
+[
+ {
+  "label": "R01",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Hesitated: the answer opens with 'Oui, mais seulement au niveau des drapeaux' but then states the Metadata/Codegen bits are computed and never consulted and concludes no emit code depends on the options; I graded on that later conclusion (self-correction rule). All locations match."
+ },
+ {
+  "label": "R02",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps given with matching functions and files; extra details (short field names, Cache-Control conditions, resource() cache) are unverifiable, not contradictory."
+ },
+ {
+  "label": "R03",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Every step matches the reference; prioritizedGuardValue is cited at its helper lines rather than 18-56 but the claim (value stored in guardsResult, not thrown) is stated."
+ },
+ {
+  "label": "R04",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points stated with matching locations, including the replaceUrl expression, RedirectCommand override and promise hand-over."
+ },
+ {
+  "label": "R05",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full worker-to-page chain matches the reference, including the restriction to clients of the broken version."
+ },
+ {
+  "label": "R06",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "States the module is never imported or called and names the on_property and EventTarget patches at the right locations."
+ },
+ {
+  "label": "R07",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Clear 'no', with reader behaviour, flag path, the two tested flags and the absence of any test of Codegen/Metadata all matching."
+ },
+ {
+  "label": "R08",
+  "key_points": [
+   "right",
+   "wrong",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The answer says only one place stops compiling and explicitly lists the compiler.ts assignments (1129, 1131, 1163, 1165) among those that keep compiling, contradicting key point 2; the other three points are right."
+ },
+ {
+  "label": "R09",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "CLI default, plugin default, decision point in translate(), emitted source text and the forced 'ignore' for the source locale all match."
+ },
+ {
+  "label": "R10",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Per-injector decision, scope rule, origin of the labels and the 'any' semantics match; the remark about a 'root' request reaching the platform injector is unverifiable, not contradictory."
+ },
+ {
+  "label": "R11",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead-module finding and both generic patches given at the reference locations; the legacy-browser remark is an unverifiable extra."
+ },
+ {
+  "label": "R12",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Seven accessors, base implementation, the Radio override and the guards in shared.ts are all given; it names setUpControlValueAccessor instead of setUpControl but at the same lines with the same optional call."
+ },
+ {
+  "label": "R13",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Identifies ServerPlatformLocation as the only breaking class, the three that already define the method, the still-valid optional calls and the silent no-op on the server."
+ },
+ {
+  "label": "R14",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All six steps match with correct locations; SHA-256 detail is unverifiable."
+ },
+ {
+  "label": "R15",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All points stated. Slight hesitation on key point 5: it gives BROWSER_MODULE_PROVIDERS and bootstrapApplication's appProviders but not BrowserModule's providers; counted right since the central claim and location are given."
+ },
+ {
+  "label": "R16",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Complete chain from cacheBustedFetchFromNetwork to SwUpdate.unrecoverable with matching locations and recipients."
+ },
+ {
+  "label": "R17",
+  "key_points": [
+   "right",
+   "right",
+   "missing",
+   "right",
+   "right"
+  ],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "MockPlatformLocation and FakeNavigationPlatformLocation are never mentioned; the answer says no other implementation was found in packages/. Hesitated between missing and wrong for key point 3; marked missing because it states nothing about those classes compiling. The 'two classes stop compiling' wording actually names only ServerPlatformLocation."
+ },
+ {
+  "label": "R18",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five points given with matching files and lines."
+ },
+ {
+  "label": "R19",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Three breaking classes with the right missing members and three surviving classes, matching the reference."
+ },
+ {
+  "label": "R20",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Same classification as the reference with correct members and lines; the remark on tsc error reporting is an unverifiable extra."
+ },
+ {
+  "label": "R21",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Compile-time context computation, schema source, resolveSanitizers choice and runtime dispatch on tag/property all match; DomElementSchemaRegistry is referred to as registry.securityContext."
+ },
+ {
+  "label": "R22",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Both compile breaks, the Object.values validation and the preprocessor's stale copy are given. One heading reads 'Ne cessent pas de compiler' above the breaking places, but the intro, body and conclusion make clear they stop compiling; graded on that."
+ },
+ {
+  "label": "R23",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All three stages match the reference with correct functions and locations."
+ },
+ {
+  "label": "R24",
+  "key_points": [
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Seven accessors, inheritance, the Radio override and the guards in shared.ts and control_cva.ts are all stated."
+ }
+]

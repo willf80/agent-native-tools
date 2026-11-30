@@ -247,6 +247,18 @@ If the calls are the cost, how much of a smaller model's calls is habit? Claude 
 
 Two calls in five disappear, for the same tokens, the same time and, within the rule fixed in advance, the same answers. It is the largest gain measured in this project, and it comes from a sentence that serves grep as well as `gx`. Details: [angular](bench/results/heldout-angular-1-haiku-join/README.md), [jellyfin](bench/results/heldout-jellyfin-1-haiku-join/README.md).
 
+### 21. `gx` against grep, with that sentence
+
+In the run of section 20 `gx` made fewer calls than grep, and its cost passed the threshold on both corpora for the first time. Nothing had been fixed in advance about that comparison, so it was registered and run again: the same 24 questions, Claude Haiku, both prompts with the sentence, this time on the owner's machine (macOS).
+
+| | grep | `gx` |
+|---|---|---|
+| Exact answers, angular and jellyfin | 10 and 11 | 12 and 9 |
+| Tool calls | 77 and 79 | 77 and 59 |
+| Cost that counts calls, grep / `gx` | | 0.97x and 1.22x |
+
+Not confirmed: by the criteria both corpora count against `gx`, angular on cost and jellyfin on answers. Over the 24 questions the exact answers are 21 each and `gx` makes 13 % fewer calls. The grep of macOS, which lacks some options of GNU's, cost grep no call: a rule registered for that case found none. Details: [angular](bench/results/heldout-angular-1-haiku-join-2/README.md), [jellyfin](bench/results/heldout-jellyfin-1-haiku-join-2/README.md).
+
 ## What this does and does not show
 
 - It does not show that agent-native tools are useless, nor that they work. Accuracy is at the ceiling on this benchmark, search is a small share of the cost, and the only measured gain is on questions the tool was designed from.

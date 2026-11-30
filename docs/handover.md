@@ -8,7 +8,7 @@ For whoever picks the work up, human or agent, without the conversation it was d
 
 ## Open threads, most useful first
 
-1. **A registered run of `gx` against grep with the v4 prompts** (the sentence about joining). In the last run, which had not registered this comparison, `gx` made fewer calls than grep (142 against 172 over 24 questions) and its cost was 1.16 and 1.25 times lower on the two corpora, with 10 exact answers against 10 and 9 against 10. Proposed to the owner, not yet agreed: Claude Haiku, angular and jellyfin, the criteria of the three-terrain protocol, 52 subjects.
+1. **Several passes per question, on jellyfin with Claude Haiku.** The registered run of `gx` against grep with the v4 prompts was made on 2026-11-30 and did not confirm the observation: both corpora count against `gx`, 21 exact answers of 24 each, 13 % fewer calls for `gx` ([angular](../bench/results/heldout-angular-1-haiku-join-2/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-haiku-join-2/README.md)). What is left of it: on jellyfin `gx` has had fewer calls and fewer exact answers than grep in three Haiku runs of three. Whether its subjects stop too early there needs more than one pass. Not proposed to the owner yet.
 2. **Put the sentence where it serves**: in `gx`'s help (a small spec for the Rust implementer), and say in the README what it does for grep.
 3. **A defect in `gx impls`**: it prints `inherits default:` for a TypeScript class that implements another class, which inherits nothing. Found by bench subjects three times. Needs a spec.
 4. **`callers` holds about 1 GB** on zed (spec 0007, review, point 13): keep call lists per file, not trees.

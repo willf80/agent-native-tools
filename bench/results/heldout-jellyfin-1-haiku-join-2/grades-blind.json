@@ -1,0 +1,170 @@
+[
+ {
+  "label": "R01",
+  "key_points": ["right", "wrong", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Everything is located correctly, but the answer explicitly says the two abstract base classes do not stop compiling and attributes the CS0535 break to the eight concrete savers, the contrary of key point 2. The misattribution to the concrete classes is counted once, under key point 2, not as an extra error."
+ },
+ {
+  "label": "R02",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are stated with the right functions and locations; caller line numbers differ by a few lines only and the additional StreamBuilder details are unverifiable, not contradictory."
+ },
+ {
+  "label": "R03",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full chain given with 60 s default. Hesitated on key point 6: the answer gives the background drain (StartProcessingRefreshQueue) and the call to RefreshItem but not RefreshMetadata/ValidateChildren; I applied the lenient reading (lead claim and location given = right)."
+ },
+ {
+  "label": "R04",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The opening sentence says only one statement stops compiling, but the answer corrects itself further on by listing ConfigurationMapper.cs:155 as also failing; graded on the correction. The 'no test references the property' detail of key point 5 is not stated, the callers part is."
+ },
+ {
+  "label": "R05",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All four key points are stated with the right functions, precedence, Math.Min combination and IsInLocalNetwork logic; extra details are consistent with or not covered by the reference."
+ },
+ {
+  "label": "R06",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Function, compiling and non-compiling call sites, silent upstream defaults (LibraryManager 3487/3495) and the DirectoryName rule are all given; VideoListResolver.Resolve and the 'using static' detail are omitted but not central."
+ },
+ {
+  "label": "R07",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Hesitated on key point 6: the answer states that QueueRefresh starts StartProcessingRefreshQueue in a background Task.Run but says it did not read the processing, so RefreshItem/RefreshMetadata/ValidateChildren are absent. I applied the same lenient reading as for the twin label (lead claim and location given = right); under a strict reading this point is missing and the grade is partial."
+ },
+ {
+  "label": "R08",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "EnforceKeepUpTo, the OnStarted trigger, skip conditions and both candidate sources with their sort order and Skip(KeepUpTo - 1) are all stated; small line offsets only."
+ },
+ {
+  "label": "R09",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All thresholds, defaults, short-video, unknown-runtime and audiobook rules are correct with locations; the Book remarks are presented as inference and do not contradict the reference."
+ },
+ {
+  "label": "R10",
+  "key_points": ["right", "wrong", "right", "right", "right", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The two abstract base classes are located, but the answer presents them only as declarations 'to adapt' and names the eight concrete savers as the classes that stop compiling immediately, which reverses key point 2. Slight hesitation between missing and wrong since the contrary is implied rather than said outright; the grade is partial either way."
+ },
+ {
+  "label": "R11",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead push path, unpublished PendingRestartEventArgs, subscriber-less HasPendingRestartChanged and SystemInfo polling are all given. Hesitated on key point 4: RestartRequiredMessage is addressed as unused, but the ServerRestarting/ServerShuttingDown shutdown messages are not mentioned; lenient reading applied (same as twin label)."
+ },
+ {
+  "label": "R12",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full Quick Connect flow correct. Slight hesitation on the expiry wording ('pushes the expiry by one minute', 'authorization expires after 10 minutes') versus the reference's 'shortened to one minute'; judged ambiguous/unverifiable rather than contradictory, same treatment as the twin label. The GUID-in-Device-constructor detail is not stated."
+ },
+ {
+  "label": "R13",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All five key points stated with correct call sites, including VideoListResolver.Resolve and the LibraryManager silent callers, and the DirectoryName rule consequence."
+ },
+ {
+  "label": "R14",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "The unused list, the ProviderManager filter and the ordering are correct. Hesitated on key point 4: only the remote metadata fetcher and image fetcher lists (BaseItemManager) are given, not savers, subtitle, lyric or media-segment lists; lenient reading applied (central claim and main location given). Under a strict reading this point is missing and the grade is partial."
+ },
+ {
+  "label": "R15",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Complete trace ending at /srv/jf/data/jellyfin.db with the 'path' override; the DI injection of IApplicationPaths into the provider is not spelled out but the selection and Initialise call are."
+ },
+ {
+  "label": "R16",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All key points stated with matching line ranges: EnforceKeepUpTo from OnStarted, skip conditions, both sources with sort order and Skip(KeepUpTo - 1)."
+ },
+ {
+  "label": "R17",
+  "key_points": ["right", "right", "right", "right", "missing"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "Both failing statements and all compiling references are correct, but the answer never says that the callers of GetNumberOfThreads are unaffected because its signature is unchanged (only that no test references the property). Slight hesitation since this is the least central key point."
+ },
+ {
+  "label": "R18",
+  "key_points": ["right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Dead push path fully justified and SystemInfo polling given. Hesitated on key point 4 as for the twin label: RestartRequiredMessage and the plugin notifiers are treated as look-alikes, but the ServerRestarting/ServerShuttingDown shutdown messages are not mentioned; lenient reading applied."
+ },
+ {
+  "label": "R19",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Three outside projects, four outside sites with what each runs, the full MediaEncoding list with lines, Jellyfin.Api launching nothing, and the TranscodingJob.Process / WaitForExitAsync look-alikes are all given."
+ },
+ {
+  "label": "R20",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Outside sites and Jellyfin.Api are correct. Hesitated on key points 5 and 6: the MediaEncoding sites are given only as the five class names without lines, and the look-alikes listed omit TranscodingJob.Process and ProcessExtensions.WaitForExitAsync (others from the reference are given); lenient reading applied (central claim and type given). Under a strict reading the grade is partial."
+ },
+ {
+  "label": "R21",
+  "key_points": ["right", "right", "missing", "right", "wrong", "right"],
+  "grade": "partial",
+  "extra_errors": [],
+  "note": "The trace is correct up to the provider, but the answer never mentions that BaseApplicationPaths derives DataPath as the 'data' subfolder and concludes the file is /srv/jf/jellyfin.db instead of /srv/jf/data/jellyfin.db. Key point 5 is marked wrong for the final path although the Path.Combine statement and line are right."
+ },
+ {
+  "label": "R22",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "All rules, thresholds, defaults and the audiobook branch are stated with locations within a line or two of the reference; additional SessionManager details are unverifiable, not contradictory."
+ },
+ {
+  "label": "R23",
+  "key_points": ["right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Unused list, absence of filtering for local readers, ordering via LocalMetadataReaderOrder, and all six honoured look-alike lists with their locations are given."
+ },
+ {
+  "label": "R24",
+  "key_points": ["right", "right", "right", "right", "right", "right"],
+  "grade": "exact",
+  "extra_errors": [],
+  "note": "Full flow correct with locations; route prefixes (QuickConnect/, Users/) are omitted with a stated caveat, which I did not penalise. Slight hesitation on 'extends its lifetime by one minute' versus the reference's 'shortened to one minute'; judged ambiguous wording, same treatment as the twin label."
+ }
+]

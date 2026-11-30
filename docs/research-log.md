@@ -729,9 +729,30 @@ So the comparison registered here is between the two conditions of this run. Fig
 
 **Not controlled.** One pass per question; with twelve questions a difference of one exact answer is within what a second pass or a second grader reverses. The questions are those on which the observation was made: this run says whether it survives a second pass on them, not whether it holds on other questions. The research lead wrote `gx`'s help and both prompts. Plugins of the machine may add text to a subject's context; the calibration agents carry the same.
 
+## 2026-11-30 — `gx` against grep with the prompt that joins calls: not confirmed
+
+The run registered above was made: 52 subjects on Claude Haiku (`claude-haiku-5-5`), on the owner's machine, graded blind by two separate agents on Claude Fable.
+
+| | angular, grep | angular, `gx` | jellyfin, grep | jellyfin, `gx` |
+|---|---|---|---|---|
+| Exact answers of 12 | 10 | 12 | 11 | 9 |
+| Tool calls | 77 | 77 | 79 | 59 |
+| Cost that counts calls, grep / `gx`, questions exact in both | | 0.97x | | 1.22x |
+
+By the criteria both corpora count against `gx`: on angular for a cost 3 % higher, with two more exact answers; on jellyfin for two fewer exact answers, with a cost 1.22 times lower. The observation is **not confirmed**. Over the 24 questions: 21 exact answers each, and 136 calls for `gx` against 156 for grep, 13 % fewer.
+
+**Against the prediction.** The lead predicted 10 to 20 % fewer calls for `gx` and no confirmation; both hold. Nothing here goes against the prediction, which is also the least informative outcome: the run is a fourth on this pair of corpora where the tool changes nothing that this design can see.
+
+**What moved and what did not, between two passes of the same questions.** On angular the unregistered pass had `gx` at 73 calls against 85 and 10 exact answers each; this one has 77 against 77 and 12 against 10. On jellyfin both passes agree: about a quarter fewer calls for `gx` and fewer exact answers (9 against 10, then 9 against 11), as in the smaller-model stage before them (8 against 10). Three Haiku runs out of three give that pair on jellyfin. With one pass each, that is a pattern to test and not a finding: on that corpus `gx` subjects may stop earlier, saving calls and missing a read. T3 of this run is such a case (the `data` folder of the database path, in a file the `gx` subject never opened).
+
+**The BSD tools.** The rule registered for them found no call lost: of the 161 commands of the grep condition the wrapper refused two; none of the 159 that ran drew a complaint about an option when run again, and all but one ended with status 0. The owner's choice to run with what the machine has cost grep nothing here. Script: [`bench/analysis/refused-options/count.py`](../bench/analysis/refused-options/count.py).
+
+**What the machine changed.** The fixed context is about 61,000 tokens instead of 75,000, and at most 20 agents run at once, so the subjects did not start as one batch. Running the benchmark from a clone took one fix: the wrapper called `timeout`, which macOS does not have. Deviations of each run were written and pushed before grading (commit `740ab97`). Result pages: [angular](../bench/results/heldout-angular-1-haiku-join-2/README.md), [jellyfin](../bench/results/heldout-jellyfin-1-haiku-join-2/README.md).
+
 ## Open questions
 
 - Why does the session's permission classifier block some bench subjects and not others on near-identical commands? One question (I3, grep) could not be measured because of it.
 - At what repository size does grep start to fail: truncated output, wrong answers, many more calls?
 - Does a smaller model benefit more from structured output than a larger one?
+- On jellyfin, with Claude Haiku, `gx` has had fewer calls and fewer exact answers than grep in three runs of three. Do its subjects stop too early there? Several passes per question would say.
 - How much of the fixed cost is specific to this harness? With a lean agent prompt, search would be a larger share of the total.
