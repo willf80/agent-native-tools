@@ -2,10 +2,9 @@
 
 use std::fmt::Write as _;
 
-use crate::files::{load_rust, missing};
+use crate::files::{missing, scan_rust};
 use crate::lang::rust::{SiteKind, match_sites};
 use crate::opts::Opts;
-use crate::par;
 use crate::render::{clip, missing_notes, note_lines};
 use crate::symbols::{base_name, innermost};
 
@@ -20,14 +19,15 @@ pub fn cmd_matches(o: &Opts) -> Result<(String, bool), String> {
         paths.push(".".into());
     }
     let budget = o.budget.unwrap_or(6000);
-    let files = load_rust(&paths, &o.filter);
     // verdict, path, line, row
     let mut rows: Vec<(u8, String, usize, String)> = Vec::new();
     // A site names `<name>::`, or `Self::` inside an impl of a type whose
     // base name is that of `name`: either way the file's text holds that
     // base name.
     let base = base_name(&name);
-    let per_file = par::map(&files, |f| {
+    // Spec 0007: each file is dropped, with its tree, once its rows are
+    // written.
+    let files = scan_rust(&paths, &o.filter, |f| {
         let mut rows: Vec<(u8, String, usize, String)> = Vec::new();
         if !f.may_hold(&base) {
             return rows;
@@ -85,7 +85,7 @@ pub fn cmd_matches(o: &Opts) -> Result<(String, bool), String> {
         }
         rows
     });
-    rows.extend(per_file.into_iter().flatten());
+    rows.extend(files.iter().flat_map(|(_, r)| r.iter().cloned()));
     rows.sort_by(|a, b| (a.0, &a.1, a.2).cmp(&(b.0, &b.1, b.2)));
     let count = |r: u8| rows.iter().filter(|x| x.0 == r).count();
     let mut out = String::new();

@@ -118,11 +118,12 @@ fn file_call_sites(f: &CodeFile, re: &Regex, why: bool, width: usize) -> (Option
     }
     let fh = FileHits {
         path: f.path.clone(),
-        src: f.src.clone(),
+        // No context lines in `callers`: the text is not needed.
+        src: String::new(),
         hits,
         syms: syms.clone(),
         file_test: f.file_test,
-        tree: None,
+        why_later: None,
     };
     (Some(fh), refs_only)
 }

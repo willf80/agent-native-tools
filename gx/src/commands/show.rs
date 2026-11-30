@@ -3,16 +3,28 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use regex::Regex;
 
-use crate::files::{CodeFile, display, load_code, read, word};
+use crate::files::{display, read, scan_code, scan_word};
 use crate::opts::Opts;
 use crate::par;
-use crate::query::{Target, classify_args, find};
+use crate::query::{Target, classify_args, find_in};
 use crate::render::clip;
+use crate::symbols::Sym;
 
 use super::outline::outline_text;
+
+/// What `show` keeps of a file for its symbol queries.
+struct Held {
+    arg: String,
+    path: String,
+    /// Its text, while a query can still show one of its symbols.
+    src: Option<String>,
+    /// Per query, its symbols found.
+    found: Vec<Vec<Sym>>,
+}
 
 /// Symbol queries that match more than this many symbols are not shown.
 const MAX_SHOWN: usize = 3;
@@ -87,7 +99,59 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
         .copied()
         .zip(par::map(&named, |f| read(Path::new(f))))
         .collect();
-    let mut code: Option<Vec<CodeFile>> = None;
+    // The symbol queries, each looked up in one pass over the files
+    // (spec 0007): of each file, only the symbols found are kept, and its
+    // text only while the query can still be shown (at most MAX_SHOWN
+    // matches so far).
+    let queries: Vec<&String> = args
+        .targets
+        .iter()
+        .filter_map(|t| match t {
+            Target::Query(q) if !missing_file(q) => Some(q),
+            _ => None,
+        })
+        .collect();
+    let counts: Vec<AtomicUsize> = queries.iter().map(|_| AtomicUsize::new(0)).collect();
+    let files = if queries.is_empty() {
+        Vec::new()
+    } else {
+        scan_code(&args.paths, &o.filter, |f| {
+            let mut keep = false;
+            let found: Vec<Vec<Sym>> = queries
+                .iter()
+                .zip(&counts)
+                .map(|(q, count)| {
+                    let all = find_in(&f, q);
+                    let syms = &f.parsed().syms;
+                    // A match inside another match of the same query is
+                    // dropped.
+                    let found: Vec<Sym> = all
+                        .iter()
+                        .filter(|&&si| {
+                            let s = &syms[si];
+                            !all.iter().any(|&sj| {
+                                let r = &syms[sj];
+                                sj != si && r.start_byte <= s.start_byte && s.end_byte <= r.end_byte
+                            })
+                        })
+                        .map(|&si| syms[si].clone())
+                        .collect();
+                    let n = found.len();
+                    if n > 0 && count.fetch_add(n, Ordering::Relaxed) + n <= MAX_SHOWN {
+                        keep = true;
+                    }
+                    found
+                })
+                .collect();
+            Held {
+                arg: f.arg.clone(),
+                path: f.path.clone(),
+                src: if keep { Some(f.src.clone()) } else { None },
+                found,
+            }
+        })
+    };
+    let mut k = 0;
     let mut chunks: Vec<Chunk> = Vec::new();
     for t in &args.targets {
         match t {
@@ -116,34 +180,23 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                 chunks.push(Chunk::Note(format!("── {q}: no such file\n")));
             }
             Target::Query(q) => {
-                let files = code.get_or_insert_with(|| load_code(&args.paths, &o.filter));
-                let mut found = find(files, q);
-                // A match inside another match of the same query is dropped.
-                let all = found.clone();
-                found.retain(|&(fi, si)| {
-                    let s = &files[fi].parsed().syms[si];
-                    !all.iter().any(|&(fj, sj)| {
-                        let r = &files[fj].parsed().syms[sj];
-                        fj == fi
-                            && sj != si
-                            && r.start_byte <= s.start_byte
-                            && s.end_byte <= r.end_byte
-                    })
-                });
+                let found: Vec<(&Held, &Sym)> = files
+                    .iter()
+                    .flat_map(|(_, h)| h.found[k].iter().map(move |s| (h, s)))
+                    .collect();
+                k += 1;
                 if found.is_empty() {
                     chunks.push(Chunk::Note(format!(
                         "── {q}: no such symbol · searched {} {} files\n",
                         files.len(),
-                        word(files)
+                        scan_word(&files)
                     )));
                 } else if found.len() > MAX_SHOWN {
                     let mut note = format!(
                         "── {q}: {} matches, not shown; narrow with Owner::name or a path\n",
                         found.len()
                     );
-                    for (fi, si) in found {
-                        let f = &files[fi];
-                        let s = &f.parsed().syms[si];
+                    for (f, s) in found {
                         let _ = writeln!(
                             note,
                             "  {}:{}-{}  {}{}",
@@ -156,13 +209,14 @@ pub fn cmd_show(o: &Opts) -> Result<String, String> {
                     }
                     chunks.push(Chunk::Note(note));
                 } else {
-                    for (fi, si) in found {
-                        let f = &files[fi];
-                        let s = &f.parsed().syms[si];
+                    for (f, s) in found {
                         chunks.push(Chunk::Lines {
                             arg: f.arg.clone(),
                             path: f.path.clone(),
-                            src: f.src.clone(),
+                            src: f
+                                .src
+                                .clone()
+                                .expect("the text of a file with a symbol to show is kept"),
                             a: s.start_line,
                             b: s.end_line,
                             label: s.path.clone(),

@@ -31,8 +31,32 @@ pub fn word_at(src: &str, s: usize, e: usize) -> Option<String> {
 }
 
 /// For each word that starts or ends with `w` and is not `w`
-/// (case-sensitive), the number of lines of `srcs` on which it appears.
-/// The texts are read on several threads (spec 0007, section B).
+/// (case-sensitive), the number of lines on which it appears in the texts
+/// that `text` gives for `items` (`None`: not a text). The texts are read
+/// on several threads, each dropped once counted (spec 0007, section B).
+pub fn similar_words_with<T: Sync>(
+    w: &str,
+    items: &[T],
+    text: impl Fn(&T) -> Option<String> + Sync,
+) -> BTreeMap<String, usize> {
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    if w.is_empty() {
+        return counts;
+    }
+    let per_item = par::map(items, |item| {
+        text(item)
+            .map(|src| similar_in(w, &src))
+            .unwrap_or_default()
+    });
+    for one in per_item {
+        for (word, n) in one {
+            *counts.entry(word).or_default() += n;
+        }
+    }
+    counts
+}
+
+/// [`similar_words_with`] for texts in memory.
 pub fn similar_words<S: AsRef<str> + Sync>(w: &str, srcs: &[S]) -> BTreeMap<String, usize> {
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
     if w.is_empty() {

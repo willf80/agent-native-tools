@@ -3,10 +3,21 @@
 
 use std::fmt::Write as _;
 
-use crate::files::{load_code, missing, parse_where, word};
+use crate::files::{missing, scan_code, scan_word};
 use crate::opts::Opts;
 use crate::par;
 use crate::render::{clip, missing_notes, note_lines};
+use crate::symbols::Sym;
+
+/// What `impls` keeps of a file that can hold the name.
+struct Held {
+    path: String,
+    defines_all: bool,
+    /// Its symbols that are the subject.
+    subjects: Vec<Sym>,
+    /// Its symbols whose heritage lists the subject.
+    imps: Vec<Sym>,
+}
 
 /// Runs `impls`: its output, and whether none of the paths named exists
 /// (spec 0005, section B).
@@ -19,7 +30,31 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
         paths.push(".".into());
     }
     let budget = o.budget.unwrap_or(6000);
-    let files = load_code(&paths, &o.filter);
+    // Spec 0007: of each file, only its subjects and implementers named
+    // `name` are kept; its text and tree are dropped in the parallel step.
+    let files = scan_code(&paths, &o.filter, |f| {
+        if !f.may_hold(&name) {
+            return None;
+        }
+        let syms = &f.parsed().syms;
+        let subjects: Vec<Sym> = syms
+            .iter()
+            .filter(|s| s.subject && s.name == name)
+            .cloned()
+            .collect();
+        let imps: Vec<Sym> = syms
+            .iter()
+            .filter(|s| s.bases.contains(&name))
+            .cloned()
+            .collect();
+        Some(Held {
+            path: f.path.clone(),
+            defines_all: f.lang.syntax.defines_all(),
+            subjects,
+            imps,
+        })
+    });
+    let held: Vec<&Held> = files.iter().filter_map(|(_, h)| h.as_ref()).collect();
     let mut out = String::new();
     let mut provided: Vec<String> = Vec::new();
     let mut required: Vec<String> = Vec::new();
@@ -27,14 +62,8 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
     // The first word of the last subject's label: `trait`, `interface`,
     // `class`, `struct` or `record`.
     let mut subject_word = String::new();
-    parse_where(&files, |f| f.may_hold(&name));
-    for f in files.iter().filter(|f| f.may_hold(&name)) {
-        for s in f
-            .parsed()
-            .syms
-            .iter()
-            .filter(|s| s.subject && s.name == name)
-        {
+    for f in &held {
+        for s in &f.subjects {
             subject_found = true;
             subject_word = s.label.split(' ').next().unwrap_or("").to_string();
             let _ = writeln!(
@@ -64,15 +93,12 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
             required = s.required.clone();
         }
     }
-    let per_file = par::map(&files, |f| {
+    let per_file = par::map(&held, |f| {
         let mut rows: Vec<(bool, String)> = Vec::new();
-        if !f.may_hold(&name) {
-            return rows;
-        }
-        for s in f.parsed().syms.iter().filter(|s| s.bases.contains(&name)) {
+        for s in &f.imps {
             // Spec 0006, section F: outside Rust, only the functions that
             // are among the subject's names, when a subject was found.
-            let methods: Vec<String> = if f.lang.syntax.defines_all() || !subject_found {
+            let methods: Vec<String> = if f.defines_all || !subject_found {
                 s.defines.clone()
             } else {
                 s.defines
@@ -138,7 +164,7 @@ pub fn cmd_impls(o: &Opts) -> Result<(String, bool), String> {
         rows.len(),
         rows.len() - tests,
         files.len(),
-        word(&files)
+        scan_word(&files)
     );
     out.push_str(&note_lines(&missing_notes(&gone)));
     rows.sort_by_key(|(t, _)| *t);

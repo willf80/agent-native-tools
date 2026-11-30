@@ -414,6 +414,22 @@ pub fn word(files: &[CodeFile]) -> &'static str {
 /// by [`CodeFile::parsed`]. A language whose grammar does not load has no
 /// file listed: every parse would fail.
 fn load(paths: &[String], filter: &Filter, keep: impl Fn(&Language) -> bool) -> Vec<CodeFile> {
+    scan(paths, filter, keep, |f| f)
+        .into_iter()
+        .map(|(_, f)| f)
+        .collect()
+}
+
+/// For every file that [`load`] would list, its language and what `each`
+/// computes from it. Each file is read, parsed if `each` asks for it, and
+/// dropped, with its text and its syntax tree, inside the parallel step
+/// (spec 0007, sections B and C).
+fn scan<R: Send>(
+    paths: &[String],
+    filter: &Filter,
+    keep: impl Fn(&Language) -> bool,
+    each: impl Fn(CodeFile) -> R + Sync,
+) -> Vec<(&'static Language, R)> {
     let files = walk(paths, filter);
     let test_files = TestFiles::for_paths(paths);
     let mut loads: Vec<(*const Language, bool)> = Vec::new();
@@ -436,36 +452,45 @@ fn load(paths: &[String], filter: &Filter, keep: impl Fn(&Language) -> bool) -> 
     }
     par::map(&todo, |&(f, l)| {
         let src = read(f)?;
-        Some(CodeFile {
+        let file = CodeFile {
             path: display(f),
             arg: f.to_string_lossy().to_string(),
             src,
             lang: l,
             file_test: test_files.is_test(f),
             parsed: OnceLock::new(),
-        })
+        };
+        Some((l, each(file)))
     })
     .into_iter()
     .flatten()
     .collect()
 }
 
-/// Parses, on several threads, the files of `files` that `keep` keeps, so
-/// that [`CodeFile::parsed`] then returns at once.
-pub fn parse_where(files: &[CodeFile], keep: impl Fn(&CodeFile) -> bool + Sync) {
-    par::map(files, |f| {
-        if keep(f) {
-            f.parsed();
-        }
-    });
+/// [`scan`] of every file of a language gx reads the structure of.
+pub fn scan_code<R: Send>(
+    paths: &[String],
+    filter: &Filter,
+    each: impl Fn(CodeFile) -> R + Sync,
+) -> Vec<(&'static Language, R)> {
+    scan(paths, filter, |_| true, each)
+}
+
+/// [`scan`] of every Rust file (for `matches`).
+pub fn scan_rust<R: Send>(
+    paths: &[String],
+    filter: &Filter,
+    each: impl Fn(CodeFile) -> R + Sync,
+) -> Vec<(&'static Language, R)> {
+    scan(paths, filter, |l| l.is_rust(), each)
+}
+
+/// The word for the files of a scan in messages (spec 0006, section A).
+pub fn scan_word<R>(scanned: &[(&'static Language, R)]) -> &'static str {
+    lang::word(scanned.iter().map(|(l, _)| *l))
 }
 
 /// Every file of a language gx reads the structure of, under `paths`.
 pub fn load_code(paths: &[String], filter: &Filter) -> Vec<CodeFile> {
     load(paths, filter, |_| true)
-}
-
-/// Every Rust file under `paths` (for `matches`, which reads Rust only).
-pub fn load_rust(paths: &[String], filter: &Filter) -> Vec<CodeFile> {
-    load(paths, filter, |l| l.is_rust())
 }
